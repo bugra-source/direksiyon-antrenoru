@@ -1,0 +1,78 @@
+# Unity .gitignore — direksiyon-antrenoru
+# Proje köküne ".gitignore" adıyla koy (Assets/ ile aynı klasör).
+
+# --- Unity'nin ürettiği klasörler (her zaman yeniden oluşur) ---
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset Store araçları
+/[Aa]ssets/AssetStoreTools*
+
+# Gradle / Android ara dosyaları
+.gradle/
+/[Aa]ssets/[Pp]lugins/[Aa]ndroid/gradleOut*
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Unity'nin IDE için ürettiği proje dosyaları (VS Code bunları kendisi yeniden üretir)
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+ExportedObj/
+.consulo/
+.vs/
+.idea/
+
+# Unity'nin otomatik ürettiği meta dosyaları için gereksiz olanlar
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Çökme raporları
+sysinfo.txt
+
+# Burst / IL2CPP / Addressables ara çıktıları
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+*_BurstDebugInformation_DoNotShip/
+
+# Test sonuçları
+TestResults*.xml
+/[Tt]estResults/
+
+# VS Code: kişisel ayarlar hariç; hata ayıklama ayarı paylaşılır
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Gizli bilgiler (keystore ve şifreler asla repoya girmez)
+*.keystore
+*.jks
+user.keystore
+.env
