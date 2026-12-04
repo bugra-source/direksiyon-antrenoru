@@ -76,3 +76,4 @@ desktop.ini
 *.jks
 user.keystore
 .env
+.utmp/
