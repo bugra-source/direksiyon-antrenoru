@@ -51,6 +51,9 @@ namespace Ehliyet.Core.Vehicles
         public float FrictionTorque() =>
             Speed > 0f ? _def.FrictionTorque + _def.FrictionPerSpeed * Speed : 0f;
 
+        /// <summary>Verilen devirdeki iç sürtünme büyüklüğü; kilitli aktarmada tutucu kuvvet olarak kullanılır.</summary>
+        public float FrictionMagnitudeAt(float speed) => _def.FrictionTorque + _def.FrictionPerSpeed * Math.Abs(speed);
+
         /// <summary>Krank milindeki net tork (yük hariç).</summary>
         public float NetTorque(float throttle) => CombustionTorque(throttle) - FrictionTorque();
 
