@@ -1,0 +1,17 @@
+{
+    "name": "Ehliyet.Game",
+    "rootNamespace": "Ehliyet.Game",
+    "references": [
+        "Ehliyet.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

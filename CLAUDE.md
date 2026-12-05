@@ -45,10 +45,12 @@ Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları (sınıf, metot, de�
 6. **Sınav kuralları tek dosyada.** Hata kodları, renk grubu (kırmızı/sarı/mavi) ve eşikler `rules.json`'da. Sınav sistemi değişirse yalnız bu dosya değişir. Puan ya da ağırlık yok, **hata sayımı** var: 1 kırmızı, 2 sarı (aynı sarının iki kez yapılması dahil) ya da 5 mavi sınavı bitirir. Bu eşikler de koda değil `rules.json`'a yazılır.
 7. **Telif/marka:** Gerçek araç markası, MEB logosu, resmî formun birebir kopyası yok. Kriterler kendi cümlelerimizle.
 8. **Kamera modları soyut.** Game katmanında ortak bir kamera modu arayüzü (üstten, kabin, ayna kameraları, omuz bakışı). Yeni görünüm eklemek mevcut sürüş kodunu değiştirmemeli. Aynalar düşük çözünürlüklü; performans telefonda ölçülür (bkz. "Performans ve kalibrasyon").
-9. **Her resmî bilginin durumu yazılır.** `rules.json`'da her kuralın `source` (kaynak) ve `status` alanı olur. `status` şu üç değerden biridir:
+9. **Her sabitin ve resmî bilginin durumu yazılır.** `rules.json`'daki her kural ve taşıt/manevra verisindeki her sabit `source` (kaynak) ve `status` alanı taşır. `status` şu dört değerden biridir:
    - `dogrulandi`: güncel resmî metinde görüldü
    - `eski_metin`: yalnız eski resmî metinde (ör. 2018 kılavuzu) görüldü, güncel metinle karşılaştırılmadı
-   - `dogrulanamadi`: yalnız ikincil kaynakta var ya da hiç bulunamadı
+   - `dogrulanamadi`: resmî olması gerekiyor ama yalnız ikincil kaynakta var ya da hiç bulunamadı
+   - `tahmin`: resmî kaynak gerektirmeyen ayar/mühendislik değeri (ör. dingil mesafesi, tork eğrisi); `source` gerekçeyi yazar
+   Taşıt verisinde her yaprak sabit: `{ "value": …, "unit": "m", "source": "…", "status": "tahmin" }`; yükleyici birimi SI'ye çevirir.
    Kırmızı hata listesi ve araç bilgisi soruları Ek-4 formu incelenince doldurulacak; o zamana kadar tahminle kural yazma.
 
 ## Mimari ve klasörler
@@ -82,7 +84,8 @@ docs/                yol haritaları, doğrulama notları
 - Bağımlılık yönü: `Game → Core`. Core hiçbir şeye (Unity'ye) bağlı değil. Testler `Core`'a bağlı.
 - Soyutlamalar baştan: **taşıt** (B şimdi; motosiklet/kamyon sonra aynı arayüzle), **manevra** (sahne düzeni + kriterler + hoca adımları), **sınav akışı** (aşama listesi), **ülke paketi** (akış + manevralar + kurallar + araç bilgisi + dil + trafik yönü + birimler). Şimdilik tek paket: TR.
 - Core'da birimler SI: metre, saniye, radyan, m/s. km/sa ve derece yalnız gösterimde.
-- Core zamanı dışarıdan alır: `Step(float dt, Inputs inputs)`. `Time.deltaTime` Game tarafında okunur. Rastgelelik gerekirse tohumlu ve dışarıdan verilir (testler belirlenimci olsun).
+- Core düzlem sözleşmesi: (x, y) metre; yön ψ radyan, +x'ten saat yönü tersine pozitif; araç referans noktası arka dingil ortası; direksiyon girdisi +1 = tam sağ. Unity eşlemesi: Core (x, y) → Unity (x, z).
+- Core zamanı dışarıdan alır: `IVehicle.Step(float dt, in DriverInputs inputs)`; Core uzun dt'yi kendi içinde alt adımlara böler. `Time.deltaTime` Game tarafında okunur. Rastgelelik gerekirse tohumlu ve dışarıdan verilir (testler belirlenimci olsun).
 - JSON ayrıştırma: `com.unity.nuget.newtonsoft-json` paketi (Core asmdef'te `overrideReferences` ile `Newtonsoft.Json.dll`). Android'de `StreamingAssets` yerine TextAsset kullan (doğrudan dosya okuma çalışmaz).
 
 ## Arayüz (referans: Design sayfası, 3 ekran, yatay 844×390)
