@@ -74,17 +74,40 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(attempts.Status, Is.EqualTo(ParamStatus.Dogrulandi));
         }
 
-        [Test]
-        public void ErrorColors_AreUnverified_SoEveryCodeIsOnlyACoachWarning()
+        // Güncel Ek-4: 5. madde (geri park) ve 18. madde (yokuş). Formda olmayanlar renksiz kalır.
+        [TestCase("park.approach_signal", ErrorColor.Red)]
+        [TestCase("park.too_many_attempts", ErrorColor.Red)]
+        [TestCase("park.too_many_moves", ErrorColor.Red)]
+        [TestCase("park.contact_cone", ErrorColor.Red)]
+        [TestCase("park.contact_curb", ErrorColor.Red)]
+        [TestCase("park.bumper_over_curb", ErrorColor.Red)]
+        [TestCase("park.curb_distance", ErrorColor.Red)]
+        [TestCase("park.stalled", ErrorColor.Yellow)]
+        [TestCase("park.weak_skill", ErrorColor.Yellow)]
+        [TestCase("park.exit_mirrors", ErrorColor.Red)]
+        [TestCase("park.exit_signal", ErrorColor.Red)]
+        [TestCase("park.exit_shoulder", ErrorColor.Yellow)]
+        [TestCase("park.hazard", ErrorColor.Yellow)]
+        [TestCase("hill.stop_mirrors", ErrorColor.Red)]
+        [TestCase("hill.signal", ErrorColor.Red)]
+        [TestCase("hill.start_mirrors", ErrorColor.Red)]
+        [TestCase("hill.shoulder", ErrorColor.Yellow)]
+        [TestCase("hill.rollback", ErrorColor.Yellow)]
+        [TestCase("hill.stalled", ErrorColor.Yellow)]
+        [TestCase("hill.hazard", ErrorColor.Yellow)]
+        [TestCase("park.outside_bay", ErrorColor.Unknown)]
+        [TestCase("park.forward_entry", ErrorColor.Unknown)]
+        [TestCase("hill.early_start", ErrorColor.Unknown)]
+        [TestCase("hill.handbrake", ErrorColor.Unknown)]
+        [TestCase("hill.wheelspin", ErrorColor.Unknown)]
+        public void ErrorColor_MatchesTheForm(string code, ErrorColor color)
         {
-            var rules = Rules();
-            Assert.That(rules.Errors, Is.Not.Empty);
-            foreach (var error in rules.Errors)
-            {
-                Assert.That(error.Color, Is.EqualTo(ErrorColor.Unknown), error.Code);
-                Assert.That(error.Status, Is.EqualTo(ParamStatus.Dogrulanamadi), error.Code);
-                Assert.That(error.IsExamError, Is.False, error.Code);
-            }
+            var error = Rules().FindError(code);
+
+            Assert.That(error.Color, Is.EqualTo(color));
+            var verified = color != ErrorColor.Unknown;
+            Assert.That(error.Status, Is.EqualTo(verified ? ParamStatus.Dogrulandi : ParamStatus.Dogrulanamadi));
+            Assert.That(error.IsExamError, Is.EqualTo(verified));
         }
 
         [Test]

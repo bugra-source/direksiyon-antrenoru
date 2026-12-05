@@ -63,8 +63,8 @@ namespace Ehliyet.Core.Exam
     }
 
     /// <summary>
-    /// Sınav kuralları: eşikler ve hata kodları tek veri dosyasında. Renk grupları Ek-4 formu
-    /// incelenene kadar "bilinmiyor" kalır; tahminle yazılmaz.
+    /// Sınav kuralları: eşikler ve hata kodları tek veri dosyasında. Renk grupları Ek-4 formundan;
+    /// formda karşılığı olmayan kodlar "bilinmiyor" kalır, tahminle yazılmaz.
     /// </summary>
     public sealed class ExamRules
     {

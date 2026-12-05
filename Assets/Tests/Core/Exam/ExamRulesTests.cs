@@ -22,15 +22,18 @@ namespace Ehliyet.Core.Tests.Exam
             Assert.That(hill.HandbrakeForbidden, Is.True);
         }
 
-        // Güncel metinle karşılaştırılana kadar "dogrulandi" yazılamaz.
+        // Güncel Ek-4'te yalnız geri kaydırma görülüyor; eğim, süre ve el freni eski metinden.
         [Test]
-        public void EveryRule_HasSource_AndIsMarkedOldText()
+        public void EveryRule_HasSource_AndOnlyRollbackIsInTheCurrentForm()
         {
             var rules = ExamRulesLoader.Load(Json());
 
             var hill = rules.Params.Where(p => p.Path.StartsWith("hillStart.")).ToList();
             Assert.That(hill.Count, Is.EqualTo(4));
-            Assert.That(hill.All(p => p.Status == ParamStatus.EskiMetin), Is.True);
+            foreach (var p in hill)
+                Assert.That(p.Status, Is.EqualTo(p.Path == "hillStart.maxRollback"
+                    ? ParamStatus.Dogrulandi
+                    : ParamStatus.EskiMetin), p.Path);
             Assert.That(rules.Params.All(p => p.Source.Length > 0), Is.True);
         }
 

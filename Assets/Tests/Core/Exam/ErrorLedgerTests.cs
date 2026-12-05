@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using Ehliyet.Core.Data;
 using Ehliyet.Core.Exam;
 using NUnit.Framework;
@@ -9,15 +10,15 @@ namespace Ehliyet.Core.Tests.Exam
     {
         private static string Json() => File.ReadAllText("Assets/Data/Countries/TR/rules.json");
 
-        /// <summary>Test için bir koda renk ve durum verir; gerçek veride renkler bilinmiyor.</summary>
+        /// <summary>Test için bir koda başka renk ve durum verir.</summary>
         private static ExamRules WithColor(string code, string color, string status = "dogrulandi")
         {
             var json = Json();
             var start = json.IndexOf("\"code\": \"" + code + "\"", System.StringComparison.Ordinal);
             var end = json.IndexOf('}', start);
             var entry = json.Substring(start, end - start);
-            var changed = entry.Replace("\"bilinmiyor\"", "\"" + color + "\"")
-                .Replace("\"status\": \"dogrulanamadi\"", "\"status\": \"" + status + "\"");
+            var changed = Regex.Replace(entry, "\"color\": \"[a-z]+\"", "\"color\": \"" + color + "\"");
+            changed = Regex.Replace(changed, "\"status\": \"[a-z_]+\"", "\"status\": \"" + status + "\"");
             return ExamRulesLoader.Load(json.Replace(entry, changed));
         }
 
@@ -39,11 +40,28 @@ namespace Ehliyet.Core.Tests.Exam
         {
             var ledger = new ErrorLedger(ExamRulesLoader.Load(Json()));
             for (int i = 0; i < 10; i++)
-                ledger.Record("park.contact_curb");
+                ledger.Record("park.outside_bay");
 
             Assert.That(ledger.CoachWarnings, Is.EqualTo(10));
             Assert.That(ledger.Red + ledger.Yellow + ledger.Blue, Is.EqualTo(0));
             Assert.That(ledger.IsExamOver, Is.False);
+        }
+
+        [Test]
+        public void RealData_OneParkRed_Ends_AndHillNeedsTwoYellows()
+        {
+            var rules = ExamRulesLoader.Load(Json());
+            var park = new ErrorLedger(rules);
+            park.Record("park.contact_cone");
+            Assert.That(park.Red, Is.EqualTo(1));
+            Assert.That(park.IsExamOver, Is.True);
+
+            var hill = new ErrorLedger(rules);
+            hill.Record("hill.rollback");
+            Assert.That(hill.Yellow, Is.EqualTo(1));
+            Assert.That(hill.IsExamOver, Is.False);
+            hill.Record("hill.stalled"); // iki farklı sarı
+            Assert.That(hill.IsExamOver, Is.True);
         }
 
         [Test]
@@ -88,7 +106,7 @@ namespace Ehliyet.Core.Tests.Exam
         public void Reset_Clears_AndUnknownCodeThrows()
         {
             var ledger = new ErrorLedger(ExamRulesLoader.Load(Json()));
-            ledger.Record("hill.stalled");
+            ledger.Record("hill.handbrake");
             ledger.Reset();
 
             Assert.That(ledger.Entries, Is.Empty);
