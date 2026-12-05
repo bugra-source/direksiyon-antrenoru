@@ -58,12 +58,15 @@ Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları (sınıf, metot, de�
 Assets/
   Scripts/
     Core/            Ehliyet.Core.asmdef      — saf C#, UnityEngine yok
-      Vehicles/      IVehicle, VehicleDefinition, BicycleModel (Ackermann), Engine, Clutch, Gearbox (Manual/Automatic)
+      Common/        Units, PhysicalConstants
+      Vehicles/      IVehicle + DriverInputs/VehicleState/VehicleEvents, Car, VehicleDefinition(+Loader/Validator),
+                     BicycleModel, SteeringActuator, Engine, Clutch, ManualGearbox/ManualDriveline,
+                     AutomaticGearbox/TorqueConverter/AutomaticDriveline, LongitudinalDynamics, IRoadGrade
       Maneuvers/     ManeuverDefinition, ManeuverSession, başarı kriterleri
       Geometry/      Vector2D, OBB, Polygon, çarpışma sorguları (SAT)
       Exam/          ExamFlow (aşama listesi), ExamRules, ErrorRecord, Scorer, bakış kaydı (ayna/omuz)
       Localization/  ILocalizer (anahtar → metin), basit JSON tabanlı uygulama
-      Data/          JSON → model dönüştürücüler (veri modelleri burada)
+      Data/          ParamReader (künyeli JSON okuma, JObject), UnitTable (birim → SI), ParamStatus, DataException
     Game/            Ehliyet.Game.asmdef      — Unity tarafı (MonoBehaviour, görsel, ses, titreşim, girdi)
       Cameras/       ICameraMode, TopDownCamera (ortografik), CabinCamera, MirrorCameras, ShoulderLook
       UI/            sürüş ekranı (direksiyon, pedallar, vites, sinyal), menüler
@@ -137,6 +140,10 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
 ## Durum
 - Gün 1 (4 Ara): 2D şablonla proje, VS Code, Git/GitHub, Android ayarları, telefonda ilk derleme tamam.
 - Gün 1b: proje **Universal 3D (URP)** ile yeniden açılır (`docs/gun-1-adimlar.md`, Gün 1b bölümü).
+- Gün 2 (5 Ara): `Ehliyet.Core` araç fiziği tamam, 121 EditMode testi yeşil. Giriş noktası: `new Car(VehicleDefinitionLoader.Load(json), road)` → her sabit adımda `car.Step(dt, inputs)`, çizim `car.State` ve `car.GetFootprint()`'tan.
+  - Veri: `Assets/Data/Countries/TR/vehicles/b-manual.json`, `b-automatic.json` (tüm sabitler `tahmin`).
+  - Kalkış tanısı (his ayarı için başlangıç noktası): düzde gazsız kalkış ≥3 s kavrama ister, %35 gazla 1,25 s yeter; %7 yokuşta %50 gaz ya da %35 + ≥3 s kavrama gerekir. Otomatik: düzde ~5 km/sa sürünme, ~%4'ten dik yokuşta gazsız geri kayar.
+  - Batchmode test koşusu `ProjectSettings.asset`'teki `preloadedAssets`'ten Input System eylemlerini siliyor: commit'e alma, `git checkout` ile geri al.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
