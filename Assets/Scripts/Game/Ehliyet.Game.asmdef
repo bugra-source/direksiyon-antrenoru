@@ -3,7 +3,8 @@
     "rootNamespace": "Ehliyet.Game",
     "references": [
         "Ehliyet.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

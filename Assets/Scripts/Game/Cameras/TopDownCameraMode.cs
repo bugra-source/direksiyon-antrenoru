@@ -33,10 +33,17 @@ namespace Ehliyet.Game.Cameras
             var halfWidth = (max.X - min.X) * 0.5f + _settings.topDownMargin;
             var halfHeight = (max.Y - min.Y) * 0.5f + _settings.topDownMargin;
 
-            // orthographicSize dikey yarı boydur; dar ekranda en belirleyici olur.
-            context.Camera.orthographicSize = Mathf.Max(halfHeight, halfWidth / context.Camera.aspect);
-            context.Camera.transform.position =
-                CoreToUnity.Position((min + max) * 0.5f, _settings.topDownHeight);
+            // orthographicSize ekranın dikey yarı boyudur. İçerik, üstte ve altta kontrollere
+            // ayrılan şeritlerin arasına sığmalı; dar ekranda genişlik belirleyici olur.
+            var top = _settings.topDownTopInset;
+            var bottom = _settings.topDownBottomInset;
+            var size = Mathf.Max(halfHeight / (1f - top - bottom), halfWidth / context.Camera.aspect);
+            context.Camera.orthographicSize = size;
+
+            // İçeriğin merkezi boş şeridin ortasına gelsin.
+            var center = (min + max) * 0.5f;
+            center.Y += size * (top - bottom);
+            context.Camera.transform.position = CoreToUnity.Position(center, _settings.topDownHeight);
         }
     }
 }

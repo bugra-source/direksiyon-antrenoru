@@ -46,6 +46,9 @@ namespace Ehliyet.Game.Simulation
         /// <summary>Bir simülasyon adımında araç olayı oluştuğunda (ses, ipucu, HUD).</summary>
         public event Action<VehicleEvents> VehicleEventsRaised;
 
+        /// <summary>Araç başlangıca döndürüldüğünde (HUD, görünüm sıfırlama).</summary>
+        public event Action WasReset;
+
         private void Awake()
         {
             Application.targetFrameRate = performance.targetFrameRate;
@@ -67,6 +70,7 @@ namespace Ehliyet.Game.Simulation
             World.Teleport(Layout.StartPose);
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
+            WasReset?.Invoke();
         }
 
         private void Update()

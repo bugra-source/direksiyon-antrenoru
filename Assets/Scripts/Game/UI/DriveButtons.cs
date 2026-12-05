@@ -1,0 +1,87 @@
+using System;
+using Ehliyet.Core.Vehicles;
+using Ehliyet.Game.Inputs;
+using Ehliyet.Game.Simulation;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ehliyet.Game.UI
+{
+    /// <summary>Vites, marş, el freni ve baştan düğmeleri. Taşıtta olmayan kontrolleri gizler.</summary>
+    public sealed class DriveButtons : MonoBehaviour
+    {
+        [Serializable]
+        private struct GearButton
+        {
+            public Button button;
+            public GearKind kind;
+        }
+
+        [SerializeField] private SimulationRunner runner;
+        [SerializeField] private TouchDriverInput touchInput;
+        [SerializeField] private GearButton[] gearButtons;
+        [SerializeField] private Button startButton;
+        [SerializeField] private Button handbrakeButton;
+        [SerializeField] private Button resetButton;
+        [Tooltip("Yalnız manuelde görünenler (ör. debriyaj pedalı).")]
+        [SerializeField] private GameObject[] manualOnly;
+
+        [Header("Renkler")]
+        [SerializeField] private Color normalColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
+        [SerializeField] private Color activeColor = new Color(0.98f, 0.75f, 0.14f, 1f);
+
+        private void Start()
+        {
+            var automatic = runner.Vehicle.Transmission == TransmissionType.Automatic;
+
+            foreach (var item in manualOnly)
+                item.SetActive(!automatic);
+
+            foreach (var entry in gearButtons)
+            {
+                var gear = ToGear(entry.kind);
+                var available = automatic ? entry.kind != GearKind.Forward
+                    : entry.kind != GearKind.Drive && entry.kind != GearKind.Park;
+                entry.button.gameObject.SetActive(available);
+                entry.button.GetComponentInChildren<Text>().text = GearLabels.Get(runner.Localizer, gear);
+                entry.button.onClick.AddListener(() => runner.Controls.RequestGear(gear));
+            }
+
+            startButton.onClick.AddListener(runner.Controls.RequestStartEngine);
+            handbrakeButton.onClick.AddListener(() => runner.Controls.Handbrake = !runner.Controls.Handbrake);
+            resetButton.onClick.AddListener(() =>
+            {
+                touchInput.ResetPedals();
+                runner.Controls.RequestReset();
+            });
+        }
+
+        private void LateUpdate()
+        {
+            var current = runner.Car.State.Gear.Kind;
+            foreach (var entry in gearButtons)
+                Highlight(entry.button, entry.kind == current);
+            Highlight(handbrakeButton, runner.Controls.Handbrake);
+        }
+
+        // Seçili düğme: amber zemin, koyu yazı (okunurluk).
+        private void Highlight(Button button, bool active)
+        {
+            button.image.color = active ? activeColor : normalColor;
+            button.GetComponentInChildren<Text>().color = active ? normalColor : Color.white;
+        }
+
+        // Geçici kontrollerde tek ileri vites var (park manevrası).
+        private static GearPosition ToGear(GearKind kind)
+        {
+            switch (kind)
+            {
+                case GearKind.Park: return GearPosition.Park;
+                case GearKind.Reverse: return GearPosition.Reverse;
+                case GearKind.Drive: return GearPosition.Drive;
+                case GearKind.Forward: return GearPosition.Forward(1);
+                default: return GearPosition.Neutral;
+            }
+        }
+    }
+}

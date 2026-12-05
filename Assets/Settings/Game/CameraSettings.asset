@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b9ae67cfc459344696a5972360ae4bb, type: 3}
   m_Name: CameraSettings
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.Settings.CameraSettings
-  topDownMargin: 0.8
+  topDownMargin: 0.5
+  topDownTopInset: 0.16
+  topDownBottomInset: 0.22
   topDownHeight: 30
