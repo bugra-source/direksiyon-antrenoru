@@ -23,6 +23,8 @@ namespace Ehliyet.Game.Maneuvers
         public ManeuverDefinition Definition { get; private set; }
         /// <summary>Sınav kuralları ve hata kodları (rules.json).</summary>
         public ExamRules ExamRules { get; private set; }
+        /// <summary>Bu denemenin hata sayımı.</summary>
+        public ErrorLedger Ledger { get; private set; }
         public VehiclePose StartPose { get; protected set; }
         /// <summary>Üstten bakışta görülmesi gereken alanın sol-alt köşesi (Core düzlemi).</summary>
         public System.Numerics.Vector2 ViewMin { get; protected set; }
@@ -40,6 +42,7 @@ namespace Ehliyet.Game.Maneuvers
         public ManeuverDefinition Load()
         {
             ExamRules = ExamRulesLoader.Load(rulesJson.text, rulesJson.name);
+            Ledger = new ErrorLedger(ExamRules);
             return Definition = LoadDefinition(maneuverJson.text, maneuverJson.name);
         }
 
@@ -66,6 +69,18 @@ namespace Ehliyet.Game.Maneuvers
         public virtual void OnContacts(IReadOnlyList<Obstacle> began)
         {
         }
+
+        /// <summary>Oturumun olay kaydındaki yeni kodları sayaca işler.</summary>
+        public void SyncLedger()
+        {
+            var log = ErrorLog;
+            if (log.Count < Ledger.Entries.Count) Ledger.Reset();
+            for (int i = Ledger.Entries.Count; i < log.Count; i++)
+                Ledger.Record(log[i]);
+        }
+
+        /// <summary>Manevra oturumunun kural kodu kaydı.</summary>
+        protected virtual IReadOnlyList<string> ErrorLog => System.Array.Empty<string>();
 
         /// <summary>Core'daki 2B konumun sahnedeki karşılığı; eğimli sahne yükseklik ve yunuslama ekler.</summary>
         public virtual void PlaceVehicle(in VehiclePose pose, out Vector3 position, out Quaternion rotation)

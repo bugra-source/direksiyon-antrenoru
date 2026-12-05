@@ -54,6 +54,23 @@ namespace Ehliyet.Core.Tests.Maneuvers
         }
 
         [Test]
+        public void Log_HoldsTheRuleCodes_AndEveryCodeExistsInTheRules()
+        {
+            _session.Step(Dt, State(0f, 0f, VehicleEvents.WheelSpinStarted), false);
+            _session.Step(Dt, State(0f, 0f, VehicleEvents.Stalled), false);
+            _session.Step(Dt, State(0f, 0f, VehicleEvents.Stalled), false);
+
+            Assert.That(_session.Log, Is.EqualTo(new[] { HillCodes.WheelSpin, HillCodes.Stalled }));
+
+            var rules = ExamRulesLoader.Load(File.ReadAllText("Assets/Data/Countries/TR/rules.json"));
+            foreach (var field in typeof(HillCodes).GetFields())
+                Assert.That(rules.FindError((string)field.GetRawConstantValue()), Is.Not.Null);
+
+            _session.Restart();
+            Assert.That(_session.Log, Is.Empty);
+        }
+
+        [Test]
         public void StationaryCar_CountsDownThirtySeconds_ThenGo()
         {
             Feed(29f, 0f);

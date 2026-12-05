@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Ehliyet.Core.Exam;
 using Ehliyet.Core.Vehicles;
 
@@ -24,6 +25,28 @@ namespace Ehliyet.Core.Maneuvers
         Handbrake
     }
 
+    /// <summary>Yokuş hatalarının kural kodları (rules.json ve dil dosyasıyla aynı).</summary>
+    public static class HillCodes
+    {
+        public const string Rollback = "hill.rollback";
+        public const string Stalled = "hill.stalled";
+        public const string EarlyStart = "hill.early_start";
+        public const string Handbrake = "hill.handbrake";
+        public const string WheelSpin = "hill.wheelspin";
+
+        public static string For(HillFailure failure)
+        {
+            switch (failure)
+            {
+                case HillFailure.Rollback: return Rollback;
+                case HillFailure.Stalled: return Stalled;
+                case HillFailure.EarlyStart: return EarlyStart;
+                case HillFailure.Handbrake: return Handbrake;
+                default: throw new ArgumentOutOfRangeException(nameof(failure));
+            }
+        }
+    }
+
     /// <summary>
     /// Bir yokuş kalkış denemesi: bekle → kalk → sonuç. Süre, geri kaçırma sınırı ve el freni yasağı
     /// kurallardan; mesafe eşikleri sahne verisinden. Geri kaçırma, durulan noktadan ölçülür.
@@ -34,6 +57,8 @@ namespace Ehliyet.Core.Maneuvers
         private readonly HillStartRules _rules;
         private float _stopPoint;
         private bool _used;
+        private bool _wasSpinning;
+        private readonly List<string> _log = new List<string>();
 
         public HillStartSession(HillStartDefinition scene, HillStartRules rules)
         {
@@ -53,6 +78,8 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>0 = ilk deneme.</summary>
         public int Attempt { get; private set; }
         public float MaxRollback => _rules.MaxRollback;
+        /// <summary>Hata sayacı için olay kaydı (kural kodları).</summary>
+        public IReadOnlyList<string> Log => _log;
         /// <summary>Bu denemedeki son patinajdan beri geçen süre (s); hiç olmadıysa sonsuz. Yalnız hoca uyarısı.</summary>
         public float TimeSinceWheelSpin { get; private set; }
 
@@ -82,6 +109,10 @@ namespace Ehliyet.Core.Maneuvers
                 ? 0f
                 : TimeSinceWheelSpin + dt;
             if (Phase == HillPhase.Passed || Phase == HillPhase.Failed) return;
+            var spinStarted = state.Has(VehicleEvents.WheelSpinStarted);
+            // Aynı patinaj içindeki titreşimli yeniden tutunmalar tek kayıt.
+            if (spinStarted && !_wasSpinning) _log.Add(HillCodes.WheelSpin);
+            _wasSpinning = state.WheelSpinning;
 
             if (handbrake && _rules.HandbrakeForbidden)
             {
@@ -144,6 +175,7 @@ namespace Ehliyet.Core.Maneuvers
         {
             Failure = failure;
             Phase = HillPhase.Failed;
+            _log.Add(HillCodes.For(failure));
         }
 
         private void Clear()
@@ -156,6 +188,8 @@ namespace Ehliyet.Core.Maneuvers
             TimeSinceWheelSpin = float.PositiveInfinity;
             _stopPoint = 0f;
             _used = false;
+            _wasSpinning = false;
+            _log.Clear();
         }
     }
 }

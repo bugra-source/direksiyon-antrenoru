@@ -30,6 +30,14 @@ namespace Ehliyet.Core.Exam
         public bool MustBeFullyInside { get; init; }
     }
 
+    /// <summary>Sınavı bitiren hata sayıları.</summary>
+    public sealed class ExamLimits
+    {
+        public int Red { get; init; }
+        public int Yellow { get; init; }
+        public int Blue { get; init; }
+    }
+
     public enum ErrorColor
     {
         /// <summary>Renk grubu resmî formdan okunamadı.</summary>
@@ -63,6 +71,7 @@ namespace Ehliyet.Core.Exam
         public string Id { get; init; }
         public HillStartRules HillStart { get; init; }
         public ParallelParkRules ParallelPark { get; init; }
+        public ExamLimits Limits { get; init; }
         public IReadOnlyList<ErrorDefinition> Errors { get; init; } = Array.Empty<ErrorDefinition>();
 
         public ErrorDefinition FindError(string code)

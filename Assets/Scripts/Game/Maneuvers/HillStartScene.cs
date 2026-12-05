@@ -50,6 +50,8 @@ namespace Ehliyet.Game.Maneuvers
             return Array.Empty<Obstacle>();
         }
 
+        protected override IReadOnlyList<string> ErrorLog => Session.Log;
+
         public override IDriveAssist CreateAssist() => Assist = new HillDriveAssist(Hill.Controls);
 
         public override ICameraMode CreateCameraMode(CameraSettings settings) => new SideCameraMode(settings);

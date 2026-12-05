@@ -222,6 +222,9 @@ namespace Ehliyet.Core.Tests.Maneuvers
             _session.OnContact(ObstacleKind.Curb);
 
             Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ContactCone, ParkCodes.ContactCurb }));
+            // Sayaç için her temas ayrı kayıttır.
+            Assert.That(_session.Log,
+                Is.EqualTo(new[] { ParkCodes.ContactCone, ParkCodes.ContactCone, ParkCodes.ContactCurb }));
         }
 
         [Test]

@@ -37,6 +37,7 @@ namespace Ehliyet.Core.Maneuvers
         private readonly float _minMove;
         private readonly float _stationarySpeed;
         private readonly List<string> _violations = new List<string>();
+        private readonly List<string> _log = new List<string>();
         private readonly Vector2[] _corners = new Vector2[4];
 
         private int _direction;
@@ -68,11 +69,14 @@ namespace Ehliyet.Core.Maneuvers
         public bool Succeeded => Finished && _violations.Count == 0;
         /// <summary>Oluş sırasıyla, her kod bir kez.</summary>
         public IReadOnlyList<string> Violations => _violations;
+        /// <summary>Hata sayacı için olay kaydı: her yeni temas ayrı sayılır.</summary>
+        public IReadOnlyList<string> Log => _log;
         public bool CanFinish => !Finished && IsInside && IsStationary;
 
         public void Reset()
         {
             _violations.Clear();
+            _log.Clear();
             _direction = 0;
             _moveCounted = false;
             _moveAttempted = false;
@@ -133,7 +137,9 @@ namespace Ehliyet.Core.Maneuvers
         public void OnContact(ObstacleKind kind)
         {
             if (Finished || !_rules.ContactForbidden) return;
-            Add(kind == ObstacleKind.Curb ? ParkCodes.ContactCurb : ParkCodes.ContactCone);
+            var code = kind == ObstacleKind.Curb ? ParkCodes.ContactCurb : ParkCodes.ContactCone;
+            if (_violations.Contains(code)) _log.Add(code);
+            else Add(code);
         }
 
         /// <summary>Sürücü "bitirdim" dedi: son konum ölçülür. Alanda ve duruyor olmalı.</summary>
@@ -186,7 +192,9 @@ namespace Ehliyet.Core.Maneuvers
 
         private void Add(string code)
         {
-            if (!_violations.Contains(code)) _violations.Add(code);
+            if (_violations.Contains(code)) return;
+            _violations.Add(code);
+            _log.Add(code);
         }
     }
 }

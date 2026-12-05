@@ -55,7 +55,13 @@ namespace Ehliyet.Game.Maneuvers
         }
 
         /// <summary>"Bitirdim" düğmesi.</summary>
-        public void Finish() => Session.Finish(_footprint);
+        public void Finish()
+        {
+            Session.Finish(_footprint);
+            SyncLedger();
+        }
+
+        protected override IReadOnlyList<string> ErrorLog => Session.Log;
 
         public override IDriveAssist CreateAssist() => new CreepDriveAssist(Park.CreepAssist);
 

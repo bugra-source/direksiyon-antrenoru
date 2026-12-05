@@ -45,3 +45,13 @@ Döndüğünde konuşulacak. Bilgi: anlattığın sıra yeniden üretildi; kayd�
 - Dörtlü/sinyal kuralı yok: sinyal arayüzü henüz yok.
 
 **Telefonda dene:** normal bir park yap ve "Bitirdim"e bas; bir dubaya değ; 3 kez ileri-geri yap; sayaç satırı ve uyarılar okunuyor mu, araçla çakışıyor mu.
+
+## 4) Hata sayacı (prototip) — bitti, telefonda denenmedi
+
+**Yapılan:** üstte "Mavi 0/5 · Sarı 0/2 · Kırmızı 0/1" ve altında "Hoca uyarısı: N" (iki sahnede de). Core'da `ErrorLedger` (testli). Sınırlar `rules.json` → `limits` (`dogrulandi`, md. 28/3-ç).
+
+**Bilmen gereken:** renk grupları doğrulanmadığı için **renkli sayaçlar şu an hep 0 kalır**; canlı değişen yalnız hoca uyarısı sayısıdır. Ekranda nasıl göründüğünü denemek istersen `rules.json`'da bir kodun `color` alanını `sari` ve `status` alanını `dogrulandi` yapman yeter (geçici; commit'leme). Tahminle renk atamadım.
+
+Sayaç denemeye (tek girişime) ait; "Baştan" sıfırlar. Sınav Günü'nde sahneler arası birikme henüz yok. Sınır aşılsa da sürüş durdurulmaz, yalnız "Sınav biterdi!" yazar.
+
+**Telefonda dene:** yokuşta stop ettir ve patinaj yaptır, parkta dubaya iki kez değ: sayı artıyor mu; üst çubuk telefonda sıkışıyor/çakışıyor mu (en riskli yer: "Baştan" ile "Park'a geç" arası).

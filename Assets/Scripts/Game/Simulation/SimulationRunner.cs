@@ -110,6 +110,7 @@ namespace Ehliyet.Game.Simulation
             _assist?.Reset();
             World.Teleport(scene.StartPose);
             scene.OnReset();
+            scene.Ledger.Reset();
             _bodyPitch.Reset();
             _stallShudder.Reset();
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
@@ -145,6 +146,7 @@ namespace Ehliyet.Game.Simulation
                 if (Car.State.Has(VehicleEvents.Stalled)) _stallShudder.Start();
                 _stallShudder.Step(step);
                 scene.OnStep(step, Car.State, inputs);
+                scene.SyncLedger();
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)
                     VehicleEventsRaised?.Invoke(Car.State.Events);

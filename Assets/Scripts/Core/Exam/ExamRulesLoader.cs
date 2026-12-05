@@ -13,6 +13,8 @@ namespace Ehliyet.Core.Exam
             var r = new ParamReader();
             const string path = "hillStart";
             var hill = r.Section(root, path);
+            const string limitsPath = "limits";
+            var limits = r.Section(root, limitsPath);
             const string parkPath = "parallelPark";
             var park = r.Section(root, parkPath);
             var errorParams = new List<SourcedParam>();
@@ -37,10 +39,18 @@ namespace Ehliyet.Core.Exam
                     ReverseEntryRequired = r.ReadBool(park, "reverseEntryRequired", parkPath),
                     MustBeFullyInside = r.ReadBool(park, "mustBeFullyInside", parkPath),
                 },
+                Limits = new ExamLimits
+                {
+                    Red = (int)r.Read(limits, "red", Dimension.Dimensionless, limitsPath),
+                    Yellow = (int)r.Read(limits, "yellow", Dimension.Dimensionless, limitsPath),
+                    Blue = (int)r.Read(limits, "blue", Dimension.Dimensionless, limitsPath),
+                },
                 Errors = errors,
                 Params = r.Params.Concat(errorParams).ToList(),
             };
 
+            if (rules.Limits.Red < 1 || rules.Limits.Yellow < 1 || rules.Limits.Blue < 1)
+                throw new DataException($"{fileLabel}: limits must be >= 1.");
             var p = rules.ParallelPark;
             if (p.MaxCurbDistance <= 0f || p.MaxMovesInside < 0 || p.MaxEntryAttempts < 1)
                 throw new DataException($"{fileLabel}: parallelPark values are out of range.");
