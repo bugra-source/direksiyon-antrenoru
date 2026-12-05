@@ -15,6 +15,7 @@ namespace Ehliyet.Core.Tests
             FrontOverhang = 1.0f,
             RearOverhang = 0.5f,
             Width = 2.0f,
+            Height = 1.5f,
             TrackWidth = 1.6f,
             WheelRadius = 0.3f,
             Mass = 1000f,

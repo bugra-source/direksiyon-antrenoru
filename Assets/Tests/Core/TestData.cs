@@ -12,5 +12,8 @@ namespace Ehliyet.Core.Tests
 
         public static VehicleDefinition LoadVehicle(string id) =>
             VehicleDefinitionLoader.Load(ReadVehicleJson(id), id + ".json");
+
+        public static string ReadManeuverJson(string id) =>
+            File.ReadAllText(Path.Combine("Assets/Data/Countries/TR/maneuvers", id + ".json"));
     }
 }

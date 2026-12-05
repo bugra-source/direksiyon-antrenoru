@@ -1,0 +1,31 @@
+{
+  "id": "parallel-park",
+  "nameKey": "maneuver.parallel_park.name",
+
+  "bay": {
+    "lengthFactor": { "value": 1.5, "unit": "ratio", "source": "Geri geri park alanı aracın 1,5 katı uzunluğunda (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" },
+    "extraWidth":   { "value": 0.5, "unit": "m",     "source": "Alan araç genişliğinden 50 cm geniş (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" }
+  },
+
+  "cone": {
+    "baseRadius": { "value": 0.15, "unit": "m", "source": "Tipik küçük trafik konisi taban yarıçapı", "status": "tahmin" },
+    "height":     { "value": 0.50, "unit": "m", "source": "Tipik küçük trafik konisi yüksekliği", "status": "tahmin" }
+  },
+
+  "curb": {
+    "width":  { "value": 0.30, "unit": "m", "source": "Tipik bordür taşı genişliği (görsel)", "status": "tahmin" },
+    "height": { "value": 0.15, "unit": "m", "source": "Tipik kaldırım yüksekliği (görsel)", "status": "tahmin" },
+    "length": { "value": 30,   "unit": "m", "source": "Sahne boyunca uzanan kaldırım", "status": "tahmin" }
+  },
+
+  "road": {
+    "laneWidth": { "value": 3.5, "unit": "m", "source": "Tipik şehir içi şerit genişliği", "status": "tahmin" }
+  },
+
+  "start": {
+    "rearBumperAhead": { "value": 1.0, "unit": "m", "source": "Arka tampon alanın ön ucundan bu kadar ileride başlar", "status": "tahmin" },
+    "lateralGap":      { "value": 0.6, "unit": "m", "source": "Aracın sağ yanı ile alan çizgisi arası", "status": "tahmin" }
+  },
+
+  "coneAnchors": ["rearCurb", "rearRoad", "frontRoad", "frontCurb"]
+}

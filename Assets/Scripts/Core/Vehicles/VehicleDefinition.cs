@@ -42,6 +42,8 @@ namespace Ehliyet.Core.Vehicles
         /// <summary>Arka dingilden arka tampona (m).</summary>
         public float RearOverhang { get; init; }
         public float Width { get; init; }
+        /// <summary>Gövde yüksekliği (m); görsel ve kamera için.</summary>
+        public float Height { get; init; }
         public float TrackWidth { get; init; }
         public float WheelRadius { get; init; }
         /// <summary>Yolcular dahil kütle (kg).</summary>

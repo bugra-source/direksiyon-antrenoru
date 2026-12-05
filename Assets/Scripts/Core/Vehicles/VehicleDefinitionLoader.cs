@@ -62,6 +62,7 @@ namespace Ehliyet.Core.Vehicles
                 FrontOverhang = r.Read(s, "frontOverhang", Dimension.Length, p),
                 RearOverhang = r.Read(s, "rearOverhang", Dimension.Length, p),
                 Width = r.Read(s, "width", Dimension.Length, p),
+                Height = r.Read(s, "height", Dimension.Length, p),
                 TrackWidth = r.Read(s, "trackWidth", Dimension.Length, p),
                 WheelRadius = r.Read(s, "wheelRadius", Dimension.Length, p),
                 Mass = r.Read(s, "mass", Dimension.Mass, p),

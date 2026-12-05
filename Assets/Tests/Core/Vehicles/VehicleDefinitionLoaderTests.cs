@@ -63,6 +63,7 @@ namespace Ehliyet.Core.Tests.Vehicles
             Assert.That(a.Body.FrontOverhang, Is.EqualTo(m.Body.FrontOverhang));
             Assert.That(a.Body.RearOverhang, Is.EqualTo(m.Body.RearOverhang));
             Assert.That(a.Body.Width, Is.EqualTo(m.Body.Width));
+            Assert.That(a.Body.Height, Is.EqualTo(m.Body.Height));
             Assert.That(a.Body.WheelRadius, Is.EqualTo(m.Body.WheelRadius));
             Assert.That(a.Body.Mass, Is.EqualTo(m.Body.Mass));
             Assert.That(a.Steering.MaxWheelAngle, Is.EqualTo(m.Steering.MaxWheelAngle));
