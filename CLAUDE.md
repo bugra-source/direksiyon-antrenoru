@@ -94,10 +94,12 @@ docs/                yol haritaları, doğrulama notları
 
 ## Arayüz (referans: Design sayfası, 3 ekran, yatay 844×390)
 - Ana menü: solda "Sınava hazır ol.", Manuel/Otomatik seçici, Ayarlar, İlerleme; sağda 2×2 kart: Hoca (önerilen), Pratik, Sınav, Sınav Günü (kilitli).
-- **Kontrol şeması manevraya göre** (veri: manevra JSON'unda `controls.scheme`); ekran **iki başparmakla** oynanır:
-  - **Park (`creep`):** sol alt direksiyon sürgüsü (bırakınca ortalamaz), sağ alt tek dikey "hareket" sürgüsü (yukarı ileri, aşağı geri, en fazla ~5 km/sa). **Parmak kalkınca araç durur.** Marş, vites, pedallar ve el freni gizli; arkada otomatik araç modeli `CreepDriveAssist` ile sürülür, gösterge D/R.
-  - **Yokuş (henüz yapılmadı, yokuş sahnesiyle):** sağda tek eksende gaz (yukarı) / fren (aşağı), solda yalnız manuelde debriyaj; direksiyon yok.
-  - **Tam kontrol** (tüm pedallar, vites, marş): kod duruyor, menüler gelince ayar olarak açılacak; şimdilik yalnız `SimulationRunner.fullControl`.
+- **Kontrol şeması manevraya göre** (veri: manevra JSON'unda `controls.scheme`); en çok **iki başparmak**. Neden: telefonda denenen tam pedallı düzen karmaşık ve pratik bulunmadı. Her şema arkada gerçek araç modelini sürer (`IDriveAssist`); fizik değişmez.
+  - **Park (`creep`)** — otomatik model (`CreepDriveAssist`). Sol alt direksiyon sürgüsü (bırakınca ortalamaz), sağ alt tek "hareket" sürgüsü (yukarı ileri, aşağı geri, en fazla ~5 km/sa). **Parmak kalkınca araç durur** (güvenli ve öğretici; sürgünün kalması kaza gibi hissettirir). Marş, vites, pedallar, el freni gizli; gösterge D/R yeterli.
+  - **Yokuş (`hill`)** — manuel model (`HillDriveAssist`). Direksiyon ve el freni düğmesi yok; sağda tek kaydırıcı, alttan üste TUT / HAZIRLAN / KAVRAMA / KALK / BIRAK. Göreli sürüklenir (dokunulan yere atlamaz), parmak kalkınca TUT. Pedal sırası kaydırıcıya gömülü (bedeli kabul edildi: pedalları ayrı ayrı çalıştırmayı öğretmez; ama "debriyajı yavaş bırak + gaza bas" ritmini öğretir). Gaz sabit yüzde değil hedef devir tutar (sabit gazda devir fırlıyordu); ≥2 s'de yükseltmek temiz kaldırır, ani yükseltmek stop ettirir. Yandan görünüm; bekleme sayacı, bölge ipucu, devir ve geri kayma göstergesi.
+    - 30 sn bekleme ilk denemede tam uygulanır (sınav kuralı); tekrar denemede "Beklemeyi atla" düğmesi çıkar.
+    - **Otomatik yokuş şimdilik yok** (kapsamı küçük tutmak için).
+  - **Tam kontrol** (`pedals`: tüm pedallar, vites, marş, el freni) — **ileride**: sınava manuel hazırlanan kullanıcı için gerekli. Kod duruyor, menüler gelince ayar olacak; şimdilik yalnız `SimulationRunner.fullControl`.
 - Sürüş ekranının kalanı (ileride): sinyaller/dörtlü, üst orta hız + devir + vites, hoca balonu, sol üst duraklat + manevra adı.
 - Stil: koyu lacivert zemin, amber vurgu `#FBBF24`; hata renkleri sınavdaki gibi mavi/sarı/kırmızı.
 - Tam kontrolde otomatikte debriyaj ve devir gizli, vites D/N/R/P. Solak ayarında yerleşim aynalanır. Dokunma hedefi en az 44 px. Metinler dil dosyasında.
@@ -151,6 +153,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Kalkış tanısı (his ayarı için başlangıç noktası): düzde gazsız kalkış ≥3 s kavrama ister, %35 gazla 1,25 s yeter; %7 yokuşta %50 gaz ya da %35 + ≥3 s kavrama gerekir. Otomatik: düzde ~5 km/sa sürünme, ~%4'ten dik yokuşta gazsız geri kayar.
   - Batchmode test koşusu `ProjectSettings.asset`'teki `preloadedAssets`'ten Input System eylemlerini siliyor: commit'e alma, `git checkout` ile geri al.
 - Gün 3 (5 Ara): `ParallelPark` sahnesi (tek build sahnesi), Core çarpışma (OBB/daire) ve `DrivingWorld`, üstten kamera (`ICameraMode`), dokunma kontrolleri, 173 EditMode testi yeşil. Telefonda 30 fps. Kullanıcı tam pedallı düzeni karmaşık ve pratik değil buldu → park sahnesi `creep` şemasına geçti. Telefonda onaylandı: çoklu dokunma ve 30 fps iyi, iki başparmaklık şema rahat.
+- Yokuş sahnesi (5 Ara): `HillStart.unity` (%7, `maneuvers/hill-start.json`, kurallar `rules.json`'da, hepsi `eski_metin`), `HillStartSession` (bekleme / geri kaçırma / stop / sonuç), 207 EditMode testi yeşil. Park ve yokuş ortak döngüde: yeni manevra = yeni `ManeuverScene` alt sınıfı + veri. Menü gelene kadar geçici "Park / Yokuş" düğmesi. Telefonda açılıyor, 30 fps; **kaydırıcı hissi henüz telefonda onaylanmadı**.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
