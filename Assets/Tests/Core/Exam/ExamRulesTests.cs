@@ -28,8 +28,10 @@ namespace Ehliyet.Core.Tests.Exam
         {
             var rules = ExamRulesLoader.Load(Json());
 
-            Assert.That(rules.Params.Count, Is.EqualTo(4));
-            Assert.That(rules.Params.All(p => p.Status == ParamStatus.EskiMetin && p.Source.Length > 0), Is.True);
+            var hill = rules.Params.Where(p => p.Path.StartsWith("hillStart.")).ToList();
+            Assert.That(hill.Count, Is.EqualTo(4));
+            Assert.That(hill.All(p => p.Status == ParamStatus.EskiMetin), Is.True);
+            Assert.That(rules.Params.All(p => p.Source.Length > 0), Is.True);
         }
 
         [Test]

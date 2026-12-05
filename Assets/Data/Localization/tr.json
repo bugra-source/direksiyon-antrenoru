@@ -69,6 +69,24 @@
     "hill.failed.stalled": "Stop ettirdin. Gaz ver, debriyajı yavaş bırak. Baştan'a dokun.",
     "hill.failed.early_start": "Süre dolmadan kalktın. Baştan'a dokun.",
     "hill.failed.handbrake": "El freni yasak. Baştan'a dokun.",
-    "hill.rollback": "Geri kayma: {0:0} / {1:0} cm"
+    "hill.rollback": "Geri kayma: {0:0} / {1:0} cm",
+    "park.status": "Giriş denemesi {0}/{1} · İçeride hamle {2}/{3}",
+    "park.curb": "Kaldırıma {0:0} cm (en çok {1:0})",
+    "park.finish": "Bitirdim",
+    "park.success": "Doğru park ettin!",
+    "park.finished_with_warnings": "Park bitti. Hoca uyarılarına bak.",
+    "coach.warning": "Hoca: {0}",
+    "error.park.contact_cone": "Dubaya değdin.",
+    "error.park.contact_curb": "Kaldırıma değdin.",
+    "error.park.outside_bay": "Araç alanın tamamen içinde değil.",
+    "error.park.curb_distance": "Kaldırıma 50 cm'den uzak kaldın.",
+    "error.park.too_many_moves": "Alan içinde hamle hakkını aştın.",
+    "error.park.too_many_attempts": "Giriş hakkını aştın.",
+    "error.park.forward_entry": "Alana ileri giderek girdin; geri geri girilmeli.",
+    "error.hill.rollback": "Geri kaçırdın.",
+    "error.hill.stalled": "Stop ettirdin.",
+    "error.hill.early_start": "Süre dolmadan kalktın.",
+    "error.hill.handbrake": "El freni kullandın.",
+    "error.hill.wheelspin": "Patinajlı sert kalkış."
   }
 }

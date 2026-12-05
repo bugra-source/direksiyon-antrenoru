@@ -5,5 +5,41 @@
     "waitTime":           { "value": 30,   "unit": "s",     "source": "Araç durdurulur, 30 saniye beklenir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" },
     "maxRollback":        { "value": 50,   "unit": "cm",    "source": "50 cm'den fazla geri kaçırmadan hareket edilir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" },
     "handbrakeForbidden": { "value": true, "unit": "bool",  "source": "El freni kullanmadan hareket edilir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" }
-  }
+  },
+
+  "parallelPark": {
+    "maxCurbDistance":      { "value": 50,   "unit": "cm",    "source": "Kaldırımla mesafe çizgi dahil en fazla 50 cm (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" },
+    "maxMovesInside":       { "value": 2,    "unit": "ratio", "source": "Alan içinde en fazla 2 hamle (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" },
+    "maxEntryAttempts":     { "value": 2,    "unit": "ratio", "source": "Tek hamlede giriş + aynı hamleyi bir kez daha (2024 değişikliği, MEB duyurusu)", "status": "dogrulandi" },
+    "contactForbidden":     { "value": true, "unit": "bool",  "source": "Kaldırım ve konilere çarpmadan (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" },
+    "reverseEntryRequired": { "value": true, "unit": "bool",  "source": "Resmî adı geri geri park (Yönerge 2017 md. 4/1-c)", "status": "eski_metin" },
+    "mustBeFullyInside":    { "value": true, "unit": "bool",  "source": "Aracın tamamen alanda bitmesi: resmî ifadesi görülmedi", "status": "dogrulanamadi" }
+  },
+
+  "errors": [
+    { "code": "park.contact_cone", "color": "bilinmiyor", "textKey": "error.park.contact_cone",
+      "source": "Konilere çarpmadan (Yönerge 2017 md. 4/1-c); renk grubu Ek-4'ten okunamadı", "status": "dogrulanamadi" },
+    { "code": "park.contact_curb", "color": "bilinmiyor", "textKey": "error.park.contact_curb",
+      "source": "Kaldırıma çarpmadan (Yönerge 2017 md. 4/1-c); renk grubu Ek-4'ten okunamadı", "status": "dogrulanamadi" },
+    { "code": "park.outside_bay", "color": "bilinmiyor", "textKey": "error.park.outside_bay",
+      "source": "Araç alanın içinde bitmeli; ifadenin kendisi ve renk grubu doğrulanamadı", "status": "dogrulanamadi" },
+    { "code": "park.curb_distance", "color": "bilinmiyor", "textKey": "error.park.curb_distance",
+      "source": "Kaldırımla mesafe en fazla 50 cm (Yönerge 2017 md. 4/1-c); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "park.too_many_moves", "color": "bilinmiyor", "textKey": "error.park.too_many_moves",
+      "source": "Alan içinde en fazla 2 hamle (Yönerge 2017 md. 4/1-c); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "park.too_many_attempts", "color": "bilinmiyor", "textKey": "error.park.too_many_attempts",
+      "source": "Tek hamlede giriş + 1 tekrar (2024 değişikliği); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "park.forward_entry", "color": "bilinmiyor", "textKey": "error.park.forward_entry",
+      "source": "Geri geri park (Yönerge 2017); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "hill.rollback", "color": "bilinmiyor", "textKey": "error.hill.rollback",
+      "source": "50 cm'den fazla geri kaçırma (Yönerge 2017 md. 4/1-d); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "hill.stalled", "color": "bilinmiyor", "textKey": "error.hill.stalled",
+      "source": "Stop ettirme; renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "hill.early_start", "color": "bilinmiyor", "textKey": "error.hill.early_start",
+      "source": "30 saniye beklemeden kalkış (Yönerge 2017 md. 4/1-d); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "hill.handbrake", "color": "bilinmiyor", "textKey": "error.hill.handbrake",
+      "source": "El freni kullanma yasağı (Yönerge 2017 md. 4/1-d); renk grubu okunamadı", "status": "dogrulanamadi" },
+    { "code": "hill.wheelspin", "color": "bilinmiyor", "textKey": "error.hill.wheelspin",
+      "source": "Sert kalkış ve patinaj: resmî kriterde görülmedi, yalnız hoca uyarısı", "status": "dogrulanamadi" }
+  ]
 }

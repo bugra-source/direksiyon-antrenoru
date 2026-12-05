@@ -140,6 +140,7 @@ namespace Ehliyet.Game.Simulation
                     inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
                 var speed = Car.State.Speed;
                 World.Step(step, inputs);
+                if (World.ContactsBegan.Count > 0) scene.OnContacts(World.ContactsBegan);
                 _bodyPitch.Step(step, (Car.State.Speed - speed) / step);
                 if (Car.State.Has(VehicleEvents.Stalled)) _stallShudder.Start();
                 _stallShudder.Step(step);

@@ -1,0 +1,246 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using Ehliyet.Core.Data;
+using Ehliyet.Core.Exam;
+using Ehliyet.Core.Geometry;
+using Ehliyet.Core.Localization;
+using Ehliyet.Core.Maneuvers;
+using Ehliyet.Core.World;
+using NUnit.Framework;
+
+namespace Ehliyet.Core.Tests.Maneuvers
+{
+    /// <summary>
+    /// Sayaç ve ölçüm mantığı, elle yerleştirilen gövde dikdörtgenleriyle. Alan: x ±3,225; y −2,3..0.
+    /// </summary>
+    public class ParallelParkSessionTests
+    {
+        private static readonly Vector2 Lane = new Vector2(5f, 1.5f);
+        private static readonly Vector2 Parked = new Vector2(0f, -1.3f);
+
+        private ParallelParkDefinition _def;
+        private ParallelParkRules _rules;
+        private ParallelParkSession _session;
+        private Vector2 _position;
+        private float _distance;
+
+        private static ExamRules Rules() =>
+            ExamRulesLoader.Load(File.ReadAllText("Assets/Data/Countries/TR/rules.json"));
+
+        [SetUp]
+        public void SetUp()
+        {
+            _def = ParallelParkLoader.Load(TestData.ReadManeuverJson("parallel-park"));
+            _rules = Rules().ParallelPark;
+            var layout = ParallelParkLayout.Build(_def, TestData.LoadVehicle("b-automatic").Body);
+            _session = new ParallelParkSession(_def, layout, _rules);
+            _position = Lane;
+            _distance = 0f;
+        }
+
+        private static OrientedRect Body(Vector2 center) => new OrientedRect(center, 2.15f, 0.9f, 0f);
+
+        /// <summary>Gövde merkezini hedefe götürür; <paramref name="direction"/> +1 ileri, −1 geri.</summary>
+        private void Drive(int direction, Vector2 target)
+        {
+            var from = _position;
+            var length = Vector2.Distance(from, target);
+            var steps = Math.Max(1, (int)Math.Ceiling(length / 0.02f));
+            for (int i = 1; i <= steps; i++)
+            {
+                _position = Vector2.Lerp(from, target, (float)i / steps);
+                _distance += direction * length / steps;
+                _session.Step(Body(_position), direction * 1f, _distance);
+            }
+        }
+
+        private void Stop() => _session.Step(Body(_position), 0f, _distance);
+
+        private bool Finish()
+        {
+            Stop();
+            return _session.Finish(Body(_position));
+        }
+
+        [Test]
+        public void Rules_ComeFromData_WithStatuses()
+        {
+            Assert.That(_rules.MaxCurbDistance, Is.EqualTo(0.5f).Within(1e-4f));
+            Assert.That(_rules.MaxMovesInside, Is.EqualTo(2));
+            Assert.That(_rules.MaxEntryAttempts, Is.EqualTo(2));
+            var attempts = Rules().Params.Single(p => p.Path == "parallelPark.maxEntryAttempts");
+            Assert.That(attempts.Status, Is.EqualTo(ParamStatus.Dogrulandi));
+        }
+
+        [Test]
+        public void ErrorColors_AreUnverified_SoEveryCodeIsOnlyACoachWarning()
+        {
+            var rules = Rules();
+            Assert.That(rules.Errors, Is.Not.Empty);
+            foreach (var error in rules.Errors)
+            {
+                Assert.That(error.Color, Is.EqualTo(ErrorColor.Unknown), error.Code);
+                Assert.That(error.Status, Is.EqualTo(ParamStatus.Dogrulanamadi), error.Code);
+                Assert.That(error.IsExamError, Is.False, error.Code);
+            }
+        }
+
+        [Test]
+        public void EveryParkCode_HasARule_AndEveryRule_HasAText()
+        {
+            var rules = Rules();
+            var codes = typeof(ParkCodes).GetFields().Select(f => (string)f.GetRawConstantValue()).ToList();
+            foreach (var code in codes)
+                Assert.That(rules.FindError(code).Code, Is.EqualTo(code));
+
+            var texts = JsonLocalizer.Load(File.ReadAllText("Assets/Data/Localization/tr.json"), "tr");
+            foreach (var error in rules.Errors)
+                Assert.That(texts.Get(error.TextKey), Does.Not.StartWith("["), error.TextKey);
+        }
+
+        [Test]
+        public void OneReverseMoveIntoTheBay_Succeeds()
+        {
+            Drive(-1, Parked);
+            Stop();
+            Assert.That(_session.CanFinish, Is.True);
+            Assert.That(Finish(), Is.True);
+
+            Assert.That(_session.Violations, Is.Empty);
+            Assert.That(_session.Succeeded, Is.True);
+            Assert.That(_session.EntryAttempts, Is.EqualTo(1));
+            Assert.That(_session.MovesInside, Is.EqualTo(0));
+            Assert.That(_session.CurbDistance, Is.EqualTo(0.1f).Within(1e-3f));
+        }
+
+        [Test]
+        public void StickingOutOfTheBay_IsReported()
+        {
+            Drive(-1, new Vector2(1.5f, -1.3f));
+            Finish();
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.OutsideBay }));
+        }
+
+        [Test]
+        public void TooFarFromTheCurb_IsReported()
+        {
+            Drive(-1, new Vector2(0f, -0.85f));
+            Finish();
+
+            Assert.That(_session.CurbDistance, Is.EqualTo(0.55f).Within(1e-3f));
+            Assert.That(_session.Violations, Does.Contain(ParkCodes.CurbDistance));
+        }
+
+        [Test]
+        public void TwoMovesInside_AreAllowed_TheThirdIsNot()
+        {
+            Drive(-1, Parked);
+            Drive(1, Parked + new Vector2(0.5f, 0f));
+            Drive(-1, Parked);
+            Assert.That(_session.MovesInside, Is.EqualTo(2));
+            Assert.That(_session.Violations, Is.Empty);
+
+            Drive(1, Parked + new Vector2(0.5f, 0f));
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.TooManyMoves }));
+        }
+
+        [Test]
+        public void StoppingAndContinuing_InTheSameDirection_IsOneMove()
+        {
+            Drive(-1, new Vector2(2f, 0f));
+            Stop();
+            Drive(-1, Parked);
+            Drive(1, Parked + new Vector2(0.3f, 0f));
+            Stop();
+            Drive(1, Parked + new Vector2(0.6f, 0f));
+
+            Assert.That(_session.EntryAttempts, Is.EqualTo(1));
+            Assert.That(_session.MovesInside, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TinyWiggle_IsNotAMove()
+        {
+            Drive(-1, Parked);
+            Drive(1, Parked + new Vector2(0.02f, 0f));
+
+            Assert.That(_session.MovesInside, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void FailedEntry_CountsAnAttempt_OneRepeatIsAllowed()
+        {
+            var partway = new Vector2(3f, 0.2f); // alana taşıyor ama merkez dışarıda
+            Drive(-1, partway);
+            Drive(1, Lane);
+            Drive(-1, Parked);
+            Assert.That(_session.EntryAttempts, Is.EqualTo(2));
+            Finish();
+            Assert.That(_session.Succeeded, Is.True);
+        }
+
+        [Test]
+        public void ThirdEntryAttempt_IsReported()
+        {
+            var partway = new Vector2(3f, 0.2f);
+            for (int i = 0; i < 2; i++)
+            {
+                Drive(-1, partway);
+                Drive(1, Lane);
+            }
+            Drive(-1, Parked);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.TooManyAttempts }));
+        }
+
+        [Test]
+        public void ReversingBesideTheBay_IsNotAnAttempt()
+        {
+            Drive(-1, new Vector2(2f, 1.5f));
+
+            Assert.That(_session.EntryAttempts, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DrivingInForwards_IsReported()
+        {
+            _position = new Vector2(-6f, -1.3f);
+            Drive(1, Parked);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ForwardEntry }));
+        }
+
+        [Test]
+        public void Contacts_AreRecordedOncePerKind()
+        {
+            _session.OnContact(ObstacleKind.Cone);
+            _session.OnContact(ObstacleKind.Cone);
+            _session.OnContact(ObstacleKind.Curb);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ContactCone, ParkCodes.ContactCurb }));
+        }
+
+        [Test]
+        public void CannotFinishOutside_OrWhileMoving_AndNothingChangesAfterFinish()
+        {
+            Stop();
+            Assert.That(Finish(), Is.False);
+
+            Drive(-1, Parked);
+            Assert.That(_session.CanFinish, Is.False, "hâlâ hareket ediyor");
+            Assert.That(Finish(), Is.True);
+
+            Drive(1, Lane);
+            _session.OnContact(ObstacleKind.Curb);
+            Assert.That(_session.Succeeded, Is.True);
+
+            _session.Reset();
+            Assert.That(_session.Finished, Is.False);
+            Assert.That(_session.EntryAttempts, Is.EqualTo(0));
+        }
+    }
+}

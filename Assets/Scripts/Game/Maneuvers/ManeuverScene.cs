@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ehliyet.Core.Assist;
+using Ehliyet.Core.Exam;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Core.World;
@@ -17,8 +18,11 @@ namespace Ehliyet.Game.Maneuvers
     public abstract class ManeuverScene : MonoBehaviour
     {
         [SerializeField] private TextAsset maneuverJson;
+        [SerializeField] private TextAsset rulesJson;
 
         public ManeuverDefinition Definition { get; private set; }
+        /// <summary>Sınav kuralları ve hata kodları (rules.json).</summary>
+        public ExamRules ExamRules { get; private set; }
         public VehiclePose StartPose { get; protected set; }
         /// <summary>Üstten bakışta görülmesi gereken alanın sol-alt köşesi (Core düzlemi).</summary>
         public System.Numerics.Vector2 ViewMin { get; protected set; }
@@ -33,7 +37,11 @@ namespace Ehliyet.Game.Maneuvers
         public virtual float ContactFrameHeight => 0f;
 
         /// <summary>Manevra verisini okur; diğer her şeyden önce çağrılır.</summary>
-        public ManeuverDefinition Load() => Definition = LoadDefinition(maneuverJson.text, maneuverJson.name);
+        public ManeuverDefinition Load()
+        {
+            ExamRules = ExamRulesLoader.Load(rulesJson.text, rulesJson.name);
+            return Definition = LoadDefinition(maneuverJson.text, maneuverJson.name);
+        }
 
         protected abstract ManeuverDefinition LoadDefinition(string json, string label);
 
@@ -51,6 +59,11 @@ namespace Ehliyet.Game.Maneuvers
 
         /// <summary>Her sabit simülasyon adımından sonra (kural takibi için).</summary>
         public virtual void OnStep(float dt, in VehicleState state, in DriverInputs inputs)
+        {
+        }
+
+        /// <summary>Bir adımda yeni temas başladığında.</summary>
+        public virtual void OnContacts(IReadOnlyList<Obstacle> began)
         {
         }
 

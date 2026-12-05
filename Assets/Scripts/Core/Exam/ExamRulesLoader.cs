@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
 using Ehliyet.Core.Data;
+using Newtonsoft.Json.Linq;
 
 namespace Ehliyet.Core.Exam
 {
@@ -10,6 +13,10 @@ namespace Ehliyet.Core.Exam
             var r = new ParamReader();
             const string path = "hillStart";
             var hill = r.Section(root, path);
+            const string parkPath = "parallelPark";
+            var park = r.Section(root, parkPath);
+            var errorParams = new List<SourcedParam>();
+            var errors = ReadErrors(root, fileLabel, errorParams);
 
             var rules = new ExamRules
             {
@@ -21,13 +28,73 @@ namespace Ehliyet.Core.Exam
                     MaxRollback = r.Read(hill, "maxRollback", Dimension.Length, path),
                     HandbrakeForbidden = r.ReadBool(hill, "handbrakeForbidden", path),
                 },
-                Params = r.Params,
+                ParallelPark = new ParallelParkRules
+                {
+                    MaxCurbDistance = r.Read(park, "maxCurbDistance", Dimension.Length, parkPath),
+                    MaxMovesInside = (int)r.Read(park, "maxMovesInside", Dimension.Dimensionless, parkPath),
+                    MaxEntryAttempts = (int)r.Read(park, "maxEntryAttempts", Dimension.Dimensionless, parkPath),
+                    ContactForbidden = r.ReadBool(park, "contactForbidden", parkPath),
+                    ReverseEntryRequired = r.ReadBool(park, "reverseEntryRequired", parkPath),
+                    MustBeFullyInside = r.ReadBool(park, "mustBeFullyInside", parkPath),
+                },
+                Errors = errors,
+                Params = r.Params.Concat(errorParams).ToList(),
             };
+
+            var p = rules.ParallelPark;
+            if (p.MaxCurbDistance <= 0f || p.MaxMovesInside < 0 || p.MaxEntryAttempts < 1)
+                throw new DataException($"{fileLabel}: parallelPark values are out of range.");
 
             var h = rules.HillStart;
             if (h.MinGrade <= 0f || h.WaitTime <= 0f || h.MaxRollback <= 0f)
                 throw new DataException($"{fileLabel}: hillStart values must be > 0.");
             return rules;
+        }
+
+        // Hata kodu girdisi: { "code", "color", "textKey", "source", "status" }.
+        private static List<ErrorDefinition> ReadErrors(JObject root, string label, List<SourcedParam> records)
+        {
+            if (!(root["errors"] is JArray array) || array.Count == 0)
+                throw new DataException($"{label}: errors must be a non-empty array.");
+
+            var reader = new ParamReader();
+            var result = new List<ErrorDefinition>(array.Count);
+            for (int i = 0; i < array.Count; i++)
+            {
+                var path = $"errors[{i}]";
+                if (!(array[i] is JObject item))
+                    throw new DataException($"{path}: expected object.");
+                var code = reader.ReadString(item, "code", path);
+                if (result.Exists(e => e.Code == code))
+                    throw new DataException($"{path}: duplicate code '{code}'.");
+                var source = reader.ReadString(item, "source", path);
+                if (string.IsNullOrWhiteSpace(source))
+                    throw new DataException($"{path}.source: missing.");
+                if (!ParamStatusParser.TryParse(reader.ReadString(item, "status", path), out var status))
+                    throw new DataException($"{path}.status: invalid.");
+
+                result.Add(new ErrorDefinition
+                {
+                    Code = code,
+                    Color = ParseColor(reader.ReadString(item, "color", path), path),
+                    TextKey = reader.ReadString(item, "textKey", path),
+                    Status = status,
+                });
+                records.Add(new SourcedParam(path + "." + code, "color", source, status));
+            }
+            return result;
+        }
+
+        private static ErrorColor ParseColor(string value, string path)
+        {
+            switch (value)
+            {
+                case "bilinmiyor": return ErrorColor.Unknown;
+                case "mavi": return ErrorColor.Blue;
+                case "sari": return ErrorColor.Yellow;
+                case "kirmizi": return ErrorColor.Red;
+                default: throw new DataException($"{path}.color: must be bilinmiyor | mavi | sari | kirmizi.");
+            }
         }
     }
 }

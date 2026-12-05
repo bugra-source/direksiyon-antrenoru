@@ -17,6 +17,7 @@ namespace Ehliyet.Core.Maneuvers
             var curb = r.Section(root, "curb");
             var road = r.Section(root, "road");
             var start = r.Section(root, "start");
+            var scoring = r.Section(root, "scoring");
 
             var controls = r.Section(root, "controls");
             var scheme = ReadScheme(r.ReadString(controls, "scheme", "controls"), fileLabel);
@@ -40,6 +41,8 @@ namespace Ehliyet.Core.Maneuvers
                 StartRearBumperAhead = r.Read(start, "rearBumperAhead", Dimension.Length, "start"),
                 StartLateralGap = r.Read(start, "lateralGap", Dimension.Length, "start"),
                 ConeAnchors = ReadAnchors(root, fileLabel),
+                MinMoveDistance = r.Read(scoring, "minMoveDistance", Dimension.Length, "scoring"),
+                StationarySpeed = r.Read(scoring, "stationarySpeed", Dimension.Speed, "scoring"),
                 Params = r.Params,
             };
 
@@ -87,6 +90,7 @@ namespace Ehliyet.Core.Maneuvers
             Check(d.ConeRadius > 0f && d.ConeHeight > 0f, label, "cone dimensions must be > 0");
             Check(d.CurbWidth > 0f && d.CurbHeight > 0f && d.CurbLength > 0f, label, "curb dimensions must be > 0");
             Check(d.LaneWidth > 0f, label, "road.laneWidth must be > 0");
+            Check(d.MinMoveDistance > 0f && d.StationarySpeed > 0f, label, "scoring values must be > 0");
             Check(d.StartRearBumperAhead >= 0f && d.StartLateralGap >= 0f, label, "start offsets must be >= 0");
         }
 

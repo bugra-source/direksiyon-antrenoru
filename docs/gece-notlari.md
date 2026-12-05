@@ -27,3 +27,21 @@ Push yok, dosya silinmedi, `reset --hard` / `clean` kullanılmadı. Telefona dok
 ## 2) Sorun 1 (basılı debriyajda tırmanma) — atlandı
 
 Döndüğünde konuşulacak. Bilgi: anlattığın sıra yeniden üretildi; kaydırıcının **üstü BIRAKIK, altı BASILI**. En üste çekince debriyaj bırakılmış oluyor ve araç gazsız kalkıyordu (madde 1'de düzeldi). Yön kafa karıştırıyorsa ters çevirmek ayrı bir karar; **yönü değiştirmedim.**
+
+## 3) Park başarı kriteri — bitti, telefonda denenmedi
+
+**Yapılan:** Core'da `ParallelParkSession` (testli), park ekranında "Giriş denemesi / İçeride hamle / Kaldırıma cm" satırı, hoca uyarıları, alandayken ve dururken çıkan **"Bitirdim"** düğmesi.
+
+**Kriterler** (`rules.json` → `parallelPark`): 1,5× boy ve +50 cm en (manevra verisinde), kaldırıma ≤50 cm, alanda en fazla 2 hamle, giriş + 1 tekrar, kaldırım/dubaya değmeden, geri geri giriş, araç tamamen alanda.
+
+**Hata renkleri:** hepsi `"color": "bilinmiyor"`, `"status": "dogrulanamadi"` → yalnız hoca uyarısı, sınav hatası sayılmıyor. Ek-4 okununca yalnız `color` ve `status` değiştirilecek.
+
+**Kararlarım (itirazın varsa söyle):**
+- "Hamle" = tek yönde hareket. Aynı yönde dur-devam yeni hamle değil (parmak kalkınca araç durduğu için sayılsaydı haksız olurdu). 5 cm'den kısa kıpırtı sayılmaz (tahmin).
+- "Alana girdi" = gövde merkezi alanın içinde. "Giriş denemesi" = alan dışından başlayıp alana taşan her geri hamle; yan yana geri gitmek sayılmaz. Resmî metin bu ayrıntıyı tanımlamıyor.
+- Sonuç otomatik değil, "Bitirdim" ile ölçülüyor: otomatik olsaydı düzeltme yapacakken deneme kapanabilirdi.
+- İhlal denemeyi bitirmiyor; uyarı yazılıp devam ediliyor.
+- "Araç tamamen alanda" resmî ifade olarak görülmedi (`dogrulanamadi`).
+- Dörtlü/sinyal kuralı yok: sinyal arayüzü henüz yok.
+
+**Telefonda dene:** normal bir park yap ve "Bitirdim"e bas; bir dubaya değ; 3 kez ileri-geri yap; sayaç satırı ve uyarılar okunuyor mu, araçla çakışıyor mu.

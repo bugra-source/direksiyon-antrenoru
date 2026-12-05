@@ -16,14 +16,62 @@ namespace Ehliyet.Core.Exam
         public bool HandbrakeForbidden { get; init; }
     }
 
+    /// <summary>Geri geri park kriterleri (rules.json). Alan ölçüsü manevra verisindedir.</summary>
+    public sealed class ParallelParkRules
+    {
+        /// <summary>Kaldırımla araç arasındaki azami mesafe (m).</summary>
+        public float MaxCurbDistance { get; init; }
+        /// <summary>Alana girdikten sonra izin verilen hamle sayısı.</summary>
+        public int MaxMovesInside { get; init; }
+        /// <summary>Geri giriş denemesi hakkı (ilk deneme dahil).</summary>
+        public int MaxEntryAttempts { get; init; }
+        public bool ContactForbidden { get; init; }
+        public bool ReverseEntryRequired { get; init; }
+        public bool MustBeFullyInside { get; init; }
+    }
+
+    public enum ErrorColor
+    {
+        /// <summary>Renk grubu resmî formdan okunamadı.</summary>
+        Unknown,
+        Blue,
+        Yellow,
+        Red
+    }
+
+    public sealed class ErrorDefinition
+    {
+        public string Code { get; init; }
+        public ErrorColor Color { get; init; }
+        /// <summary>Dil dosyasındaki açıklama anahtarı.</summary>
+        public string TextKey { get; init; }
+        public ParamStatus Status { get; init; }
+
+        /// <summary>
+        /// Yalnız rengi resmî metinde görülen kod sınav hatası sayılır; diğerleri hoca uyarısıdır.
+        /// </summary>
+        public bool IsExamError => Color != ErrorColor.Unknown &&
+                                   (Status == ParamStatus.Dogrulandi || Status == ParamStatus.EskiMetin);
+    }
+
     /// <summary>
-    /// Sınav kuralları: eşikler tek veri dosyasında. Hata kodları ve renk grupları Ek-4 formu
-    /// incelenince eklenecek; o zamana kadar tahminle yazılmaz.
+    /// Sınav kuralları: eşikler ve hata kodları tek veri dosyasında. Renk grupları Ek-4 formu
+    /// incelenene kadar "bilinmiyor" kalır; tahminle yazılmaz.
     /// </summary>
     public sealed class ExamRules
     {
         public string Id { get; init; }
         public HillStartRules HillStart { get; init; }
+        public ParallelParkRules ParallelPark { get; init; }
+        public IReadOnlyList<ErrorDefinition> Errors { get; init; } = Array.Empty<ErrorDefinition>();
+
+        public ErrorDefinition FindError(string code)
+        {
+            foreach (var error in Errors)
+                if (error.Code == code)
+                    return error;
+            throw new DataException($"{Id}: unknown error code '{code}'.");
+        }
         public IReadOnlyList<SourcedParam> Params { get; init; } = Array.Empty<SourcedParam>();
     }
 }

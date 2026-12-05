@@ -19,8 +19,6 @@ namespace Ehliyet.Game.Maneuvers
     /// </summary>
     public sealed class HillStartScene : ManeuverScene
     {
-        [SerializeField] private TextAsset rulesJson;
-
         public HillStartDefinition Hill => (HillStartDefinition)Definition;
         public HillStartRules Rules { get; private set; }
         public HillStartSession Session { get; private set; }
@@ -38,7 +36,7 @@ namespace Ehliyet.Game.Maneuvers
 
         public override IReadOnlyList<Obstacle> Build(BodyDefinition body)
         {
-            Rules = ExamRulesLoader.Load(rulesJson.text, rulesJson.name).HillStart;
+            Rules = ExamRules.HillStart;
             Session = new HillStartSession(Hill, Rules);
 
             StartPose = new VehiclePose(System.Numerics.Vector2.Zero, 0f);

@@ -32,6 +32,10 @@ namespace Ehliyet.Core.Maneuvers
         public float StartLateralGap { get; init; }
         /// <summary>Yalnız <see cref="ControlScheme.Creep"/> için; diğerinde null.</summary>
         public CreepAssistDefinition CreepAssist { get; init; }
+        /// <summary>Bundan kısa hareket hamle sayılmaz.</summary>
+        public float MinMoveDistance { get; init; }
+        /// <summary>Bunun altındaki hız "duruyor" sayılır (m/s).</summary>
+        public float StationarySpeed { get; init; }
         public IReadOnlyList<BayCorner> ConeAnchors { get; init; } = Array.Empty<BayCorner>();
     }
 }
