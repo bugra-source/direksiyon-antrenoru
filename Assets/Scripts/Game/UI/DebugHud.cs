@@ -1,6 +1,5 @@
 using Ehliyet.Core.Common;
 using Ehliyet.Core.Vehicles;
-using Ehliyet.Core.World;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 using UnityEngine.UI;
@@ -79,16 +78,13 @@ namespace Ehliyet.Game.UI
             statusText.text = text;
         }
 
-        // Öncelik: temas > geçici uyarı > motor durumu.
+        // Öncelik: geçici uyarı > motor durumu. Temaslar manevra ekranında (ihlal listesi) yazılır.
         private void UpdateMessage()
         {
             _transientLeft -= Time.deltaTime;
 
             string key = null;
-            var contacts = runner.World.CurrentContacts;
-            if (contacts.Count > 0)
-                key = contacts[0].Kind == ObstacleKind.Curb ? "contact.curb" : "contact.cone";
-            else if (_transientLeft > 0f)
+            if (_transientLeft > 0f)
                 key = _transientKey;
             else if (!runner.Car.State.EngineRunning)
                 key = _stalled ? "hud.stalled" : "hud.engine_off";

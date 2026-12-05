@@ -38,6 +38,9 @@ namespace Ehliyet.Game.Maneuvers
         /// <summary>Temas çerçevesinin zeminden yüksekliği (kaldırımın üstünde görünsün).</summary>
         public virtual float ContactFrameHeight => 0f;
 
+        /// <summary>Üstten görünüm: tekerler çarpışma izinde çizilir ve gövdenin üstünde izleri gösterilir.</summary>
+        public virtual bool ShowTyreMarks => false;
+
         /// <summary>Manevra verisini okur; diğer her şeyden önce çağrılır.</summary>
         public ManeuverDefinition Load()
         {

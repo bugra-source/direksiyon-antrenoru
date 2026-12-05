@@ -40,7 +40,7 @@ namespace Ehliyet.Core.Tests.Localization
             foreach (var key in new[]
                      {
                          "maneuver.parallel_park.name", "control.throttle", "control.clutch", "gear.reverse",
-                         "hud.speed", "hud.fps", "contact.cone", "contact.curb",
+                         "hud.speed", "hud.fps",
                      })
                 Assert.That(l.Get(key), Does.Not.StartWith("["), key);
             Assert.That(l.Format("hud.speed", 12.6f), Is.EqualTo("13 km/sa"));

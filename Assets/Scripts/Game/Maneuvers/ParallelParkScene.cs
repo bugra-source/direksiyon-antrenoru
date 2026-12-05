@@ -21,6 +21,7 @@ namespace Ehliyet.Game.Maneuvers
 
         public override TransmissionType AssistTransmission => TransmissionType.Automatic;
         public override float ContactFrameHeight => Park.CurbHeight;
+        public override bool ShowTyreMarks => true;
 
         protected override ManeuverDefinition LoadDefinition(string json, string label) =>
             ParallelParkLoader.Load(json, label);

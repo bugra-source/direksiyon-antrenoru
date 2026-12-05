@@ -181,9 +181,10 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - **Sıradaki büyük iş:** kabin kamerası + aynalar + telefonda performans ölçümü (önce kısa plan, onay beklenir).
 - **Güncel Ek-4 (6 Ara) — AŞAMA: telefon testi geçti (Buğra onayı + adb ile deneme), push edildi.** `rules.json`: park 5a–i ve yokuş 18a–f renkleri `dogrulandi` (liste `docs/ek-4-guncel-hata-listesi.md`; PDF'te RG tarihi yok, MEB sitesinden indirildiği varsayıldı). Renkli sayaçlar açık.
   - Ölçülmeyenler: sinyal, ayna, omuz bakışı, beceri, tehlike maddeleri. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
-  - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`. Çizilen tekerler Core'dakinden ~10 cm dışarıda (görünsün diye).
+  - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`.
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
-  - Küçük görsel sorunlar (sonraya): hata satırları araç üste gelince aracın üzerine biniyor; sol üstteki temas yazısı yol çizgisine biniyor ve kırmızı satırı tekrarlıyor; "Kırmızı" kutusu "Baştan" düğmesine boşluksuz bitişik. Tek geri geri kaldırım temasında 5d + 5ç sayılır (Kırmızı 2/1).
+  - Görsel düzeltme turu (editörde doğrulandı, **telefonda denenmedi, push yok**): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
+  - Tek geri geri kaldırım temasında 5d + 5ç sayılır (Kırmızı 2/1).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
