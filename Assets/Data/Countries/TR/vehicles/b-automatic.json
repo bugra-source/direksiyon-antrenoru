@@ -11,6 +11,7 @@
     "height":        { "value": 1.45, "unit": "m",  "source": "Tipik C segmenti gövde yüksekliği", "status": "tahmin" },
     "trackWidth":    { "value": 1.55, "unit": "m",  "source": "Tipik C segmenti iz genişliği", "status": "tahmin" },
     "wheelRadius":   { "value": 0.31, "unit": "m",  "source": "205/55 R16 lastik dinamik yarıçapı ≈ 0,31 m", "status": "tahmin" },
+    "tyreWidth":     { "value": 0.205, "unit": "m",  "source": "205/55 R16 lastik kesit genişliği", "status": "tahmin" },
     "mass":          { "value": 1350, "unit": "kg", "source": "~1200 kg boş ağırlık + aday ve görevli", "status": "tahmin" }
   },
 

@@ -138,6 +138,33 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(_session.CurbDistance, Is.EqualTo(0.1f).Within(1e-3f));
         }
 
+        // Kaldırım hizası y = −2,3; gövde yarı genişliği 0,9.
+        [Test]
+        public void ReversingBodyPastTheCurbLine_IsReportedOnce()
+        {
+            Drive(-1, new Vector2(0f, -1.5f));
+            Drive(-1, new Vector2(-0.5f, -1.5f));
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.BumperOverCurb }));
+            Assert.That(_session.Log.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void BodyJustShortOfTheCurbLine_IsFine()
+        {
+            Drive(-1, new Vector2(0f, -1.39f));
+
+            Assert.That(_session.Violations, Is.Empty);
+        }
+
+        [Test]
+        public void DrivingForwardPastTheCurbLine_IsNotTheBumperRule()
+        {
+            Drive(1, new Vector2(0f, -1.5f));
+
+            Assert.That(_session.Violations, Does.Not.Contain(ParkCodes.BumperOverCurb));
+        }
+
         [Test]
         public void StickingOutOfTheBay_IsReported()
         {

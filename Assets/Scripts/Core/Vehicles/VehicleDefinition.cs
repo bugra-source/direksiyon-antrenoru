@@ -48,6 +48,8 @@ namespace Ehliyet.Core.Vehicles
         public float Height { get; init; }
         public float TrackWidth { get; init; }
         public float WheelRadius { get; init; }
+        /// <summary>Lastik genişliği (m); kaldırım teması tekerden ölçülür.</summary>
+        public float TyreWidth { get; init; }
         /// <summary>Yolcular dahil kütle (kg).</summary>
         public float Mass { get; init; }
 

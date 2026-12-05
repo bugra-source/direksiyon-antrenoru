@@ -36,6 +36,7 @@ namespace Ehliyet.Core.Exam
                     MaxMovesInside = (int)r.Read(park, "maxMovesInside", Dimension.Dimensionless, parkPath),
                     MaxEntryAttempts = (int)r.Read(park, "maxEntryAttempts", Dimension.Dimensionless, parkPath),
                     ContactForbidden = r.ReadBool(park, "contactForbidden", parkPath),
+                    BumperOverCurbForbidden = r.ReadBool(park, "bumperOverCurbForbidden", parkPath),
                     ReverseEntryRequired = r.ReadBool(park, "reverseEntryRequired", parkPath),
                     MustBeFullyInside = r.ReadBool(park, "mustBeFullyInside", parkPath),
                 },

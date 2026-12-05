@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Ehliyet.Core.Geometry;
 using Ehliyet.Core.Vehicles;
 
 namespace Ehliyet.Core.World
@@ -7,6 +8,7 @@ namespace Ehliyet.Core.World
     /// <summary>
     /// Araç + durağan engeller. Her adımda aracı ilerletir ve temasları günceller.
     /// Yalnız tespit: temas fiziksel tepki üretmez (araç durdurulmaz).
+    /// Duba gövdeyle, alçak kaldırım yalnız tekerle temas eder (tampon üstünden geçer).
     /// </summary>
     public sealed class DrivingWorld
     {
@@ -14,6 +16,7 @@ namespace Ehliyet.Core.World
         private readonly List<Obstacle> _previous = new List<Obstacle>();
         private readonly List<Obstacle> _began = new List<Obstacle>();
         private readonly List<Obstacle> _ended = new List<Obstacle>();
+        private readonly OrientedRect[] _wheels = new OrientedRect[4];
 
         public IVehicle Vehicle { get; }
         public IReadOnlyList<Obstacle> Obstacles { get; }
@@ -62,9 +65,23 @@ namespace Ehliyet.Core.World
         {
             target.Clear();
             var footprint = Vehicle.GetFootprint();
+            Vehicle.GetWheelFootprints(_wheels);
             for (int i = 0; i < Obstacles.Count; i++)
-                if (Obstacles[i].Overlaps(footprint))
-                    target.Add(Obstacles[i]);
+            {
+                var obstacle = Obstacles[i];
+                var hit = obstacle.Kind == ObstacleKind.Curb
+                    ? AnyWheelOn(obstacle)
+                    : obstacle.Overlaps(footprint);
+                if (hit) target.Add(obstacle);
+            }
+        }
+
+        private bool AnyWheelOn(Obstacle obstacle)
+        {
+            for (int i = 0; i < _wheels.Length; i++)
+                if (obstacle.Overlaps(_wheels[i]))
+                    return true;
+            return false;
         }
     }
 }

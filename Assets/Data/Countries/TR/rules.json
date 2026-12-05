@@ -19,6 +19,7 @@
     "maxEntryAttempts":     { "value": 2,    "unit": "ratio", "source": "Tek hamlede ya da ikinci hakkında girme (MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5b)", "status": "dogrulandi" },
     "contactForbidden":     { "value": true, "unit": "bool",  "source": "Kaldırıma ve konilere dokunmama (MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5ç)", "status": "dogrulandi" },
     "reverseEntryRequired": { "value": true, "unit": "bool",  "source": "Manevranın adı geri park etme (MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5)", "status": "dogrulandi" },
+    "bumperOverCurbForbidden": { "value": true, "unit": "bool", "source": "Geri giderken tampon kaldırım hizasını geçmemeli (MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5d); hiza = kaldırımın yol tarafı kenarı (yorum)", "status": "dogrulandi" },
     "mustBeFullyInside":    { "value": true, "unit": "bool",  "source": "Aracın tamamen alanda bitmesi: resmî ifadesi görülmedi", "status": "dogrulanamadi" }
   },
 

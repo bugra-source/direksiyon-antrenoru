@@ -12,6 +12,7 @@ namespace Ehliyet.Core.Maneuvers
     {
         public const string ContactCone = "park.contact_cone";
         public const string ContactCurb = "park.contact_curb";
+        public const string BumperOverCurb = "park.bumper_over_curb";
         public const string OutsideBay = "park.outside_bay";
         public const string CurbDistance = "park.curb_distance";
         public const string TooManyMoves = "park.too_many_moves";
@@ -26,6 +27,7 @@ namespace Ehliyet.Core.Maneuvers
     ///   kalkınca araç durur).
     /// • Araç "alana girdi": gövde merkezi alanın içinde.
     /// • Giriş denemesi: alan dışındayken başlayıp alana taşan her geri hamle.
+    /// • Tampon: geri giderken gövdenin bir köşesi kaldırımın yol tarafı kenarını geçerse.
     /// </summary>
     public sealed class ParallelParkSession
     {
@@ -127,6 +129,9 @@ namespace Ehliyet.Core.Maneuvers
                         Add(ParkCodes.TooManyAttempts);
                 }
 
+                if (_direction < 0 && _rules.BumperOverCurbForbidden && IsPastCurbLine(footprint))
+                    Add(ParkCodes.BumperOverCurb);
+
                 if (IsInside && !_wasInside && _direction > 0 && _rules.ReverseEntryRequired)
                     Add(ParkCodes.ForwardEntry);
             }
@@ -166,6 +171,16 @@ namespace Ehliyet.Core.Maneuvers
                 if (!grown.Contains(_corners[i]))
                     return false;
             return true;
+        }
+
+        private bool IsPastCurbLine(in OrientedRect footprint)
+        {
+            footprint.GetCorners(_corners);
+            var edge = _layout.Curb.Center.Y + _layout.Curb.HalfWidth;
+            for (int i = 0; i < 4; i++)
+                if (_corners[i].Y < edge - EdgeTolerance)
+                    return true;
+            return false;
         }
 
         // Kaldırım −y tarafında: kaldırıma en yakın iki köşe aracın kaldırım yanıdır.

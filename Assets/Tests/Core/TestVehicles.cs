@@ -18,6 +18,7 @@ namespace Ehliyet.Core.Tests
             Height = 1.5f,
             TrackWidth = 1.6f,
             WheelRadius = 0.3f,
+            TyreWidth = 0.2f,
             Mass = 1000f,
         };
 

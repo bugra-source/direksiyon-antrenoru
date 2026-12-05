@@ -26,6 +26,8 @@ namespace Ehliyet.Core.Exam
         /// <summary>Geri giriş denemesi hakkı (ilk deneme dahil).</summary>
         public int MaxEntryAttempts { get; init; }
         public bool ContactForbidden { get; init; }
+        /// <summary>Geri giderken tampon kaldırım hizasını geçmemeli.</summary>
+        public bool BumperOverCurbForbidden { get; init; }
         public bool ReverseEntryRequired { get; init; }
         public bool MustBeFullyInside { get; init; }
     }

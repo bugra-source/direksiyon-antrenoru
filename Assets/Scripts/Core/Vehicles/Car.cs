@@ -62,6 +62,9 @@ namespace Ehliyet.Core.Vehicles
 
         public OrientedRect GetFootprint() => VehicleGeometry.Footprint(_def.Body, _pose);
 
+        public void GetWheelFootprints(OrientedRect[] output) =>
+            VehicleGeometry.Wheels(_def.Body, _pose, _steering.WheelAngle, output);
+
         public void Step(float dt, in DriverInputs inputs)
         {
             _events = VehicleEvents.None;

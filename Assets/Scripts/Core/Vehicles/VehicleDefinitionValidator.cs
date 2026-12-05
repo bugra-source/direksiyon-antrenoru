@@ -17,6 +17,7 @@ namespace Ehliyet.Core.Vehicles
             Positive(b.TrackWidth, label, "body.trackWidth");
             Check(b.TrackWidth <= b.Width, label, "body.trackWidth must be <= body.width");
             Positive(b.WheelRadius, label, "body.wheelRadius");
+            Positive(b.TyreWidth, label, "body.tyreWidth");
             Positive(b.Mass, label, "body.mass");
 
             Check(d.Steering.MaxWheelAngle > 0f && d.Steering.MaxWheelAngle < Units.Pi / 2f, label,

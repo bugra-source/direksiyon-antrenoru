@@ -66,6 +66,7 @@ namespace Ehliyet.Core.Vehicles
                 Height = r.Read(s, "height", Dimension.Length, p),
                 TrackWidth = r.Read(s, "trackWidth", Dimension.Length, p),
                 WheelRadius = r.Read(s, "wheelRadius", Dimension.Length, p),
+                TyreWidth = r.Read(s, "tyreWidth", Dimension.Length, p),
                 Mass = r.Read(s, "mass", Dimension.Mass, p),
             };
         }

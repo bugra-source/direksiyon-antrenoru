@@ -18,6 +18,9 @@ namespace Ehliyet.Core.Vehicles
         /// <summary>Gövde dikdörtgeni (çarpışma için).</summary>
         OrientedRect GetFootprint();
 
+        /// <summary>Teker izlerini diziye yazar (uzunluk ≥ 4); kaldırım teması için.</summary>
+        void GetWheelFootprints(OrientedRect[] output);
+
         /// <summary>Aracı verilen konuma durağan olarak yerleştirir (sahne başlangıcı, yeniden deneme).</summary>
         void Teleport(VehiclePose pose);
     }
