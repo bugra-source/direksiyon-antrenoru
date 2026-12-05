@@ -33,6 +33,7 @@ namespace Ehliyet.Core.Vehicles
                     ? ReadAutomaticGearbox(r, r.Section(root, "gearbox")) : null,
                 TorqueConverter = transmission == TransmissionType.Automatic
                     ? ReadTorqueConverter(r, r.Section(root, "torqueConverter")) : null,
+                Tyres = transmission == TransmissionType.Manual ? ReadTyres(r, r.Section(root, "tyres")) : null,
                 Brakes = ReadBrakes(r, r.Section(root, "brakes")),
                 Resistance = ReadResistance(r, r.Section(root, "resistance")),
                 Simulation = ReadSimulation(r, r.Section(root, "simulation")),
@@ -139,6 +140,18 @@ namespace Ehliyet.Core.Vehicles
             return new TorqueConverterDefinition
             {
                 CapacityFactor = r.Read(s, "capacityFactor", Dimension.TorquePerAngularSpeedSquared, "torqueConverter"),
+            };
+        }
+
+        private static TyreDefinition ReadTyres(ParamReader r, JObject s)
+        {
+            const string p = "tyres";
+            return new TyreDefinition
+            {
+                PeakFriction = r.Read(s, "peakFriction", Dimension.Dimensionless, p),
+                SlidingFriction = r.Read(s, "slidingFriction", Dimension.Dimensionless, p),
+                DrivenAxleLoadShare = r.Read(s, "drivenAxleLoadShare", Dimension.Dimensionless, p),
+                DrivenWheelInertia = r.Read(s, "drivenWheelInertia", Dimension.Inertia, p),
             };
         }
 

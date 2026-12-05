@@ -1,4 +1,5 @@
 using System;
+using Ehliyet.Core.Common;
 using Ehliyet.Core.Geometry;
 
 namespace Ehliyet.Core.Vehicles
@@ -96,8 +97,22 @@ namespace Ehliyet.Core.Vehicles
             float vNew;
             if (_manual != null)
             {
-                vNew = _manual.Step(h, _speed, throttle, inputs.ClutchPedal, external, resist, out var stalled);
+                var peak = float.PositiveInfinity;
+                var sliding = 0f;
+                var tyres = _def.Tyres;
+                if (tyres != null)
+                {
+                    var load = body.Mass * PhysicalConstants.Gravity * tyres.DrivenAxleLoadShare /
+                               (float)Math.Sqrt(1f + _grade * _grade);
+                    peak = tyres.PeakFriction * load;
+                    sliding = tyres.SlidingFriction * load;
+                }
+
+                var wasSpinning = _manual.WheelSpinning;
+                vNew = _manual.Step(h, _speed, throttle, inputs.ClutchPedal, external, resist, out var stalled,
+                    peak, sliding);
                 if (stalled) _events |= VehicleEvents.Stalled;
+                if (_manual.WheelSpinning && !wasSpinning) _events |= VehicleEvents.WheelSpinStarted;
             }
             else
             {
@@ -186,7 +201,8 @@ namespace Ehliyet.Core.Vehicles
                 _manual != null ? _manual.ClutchEngagement : 0f,
                 _signedDistance,
                 _grade,
-                _events);
+                _events,
+                _manual != null && _manual.WheelSpinning);
         }
 
         private static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);

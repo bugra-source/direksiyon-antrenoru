@@ -35,5 +35,8 @@ namespace Ehliyet.Game.Settings
 
         [Tooltip("Kameranın yoldan yatay uzaklığı (m).")]
         public float sideDistance = 20f;
+
+        [Tooltip("Gövde yunuslaması başına kamera sarsıntısı (m/rad); 0 = sarsıntı yok.")]
+        public float sideShakePerRadian = 0.6f;
     }
 }

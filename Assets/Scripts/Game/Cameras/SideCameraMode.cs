@@ -38,7 +38,8 @@ namespace Ehliyet.Game.Cameras
 
             var centerX = (minX + maxX) * 0.5f + (right - left) * size * context.Camera.aspect;
             // Başlangıçtaki yol yüzeyi (y = 0) ekranın altından istenen oranda yukarıda.
-            var centerY = size * (1f - 2f * _settings.sideGroundFraction);
+            var centerY = size * (1f - 2f * _settings.sideGroundFraction) +
+                          context.BodyPitch * _settings.sideShakePerRadian;
             context.Camera.transform.position = new Vector3(centerX, centerY, -_settings.sideDistance);
         }
     }

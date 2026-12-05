@@ -50,6 +50,13 @@
     "directionChangeMaxSpeed": { "value": 2,    "unit": "kmh",   "source": "Bu hızın üstünde R ↔ ileri vites takılmaz (ayar değeri)", "status": "tahmin" }
   },
 
+  "tyres": {
+    "peakFriction":        { "value": 1.0,  "unit": "ratio", "source": "Kuru asfaltta binek lastiği tepe tutunması (0,9-1,1)", "status": "tahmin" },
+    "slidingFriction":     { "value": 0.8,  "unit": "ratio", "source": "Patinajda kalan tutunma; tepe değerin ~%80'i (ayar değeri)", "status": "tahmin" },
+    "drivenAxleLoadShare": { "value": 0.55, "unit": "ratio", "source": "Önden çekişli C segmenti, yük altında ön dingil payı; ağırlık aktarımı modellenmiyor", "status": "tahmin" },
+    "drivenWheelInertia":  { "value": 2.0,  "unit": "kgm2",  "source": "İki ön teker + disk + diferansiyel (ayar değeri)", "status": "tahmin" }
+  },
+
   "brakes": {
     "maxForce":       { "value": 13000, "unit": "N", "source": "Tam frende ~1 g yavaşlama (1350 kg)", "status": "tahmin" },
     "handbrakeForce": { "value": 4000,  "unit": "N", "source": "El freni ~0,3 g; %7 eğimde aracı tutmaya yeter", "status": "tahmin" }

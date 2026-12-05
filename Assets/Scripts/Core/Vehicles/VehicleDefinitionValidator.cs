@@ -74,6 +74,16 @@ namespace Ehliyet.Core.Vehicles
                 Positive(d.TorqueConverter.CapacityFactor, label, "torqueConverter.capacityFactor");
             }
 
+            if (d.Tyres != null)
+            {
+                var t = d.Tyres;
+                Positive(t.SlidingFriction, label, "tyres.slidingFriction");
+                Check(t.SlidingFriction <= t.PeakFriction, label, "tyres: slidingFriction <= peakFriction required");
+                Check(t.DrivenAxleLoadShare > 0f && t.DrivenAxleLoadShare <= 1f, label,
+                    "tyres.drivenAxleLoadShare must be in (0, 1]");
+                Positive(t.DrivenWheelInertia, label, "tyres.drivenWheelInertia");
+            }
+
             NonNegative(d.Brakes.MaxForce, label, "brakes.maxForce");
             NonNegative(d.Brakes.HandbrakeForce, label, "brakes.handbrakeForce");
             NonNegative(d.Resistance.RollingCoefficient, label, "resistance.rollingCoefficient");

@@ -53,6 +53,8 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>0 = ilk deneme.</summary>
         public int Attempt { get; private set; }
         public float MaxRollback => _rules.MaxRollback;
+        /// <summary>Bu denemedeki son patinajdan beri geçen süre (s); hiç olmadıysa sonsuz. Yalnız hoca uyarısı.</summary>
+        public float TimeSinceWheelSpin { get; private set; }
 
         /// <summary>Tekrar denemelerde bekleme atlanabilir; ilk denemede kural olduğu gibi uygulanır.</summary>
         public bool CanSkipWait => Phase == HillPhase.Waiting && Attempt > 0;
@@ -76,6 +78,9 @@ namespace Ehliyet.Core.Maneuvers
         public void Step(float dt, in VehicleState state, bool handbrake)
         {
             _used = true;
+            TimeSinceWheelSpin = state.Has(VehicleEvents.WheelSpinStarted) || state.WheelSpinning
+                ? 0f
+                : TimeSinceWheelSpin + dt;
             if (Phase == HillPhase.Passed || Phase == HillPhase.Failed) return;
 
             if (handbrake && _rules.HandbrakeForbidden)
@@ -148,6 +153,7 @@ namespace Ehliyet.Core.Maneuvers
             RemainingWait = _rules.WaitTime;
             Rollback = 0f;
             StartedEarly = false;
+            TimeSinceWheelSpin = float.PositiveInfinity;
             _stopPoint = 0f;
             _used = false;
         }

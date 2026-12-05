@@ -24,6 +24,8 @@ namespace Ehliyet.Core.Vehicles
         public ManualGearboxDefinition ManualGearbox { get; init; }
         /// <summary>Yalnız otomatikte; manuelde null.</summary>
         public AutomaticGearboxDefinition AutomaticGearbox { get; init; }
+        /// <summary>Çekiş sınırı (şimdilik yalnız manuelde); null ise sınırsız tutunma.</summary>
+        public TyreDefinition Tyres { get; init; }
         /// <summary>Yalnız otomatikte; manuelde null.</summary>
         public TorqueConverterDefinition TorqueConverter { get; init; }
         public BrakesDefinition Brakes { get; init; }
@@ -138,6 +140,18 @@ namespace Ehliyet.Core.Vehicles
         public float RollingCoefficient { get; init; }
         /// <summary>½·ρ·Cd·A (N·s²/m²).</summary>
         public float AeroDrag { get; init; }
+    }
+
+    public sealed class TyreDefinition
+    {
+        /// <summary>Kaymadan iletilebilecek azami sürtünme katsayısı.</summary>
+        public float PeakFriction { get; init; }
+        /// <summary>Patinajda kalan sürtünme katsayısı.</summary>
+        public float SlidingFriction { get; init; }
+        /// <summary>Çeker dingile düşen ağırlık payı (0..1).</summary>
+        public float DrivenAxleLoadShare { get; init; }
+        /// <summary>Çeker tekerlekler ve diferansiyelin toplam eylemsizliği (kg·m²).</summary>
+        public float DrivenWheelInertia { get; init; }
     }
 
     public sealed class SimulationDefinition

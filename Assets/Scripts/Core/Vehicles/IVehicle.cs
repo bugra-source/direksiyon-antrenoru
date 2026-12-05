@@ -53,6 +53,8 @@ namespace Ehliyet.Core.Vehicles
         Stalled = 1 << 3,
         GearChanged = 1 << 4,
         GearRejected = 1 << 5,
+        /// <summary>Çeker tekerlekler patinaja geçti.</summary>
+        WheelSpinStarted = 1 << 6,
     }
 
     /// <summary>Aracın anlık görüntüsü (SI).</summary>
@@ -77,11 +79,14 @@ namespace Ehliyet.Core.Vehicles
         /// <summary>Aracın yönü boyunca yol eğimi.</summary>
         public readonly float Grade;
         public readonly VehicleEvents Events;
+        /// <summary>Çeker tekerlekler patinajda.</summary>
+        public readonly bool WheelSpinning;
 
         public VehicleState(VehiclePose pose, float speed, float wheelAngle, float engineSpeed, bool engineRunning,
             GearPosition gear, int automaticGearIndex, float clutchEngagement, float signedDistance, float grade,
-            VehicleEvents events)
+            VehicleEvents events, bool wheelSpinning = false)
         {
+            WheelSpinning = wheelSpinning;
             Pose = pose;
             Speed = speed;
             WheelAngle = wheelAngle;

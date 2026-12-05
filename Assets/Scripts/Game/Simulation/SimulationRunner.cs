@@ -33,7 +33,16 @@ namespace Ehliyet.Game.Simulation
         [Tooltip("Sahnenin kolay şeması yerine tüm pedallar. Menü gelene kadar yalnız buradan açılır.")]
         [SerializeField] private bool fullControl;
 
+        [Header("Gövde sallanması (yalnız görsel)")]
+        [Tooltip("1 m/s² ivmede gövde yunuslaması (derece).")]
+        [SerializeField] private float pitchPerAcceleration = 1.1f;
+        [Tooltip("Süspansiyonun salınım frekansı (Hz).")]
+        [SerializeField] private float pitchFrequency = 2.2f;
+        [SerializeField] private float pitchDamping = 0.25f;
+        [SerializeField] private float maxPitch = 6f;
+
         private IDriveAssist _assist;
+        private BodyPitchModel _bodyPitch;
 
         private IDriverInputSource[] _sources;
         private VehiclePose _previousPose;
@@ -53,6 +62,9 @@ namespace Ehliyet.Game.Simulation
 
         /// <summary>Çizim için ara değerlenmiş konum.</summary>
         public VehiclePose RenderPose { get; private set; }
+
+        /// <summary>Gövdenin o anki yunuslaması (rad, burun yukarı pozitif); yalnız çizim için.</summary>
+        public float BodyPitch => _bodyPitch.Pitch;
 
         /// <summary>Bir simülasyon adımında araç olayı oluştuğunda (ses, ipucu, HUD).</summary>
         public event Action<VehicleEvents> VehicleEventsRaised;
@@ -77,6 +89,8 @@ namespace Ehliyet.Game.Simulation
             var obstacles = scene.Build(Vehicle.Body);
             Car = new Car(Vehicle, scene.Road);
             World = new DrivingWorld(Car, obstacles);
+            _bodyPitch = new BodyPitchModel(pitchPerAcceleration * Mathf.Deg2Rad, pitchFrequency, pitchDamping,
+                maxPitch * Mathf.Deg2Rad);
             _sources = GetComponents<IDriverInputSource>();
             ResetToStart();
         }
@@ -87,6 +101,7 @@ namespace Ehliyet.Game.Simulation
             _assist?.Reset();
             World.Teleport(scene.StartPose);
             scene.OnReset();
+            _bodyPitch.Reset();
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
             WasReset?.Invoke();
@@ -113,7 +128,9 @@ namespace Ehliyet.Game.Simulation
                 var inputs = Controls.ConsumeForStep();
                 if (_assist != null)
                     inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
+                var speed = Car.State.Speed;
                 World.Step(step, inputs);
+                _bodyPitch.Step(step, (Car.State.Speed - speed) / step);
                 scene.OnStep(step, Car.State, inputs);
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)

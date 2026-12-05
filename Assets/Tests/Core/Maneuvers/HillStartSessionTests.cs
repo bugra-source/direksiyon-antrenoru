@@ -38,6 +38,22 @@ namespace Ehliyet.Core.Tests.Maneuvers
         }
 
         [Test]
+        public void WheelSpin_IsRemembered_ButDoesNotFailTheAttempt()
+        {
+            Assert.That(float.IsPositiveInfinity(_session.TimeSinceWheelSpin), Is.True);
+
+            _session.Step(Dt, State(0f, 0f, VehicleEvents.WheelSpinStarted), false);
+            Assert.That(_session.TimeSinceWheelSpin, Is.EqualTo(0f));
+            Feed(2f, 0f);
+
+            Assert.That(_session.TimeSinceWheelSpin, Is.EqualTo(2f).Within(0.05f));
+            Assert.That(_session.Phase, Is.EqualTo(HillPhase.Waiting));
+
+            _session.Restart();
+            Assert.That(float.IsPositiveInfinity(_session.TimeSinceWheelSpin), Is.True);
+        }
+
+        [Test]
         public void StationaryCar_CountsDownThirtySeconds_ThenGo()
         {
             Feed(29f, 0f);

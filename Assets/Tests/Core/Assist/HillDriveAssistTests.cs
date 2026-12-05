@@ -233,6 +233,90 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(Kmh, Is.GreaterThan(4f));
         }
 
+        private struct Jolt
+        {
+            public float PeakAcceleration;
+            public float RpmDrop;
+            public int SpinStarts;
+        }
+
+        /// <summary>Debriyajı verilen sürede tamamen bırakır ve sonraki 1 sn'yi ölçer.</summary>
+        private Jolt Release(float seconds)
+        {
+            var jolt = new Jolt();
+            var before = Rpm;
+            var lowestRpm = before;
+            var speed = _car.State.Speed;
+            var from = _clutch;
+            var ramp = (int)Math.Round(seconds / Dt);
+            for (int i = 1; i <= ramp + 50; i++)
+            {
+                _clutch = i >= ramp ? 1f : from + (1f - from) * i / ramp;
+                Run(Dt);
+                jolt.PeakAcceleration = Math.Max(jolt.PeakAcceleration, (_car.State.Speed - speed) / Dt);
+                speed = _car.State.Speed;
+                lowestRpm = Math.Min(lowestRpm, Rpm);
+                if (_car.State.Has(VehicleEvents.WheelSpinStarted)) jolt.SpinStarts++;
+            }
+            jolt.RpmDrop = before - lowestRpm;
+            return jolt;
+        }
+
+        [TestCase(0.5f)]
+        [TestCase(0.8f)]
+        [TestCase(1f)]
+        public void DumpingTheClutch_WithHighGas_SpinsTheWheels_AndDropsTheRevs(float gas)
+        {
+            PrepareLaunch(gas);
+            var jolt = Release(0f);
+
+            Assert.That(jolt.SpinStarts, Is.GreaterThanOrEqualTo(1));
+            // Lastik sınırı: (0,8 × 0,55 × g) eksi eğim ve yuvarlanma ≈ 3,5 m/s²; tutunma tepesinde ≈ 4,6.
+            Assert.That(jolt.PeakAcceleration, Is.InRange(2.5f, 5f));
+            Assert.That(jolt.RpmDrop, Is.GreaterThan(800f));
+        }
+
+        [TestCase(0.15f)]
+        [TestCase(0.32f)]
+        public void DumpingTheClutch_WithLowGas_StillStalls(float gas)
+        {
+            PrepareLaunch(gas);
+            var jolt = Release(0f);
+
+            Assert.That(_stalled, Is.True);
+            Assert.That(jolt.PeakAcceleration, Is.LessThan(5f));
+        }
+
+        [TestCase(0.32f, 2f)]
+        [TestCase(0.32f, 5f)]
+        [TestCase(0.8f, 3f)]
+        [TestCase(1f, 5f)]
+        public void SmoothRelease_DoesNotSpin(float gas, float seconds)
+        {
+            PrepareLaunch(gas);
+            var jolt = Release(seconds);
+
+            Assert.That(jolt.SpinStarts, Is.EqualTo(0));
+            Assert.That(_stalled, Is.False);
+        }
+
+        [Test]
+        public void DumpingTheClutch_AgainstTheBrake_DoesNotSpin()
+        {
+            _gas = 1f;
+            Run(1f);
+            _clutch = 1f;
+            var spun = false;
+            for (int i = 0; i < 100; i++)
+            {
+                Run(Dt);
+                spun |= _car.State.WheelSpinning;
+            }
+
+            Assert.That(spun, Is.False);
+            Assert.That(_stalled, Is.True);
+        }
+
         [Test]
         public void ReleasingTheClutch_AgainstTheBrake_Stalls()
         {

@@ -13,10 +13,13 @@ namespace Ehliyet.Game.Cameras
         public readonly BodyDefinition Body;
         /// <summary>Aracın çizim için ara değerlenmiş konumu.</summary>
         public readonly VehiclePose VehiclePose;
+        /// <summary>Gövde yunuslaması (rad); sarsıntıyı yansıtmak isteyen modlar okur.</summary>
+        public readonly float BodyPitch;
 
         public CameraContext(Camera camera, System.Numerics.Vector2 viewMin, System.Numerics.Vector2 viewMax,
-            BodyDefinition body, VehiclePose vehiclePose)
+            BodyDefinition body, VehiclePose vehiclePose, float bodyPitch)
         {
+            BodyPitch = bodyPitch;
             Camera = camera;
             ViewMin = viewMin;
             ViewMax = viewMax;

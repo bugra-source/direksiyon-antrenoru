@@ -35,6 +35,7 @@ namespace Ehliyet.Game.Views
 
         private Transform _frontLeft;
         private Transform _frontRight;
+        private Transform _shell;
         private GameObject _contactFrame;
 
         private void Start()
@@ -45,19 +46,24 @@ namespace Ehliyet.Game.Views
             var bodyTop = body.Height * bodyTopFraction;
             var centerZ = body.Length * 0.5f - body.RearOverhang;
 
-            ShapeFactory.Box(cubePrefab, transform, "Body", bodyMaterial,
-                new Vector3(0f, (bodyBottom + bodyTop) * 0.5f, centerZ),
+            // Gövde parçaları tekerlerden ayrı: ivmeyle kendi ortası etrafında sallanır.
+            _shell = new GameObject("Shell").transform;
+            _shell.SetParent(transform, false);
+            _shell.localPosition = new Vector3(0f, bodyBottom, centerZ);
+
+            ShapeFactory.Box(cubePrefab, _shell, "Body", bodyMaterial,
+                new Vector3(0f, (bodyTop - bodyBottom) * 0.5f, 0f),
                 new Vector3(body.Width, bodyTop - bodyBottom, body.Length));
 
             var cabinLength = body.Length * cabinLengthFraction;
             var cabinCenterZ = centerZ - body.Length * 0.06f;
-            ShapeFactory.Box(cubePrefab, transform, "Cabin", cabinMaterial,
-                new Vector3(0f, (bodyTop + body.Height) * 0.5f, cabinCenterZ),
+            ShapeFactory.Box(cubePrefab, _shell, "Cabin", cabinMaterial,
+                new Vector3(0f, (bodyTop + body.Height) * 0.5f - bodyBottom, cabinCenterZ - centerZ),
                 new Vector3(body.Width * cabinWidthFraction, body.Height - bodyTop, cabinLength));
 
             // Ön cam şeridi: aracın hangi yöne baktığı üstten belli olsun.
-            ShapeFactory.Box(cubePrefab, transform, "Windshield", windshieldMaterial,
-                new Vector3(0f, body.Height + 0.01f, cabinCenterZ + cabinLength * 0.38f),
+            ShapeFactory.Box(cubePrefab, _shell, "Windshield", windshieldMaterial,
+                new Vector3(0f, body.Height + 0.01f - bodyBottom, cabinCenterZ + cabinLength * 0.38f - centerZ),
                 new Vector3(body.Width * cabinWidthFraction * 0.95f, 0.02f, cabinLength * 0.2f));
 
             // Tekerler gövdeden biraz taşar ki üstten bakışta (Hoca) teker açısı görünsün.
@@ -111,6 +117,9 @@ namespace Ehliyet.Game.Views
             var steer = Quaternion.Euler(0f, Units.RadToDeg(runner.Car.State.WheelAngle), 0f);
             _frontLeft.localRotation = steer;
             _frontRight.localRotation = steer;
+
+            // Burun yukarı = yerel x ekseninde negatif dönüş.
+            _shell.localRotation = Quaternion.Euler(-Units.RadToDeg(runner.BodyPitch), 0f, 0f);
 
             var curbContact = runner.World.CurrentContacts.Any(o => o.Kind == ObstacleKind.Curb);
             if (_contactFrame.activeSelf != curbContact)

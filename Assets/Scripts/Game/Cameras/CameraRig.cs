@@ -33,7 +33,7 @@ namespace Ehliyet.Game.Cameras
         {
             if (_mode == null) return;
             var context = new CameraContext(targetCamera, runner.Scene.ViewMin, runner.Scene.ViewMax,
-                runner.Vehicle.Body, runner.RenderPose);
+                runner.Vehicle.Body, runner.RenderPose, runner.BodyPitch);
             _mode.LateTick(context);
         }
     }

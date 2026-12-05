@@ -29,6 +29,9 @@ namespace Ehliyet.Game.UI
         [Tooltip("Bu hızın (m/s) altı \"duruyor\" yazılır (yalnız gösterim).")]
         [SerializeField] private float stillSpeed = 0.05f;
 
+        [Tooltip("Patinaj uyarısının ekranda kalma süresi (s).")]
+        [SerializeField] private float wheelSpinTipTime = 3f;
+
         [Header("Debriyaj kaydırıcısı işaretleri")]
         [SerializeField] private HillSlider clutchSlider;
         [SerializeField] private RectTransform biteBand;
@@ -79,6 +82,8 @@ namespace Ehliyet.Game.UI
                 : HillCoach.Hint(scene.Hill, session.Phase, controls.HillClutch, controls.HillGas,
                     controls.HillBrake, runner.Car.State.Speed);
             tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
+            // Patinaj yalnız hoca uyarısı: sınav hatası sayılmaz (resmî kural doğrulanmadı).
+            if (session.TimeSinceWheelSpin < wheelSpinTipTime) tipText.text = localizer.Get("hill.tip.wheelspin");
 
             rollbackText.text = localizer.Format("hill.rollback", Units.MToCm(session.Rollback),
                 Units.MToCm(session.MaxRollback));
