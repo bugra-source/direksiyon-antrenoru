@@ -11,6 +11,7 @@ namespace Ehliyet.Game.Inputs
         [SerializeField] private PedalSlider throttle;
         [SerializeField] private PedalSlider brake;
         [SerializeField] private PedalSlider clutch;
+        [SerializeField] private MoveSlider move;
         [SerializeField] private InputTuning tuning;
 
         public void Poll(float deltaTime, DriverControls controls)
@@ -27,6 +28,8 @@ namespace Ehliyet.Game.Inputs
                 Brake = brake.Value,
                 Clutch = clutch.isActiveAndEnabled ? clutch.Value : 0f,
             };
+            controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
+            move.Draw();
             steer.Display(controls.Steer);
         }
 
@@ -35,6 +38,7 @@ namespace Ehliyet.Game.Inputs
             throttle.ResetValue();
             brake.ResetValue();
             clutch.ResetValue();
+            move.ResetValue();
         }
     }
 }

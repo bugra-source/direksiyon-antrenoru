@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.Settings.CameraSettings
   topDownMargin: 0.5
   topDownTopInset: 0.16
-  topDownBottomInset: 0.22
+  topDownBottomInset: 0.26
   topDownHeight: 30

@@ -1,4 +1,5 @@
 using System;
+using Ehliyet.Core.Assist;
 using Ehliyet.Core.Localization;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
@@ -26,11 +27,18 @@ namespace Ehliyet.Game.Simulation
         [Header("Ayarlar")]
         [SerializeField] private TransmissionType transmission = TransmissionType.Manual;
         [SerializeField] private PerformanceSettings performance;
+        [Tooltip("Sahnenin kolay şeması yerine tüm pedallar. Menü gelene kadar yalnız buradan açılır.")]
+        [SerializeField] private bool fullControl;
+
+        private CreepDriveAssist _assist;
 
         private IDriverInputSource[] _sources;
         private VehiclePose _previousPose;
         private VehiclePose _currentPose;
         private float _accumulator;
+
+        /// <summary>Tek sürgülü kolay kontrol etkin mi (manevra verisi + <c>fullControl</c>).</summary>
+        public bool UsesCreepAssist => _assist != null;
 
         public VehicleDefinition Vehicle { get; private set; }
         public ParallelParkDefinition Maneuver { get; private set; }
@@ -53,9 +61,15 @@ namespace Ehliyet.Game.Simulation
         {
             Application.targetFrameRate = performance.targetFrameRate;
 
-            var vehicleJson = transmission == TransmissionType.Manual ? manualVehicleJson : automaticVehicleJson;
-            Vehicle = VehicleDefinitionLoader.Load(vehicleJson.text, vehicleJson.name);
             Maneuver = ParallelParkLoader.Load(maneuverJson.text, maneuverJson.name);
+
+            // Kolay şema arka planda otomatik araç modelini sürer; vites seçimi yalnız tam kontrolde geçerli.
+            var creep = !fullControl && Maneuver.ControlScheme == ControlScheme.Creep;
+            var vehicleJson = creep || transmission == TransmissionType.Automatic
+                ? automaticVehicleJson
+                : manualVehicleJson;
+            Vehicle = VehicleDefinitionLoader.Load(vehicleJson.text, vehicleJson.name);
+            _assist = creep ? new CreepDriveAssist(Maneuver.CreepAssist) : null;
             Localizer = JsonLocalizer.Load(localizationJson.text, localizationJson.name);
             Layout = ParallelParkLayout.Build(Maneuver, Vehicle.Body);
             Car = new Car(Vehicle);
@@ -67,6 +81,7 @@ namespace Ehliyet.Game.Simulation
         public void ResetToStart()
         {
             Controls.Clear();
+            _assist?.Reset();
             World.Teleport(Layout.StartPose);
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
@@ -91,7 +106,10 @@ namespace Ehliyet.Game.Simulation
             {
                 _accumulator -= step;
                 _previousPose = _currentPose;
-                World.Step(step, Controls.ConsumeForStep());
+                var inputs = Controls.ConsumeForStep();
+                if (_assist != null)
+                    inputs = _assist.Compute(step, Controls.Move, inputs.Steer, Car.State);
+                World.Step(step, inputs);
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)
                     VehicleEventsRaised?.Invoke(Car.State.Events);

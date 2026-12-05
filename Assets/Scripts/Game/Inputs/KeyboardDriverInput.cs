@@ -43,6 +43,9 @@ namespace Ehliyet.Game.Inputs
             if (steer != 0f) controls.Steer += steer * tuning.steerRate * deltaTime;
             if (_center.WasPressedThisFrame()) controls.Steer = 0f;
 
+            // Kolay şema: gaz tuşu ileri, fren tuşu geri; bırakınca dur.
+            controls.KeyboardMove = (_throttle.IsPressed() ? 1f : 0f) - (_brake.IsPressed() ? 1f : 0f);
+
             var pedals = controls.Keyboard;
             pedals.Throttle = Ramp(pedals.Throttle, _throttle.IsPressed() ? tuning.keyboardThrottleLimit : 0f,
                 tuning.pedalRiseRate, tuning.pedalFallRate, deltaTime);

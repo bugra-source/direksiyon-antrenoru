@@ -25,6 +25,10 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Button resetButton;
         [Tooltip("Yalnız manuelde görünenler (ör. debriyaj pedalı).")]
         [SerializeField] private GameObject[] manualOnly;
+        [Tooltip("Yalnız tam kontrolde görünenler (pedallar, marş, el freni).")]
+        [SerializeField] private GameObject[] fullControlOnly;
+        [Tooltip("Yalnız kolay şemada görünenler (hareket sürgüsü).")]
+        [SerializeField] private GameObject[] assistOnly;
 
         [Header("Renkler")]
         [SerializeField] private Color normalColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
@@ -34,14 +38,19 @@ namespace Ehliyet.Game.UI
         {
             var automatic = runner.Vehicle.Transmission == TransmissionType.Automatic;
 
+            var assisted = runner.UsesCreepAssist;
+            foreach (var item in fullControlOnly)
+                item.SetActive(!assisted);
+            foreach (var item in assistOnly)
+                item.SetActive(assisted);
             foreach (var item in manualOnly)
-                item.SetActive(!automatic);
+                item.SetActive(!assisted && !automatic);
 
             foreach (var entry in gearButtons)
             {
                 var gear = ToGear(entry.kind);
-                var available = automatic ? entry.kind != GearKind.Forward
-                    : entry.kind != GearKind.Drive && entry.kind != GearKind.Park;
+                var available = !assisted && (automatic ? entry.kind != GearKind.Forward
+                    : entry.kind != GearKind.Drive && entry.kind != GearKind.Park);
                 entry.button.gameObject.SetActive(available);
                 entry.button.GetComponentInChildren<Text>().text = GearLabels.Get(runner.Localizer, gear);
                 entry.button.onClick.AddListener(() => runner.Controls.RequestGear(gear));

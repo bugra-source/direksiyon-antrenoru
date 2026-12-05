@@ -33,6 +33,11 @@ namespace Ehliyet.Game.Inputs
         public PedalValues Touch;
         public bool Handbrake { get; set; }
 
+        /// <summary>Kolay şemadaki hareket komutu: -1 (geri) .. 0 (dur) .. +1 (ileri).</summary>
+        public float KeyboardMove;
+        public float TouchMove;
+        public float Move => Mathf.Clamp(TouchMove != 0f ? TouchMove : KeyboardMove, -1f, 1f);
+
         public float Throttle => Mathf.Clamp01(Mathf.Max(Keyboard.Throttle, Touch.Throttle));
         public float Brake => Mathf.Clamp01(Mathf.Max(Keyboard.Brake, Touch.Brake));
         public float Clutch => Mathf.Clamp01(Mathf.Max(Keyboard.Clutch, Touch.Clutch));
@@ -72,6 +77,8 @@ namespace Ehliyet.Game.Inputs
             _steer = 0f;
             Keyboard = default;
             Touch = default;
+            KeyboardMove = 0f;
+            TouchMove = 0f;
             Handbrake = false;
             _pendingGear = null;
             _pendingStart = false;

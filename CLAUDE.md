@@ -94,9 +94,13 @@ docs/                yol haritaları, doğrulama notları
 
 ## Arayüz (referans: Design sayfası, 3 ekran, yatay 844×390)
 - Ana menü: solda "Sınava hazır ol.", Manuel/Otomatik seçici, Ayarlar, İlerleme; sağda 2×2 kart: Hoca (önerilen), Pratik, Sınav, Sınav Günü (kilitli).
-- Sürüş ekranı: sol alt direksiyon (kabinde simit sürüklenerek çevrilir), sağ alt debriyaj/fren/gaz (basılma oranı görünür), sağ üst sinyaller/dörtlü/el freni, vites şeridi 1/N/R, üst orta hız + devir + vites, hoca balonu, sol üst duraklat + manevra adı.
+- **Kontrol şeması manevraya göre** (veri: manevra JSON'unda `controls.scheme`); ekran **iki başparmakla** oynanır:
+  - **Park (`creep`):** sol alt direksiyon sürgüsü (bırakınca ortalamaz), sağ alt tek dikey "hareket" sürgüsü (yukarı ileri, aşağı geri, en fazla ~5 km/sa). **Parmak kalkınca araç durur.** Marş, vites, pedallar ve el freni gizli; arkada otomatik araç modeli `CreepDriveAssist` ile sürülür, gösterge D/R.
+  - **Yokuş (henüz yapılmadı, yokuş sahnesiyle):** sağda tek eksende gaz (yukarı) / fren (aşağı), solda yalnız manuelde debriyaj; direksiyon yok.
+  - **Tam kontrol** (tüm pedallar, vites, marş): kod duruyor, menüler gelince ayar olarak açılacak; şimdilik yalnız `SimulationRunner.fullControl`.
+- Sürüş ekranının kalanı (ileride): sinyaller/dörtlü, üst orta hız + devir + vites, hoca balonu, sol üst duraklat + manevra adı.
 - Stil: koyu lacivert zemin, amber vurgu `#FBBF24`; hata renkleri sınavdaki gibi mavi/sarı/kırmızı.
-- Otomatikte debriyaj ve devir gizli, vites D/N/R/P. Solak ayarında yerleşim aynalanır. Dokunma hedefi en az 44 px. Metinler dil dosyasında.
+- Tam kontrolde otomatikte debriyaj ve devir gizli, vites D/N/R/P. Solak ayarında yerleşim aynalanır. Dokunma hedefi en az 44 px. Metinler dil dosyasında.
 - Reklam SDK'sı ve üyelik prototipe girmez (talep testinden sonra).
 
 ## Fizik modeli (özet, ayrıntı yol haritasında)
@@ -146,6 +150,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Veri: `Assets/Data/Countries/TR/vehicles/b-manual.json`, `b-automatic.json` (tüm sabitler `tahmin`).
   - Kalkış tanısı (his ayarı için başlangıç noktası): düzde gazsız kalkış ≥3 s kavrama ister, %35 gazla 1,25 s yeter; %7 yokuşta %50 gaz ya da %35 + ≥3 s kavrama gerekir. Otomatik: düzde ~5 km/sa sürünme, ~%4'ten dik yokuşta gazsız geri kayar.
   - Batchmode test koşusu `ProjectSettings.asset`'teki `preloadedAssets`'ten Input System eylemlerini siliyor: commit'e alma, `git checkout` ile geri al.
+- Gün 3 (5 Ara): `ParallelPark` sahnesi (tek build sahnesi), Core çarpışma (OBB/daire) ve `DrivingWorld`, üstten kamera (`ICameraMode`), dokunma kontrolleri, 173 EditMode testi yeşil. Telefonda 30 fps. Kullanıcı tam pedallı düzeni karmaşık ve pratik değil buldu → park sahnesi `creep` şemasına geçti (telefonda henüz denenmedi).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
