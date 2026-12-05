@@ -169,16 +169,16 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - İstenen: (1) debriyaj tam basılıyken araç tırmanmasın, geri kaysın; (2) gazsız kavramada yokuş çıkılamasın; (3) yüksek gazla ani bırakış sarsıntı/patinaj/devir düşüşü ya da stop; (4) ses: devre bağlı perde, yükte devir düşüşü ve titreme, kavrama anı, stopta sarsıntı, marş.
   - Tanı: (1) Core'da ve editörde tam girdi yolunda **tekrarlanamadı** (duran araç 5 sn'de ~7 m geri kayıyor); olası açıklama: hareketteyken basınca momentumla ~3,5 s / ~5 m daha çıkması. Madde kapandı (bkz. gece turu). (2) doğrulandı: rölanti regülatörü (60 Nm) %7'de aracı gazsız çıkarıyor; ~30–32 Nm'de çıkamıyor ama düzde gazsız sürünme de stop'a dönüyor (ayar gerekli). (3) doğrulandı: gaz kaydırıcısı ≥0,8'de ani bırakış stop etmiyor, ~8 m/s² ile fırlıyor (çekiş sınırı yok).
   - Plan (her biri ayrı commit, testli): 1) ekranda tanı satırı + tahrik testleri, 2) rölanti torku ayarı, 3) çekiş sınırı + patinaj + sarsıntı, 4) ses ve sarsıntı efektleri + marş, 5) telefonda deneme. Push yok.
-- **Gece turu (5 Ara, Buğra yokken) — AŞAMA: APK telefona yüklendi (5 Ara), telefon denemesi bekliyor; push yok (kullanıcı söyleyene kadar).** Ayrıntı ve tam deneme listesi: `docs/gece-notlari.md`.
-  - Yokuş gerçekçiliği (4 commit): rölanti torku 32 Nm (gazsız yokuş çıkılamıyor), çekiş sınırı + patinaj + gövde sarsıntısı, marş/kavrama/stop sesleri. HillStart'taki tanı satırı geçici.
+- **Gece turu (5 Ara, Buğra yokken) — AŞAMA: telefon testleri geçti (kullanıcı onayı, 6 Ara); push yok (kullanıcı söyleyene kadar).** Ayrıntı ve tam deneme listesi: `docs/gece-notlari.md`.
+  - Yokuş gerçekçiliği (4 commit): rölanti torku 32 Nm (gazsız yokuş çıkılamıyor), çekiş sınırı + patinaj + gövde sarsıntısı, marş/kavrama/stop sesleri.
   - Park başarı kriteri (`ParallelParkSession`, "Bitirdim" düğmesi) ve hata sayacı prototipi (`ErrorLedger`). Hata renkleri `bilinmiyor`/`dogrulanamadi` → yalnız hoca uyarısı; renkli sayaçlar 0 kalır.
   - Hoca gösterimi: `Core/Assist/InputRecording` + `maneuvers/parallel-park-demo.json` (yol `tahmin`, hoca doğrulamadı), park ekranında "Hoca göstersin". Parkta "Baştan" aracı sıfırdan kurar (deterministik oynatma için).
   - 288 EditMode testi yeşil.
   - **2. madde ("basılı debriyajda tırmanma") kapandı:** büyük ihtimalle momentum (kesin doğrulanmadı). Kullanıcı telefonda tekrar görürse ekran kaydıyla yazacak. Debriyaj kaydırıcısının yönü kalıyor (kullanıcı kararı): üst = BIRAKIK, alt = BASILI; çevirme.
-  - **Telefon denemesi bekliyor:** (1) yokuşta gazsız bırakış, (2) ani bırakışta patinaj ve sesler, (3) park + "Bitirdim" + "Hoca göstersin", (4) üst çubuk ve düğme çakışması.
-- **6 Ara:** yokuşa "Hoca göstersin" + 10 sn alıştırma beklemesi. Kod ve testler tamam, APK telefona yüklendi (6 Ara); commit `c1ae013`, push yok. Telefon denemesi bekliyor: kullanıcı "oldu" demeden denendi diye işaretleme.
+  - **Telefon denemesi geçti** (6 Ara): yokuşta gazsız bırakış, ani bırakış patinaj/sesler, park + "Bitirdim" + "Hoca göstersin", üst çubuk ve düğme yerleşimi. Sesler çalışıyor ama yapay bulunuyor (sonraya).
+- **6 Ara:** yokuşa "Hoca göstersin" + 10 sn alıştırma beklemesi (commit `c1ae013`). Telefon testi geçti; tanı satırı kaldırıldı.
   - Kullanıcı geri bildirimi: **sesler hâlâ çok yapay**; sonraya bırakıldı (yokuş sesleri iyileştirilecek).
-  - HillStart'taki tanı satırı ("Debriyaj pedalı %…") **telefon testi bitene kadar kalacak**, test sonrası kaldırılacak.
+  - **Sıradaki büyük iş:** kabin kamerası + aynalar + telefonda performans ölçümü (önce kısa plan, onay beklenir).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma

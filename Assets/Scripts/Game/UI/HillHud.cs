@@ -27,11 +27,6 @@ namespace Ehliyet.Game.UI
         [Tooltip("Hoca gösteriminin komut kaydı (hill-start-demo.json).")]
         [SerializeField] private TextAsset demoJson;
 
-        [Header("Geçici tanı satırı (boş bırakılırsa gösterilmez)")]
-        [SerializeField] private Text diagnosticText;
-        [Tooltip("Bu hızın (m/s) altı \"duruyor\" yazılır (yalnız gösterim).")]
-        [SerializeField] private float stillSpeed = 0.05f;
-
         [Tooltip("Patinaj uyarısının ekranda kalma süresi (s).")]
         [SerializeField] private float wheelSpinTipTime = 3f;
 
@@ -112,23 +107,10 @@ namespace Ehliyet.Game.UI
             brakeText.text = localizer.Get(controls.HillBrake ? "control.brake_pressed" : "control.brake_released");
 
             var state = runner.Car.State;
-            if (diagnosticText != null) diagnosticText.text = Diagnostic(assist, controls.HillClutch, state);
             SetX(rpmNeedle, BarPosition(state.EngineSpeed));
             var biting = state.EngineRunning && state.ClutchEngagement > scene.Hill.Controls.EngagedClutch;
             biteLamp.color = biting ? lampOnColor : lampOffColor;
             biteLamp.GetComponentInChildren<Text>().color = biting ? lampOffColor : new Color(1f, 1f, 1f, 0.45f);
-        }
-
-        // Kaydırıcının pedala ne yaptırdığını ve aracın hangi yöne gittiğini gösterir.
-        private string Diagnostic(HillDriveAssist assist, float clutchSliderValue, in VehicleState state)
-        {
-            if (assist == null) return string.Empty;
-
-            var localizer = runner.Localizer;
-            var pedal = assist.IsPreparing ? 1f : assist.ClutchPedalAt(clutchSliderValue);
-            var motion = state.Speed > stillSpeed ? "forward" : state.Speed < -stillSpeed ? "back" : "still";
-            return localizer.Format("hill.diag.line", Mathf.RoundToInt(pedal * 100f),
-                Mathf.RoundToInt(state.ClutchEngagement * 100f), localizer.Get("hill.diag." + motion));
         }
 
         // Kavrama bölgesi, tutma noktası, stop bölgesi ve kalkış devri veriden yerleşir.
