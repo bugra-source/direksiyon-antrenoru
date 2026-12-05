@@ -1,4 +1,5 @@
 using Ehliyet.Core.Vehicles;
+using Ehliyet.Game.Common;
 using UnityEngine;
 
 namespace Ehliyet.Game.Cameras
@@ -15,10 +16,13 @@ namespace Ehliyet.Game.Cameras
         public readonly VehiclePose VehiclePose;
         /// <summary>Gövde yunuslaması (rad); sarsıntıyı yansıtmak isteyen modlar okur.</summary>
         public readonly float BodyPitch;
+        /// <summary>Sallanan gövdenin dünyadaki yerleşimi (kabine bağlı kameralar için).</summary>
+        public readonly BodyFrame Frame;
 
         public CameraContext(Camera camera, System.Numerics.Vector2 viewMin, System.Numerics.Vector2 viewMax,
-            BodyDefinition body, VehiclePose vehiclePose, float bodyPitch)
+            BodyDefinition body, VehiclePose vehiclePose, float bodyPitch, BodyFrame frame)
         {
+            Frame = frame;
             BodyPitch = bodyPitch;
             Camera = camera;
             ViewMin = viewMin;

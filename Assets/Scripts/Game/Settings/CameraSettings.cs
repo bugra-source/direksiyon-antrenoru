@@ -19,6 +19,17 @@ namespace Ehliyet.Game.Settings
         [Tooltip("Ortografik kameranın yerden yüksekliği (m).")]
         public float topDownHeight = 30f;
 
+        [Header("Kabin (sürücü gözü)")]
+        [Tooltip("Yatay görüş açısı (derece).")]
+        [Range(60f, 120f)] public float cabinHorizontalFov = 95f;
+
+        [Tooltip("Bakışın aşağı eğimi (derece).")]
+        [Range(0f, 25f)] public float cabinLookDown = 8f;
+
+        public float cabinNearClip = 0.05f;
+        public float cabinFarClip = 80f;
+        public Color cabinSkyColor = new Color(0.45f, 0.58f, 0.72f, 1f);
+
         [Header("Yandan görünüm (yokuş)")]
         [Tooltip("Görüş alanının sağında ve solunda bırakılan pay (m).")]
         public float sideMargin = 0.6f;

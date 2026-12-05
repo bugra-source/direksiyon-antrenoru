@@ -12,17 +12,24 @@ namespace Ehliyet.Game.Cameras
     {
         private readonly CameraSettings _settings;
 
+        private Camera _camera;
+        private int _mask;
+
         public TopDownCameraMode(CameraSettings settings) => _settings = settings;
 
         public void Enter(CameraRig rig)
         {
             var camera = rig.Camera;
+            _camera = camera;
+            _mask = camera.cullingMask;
+            camera.cullingMask = _mask & ~(1 << CameraLayers.CabinInterior);
             camera.orthographic = true;
             camera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
         public void Exit()
         {
+            if (_camera != null) _camera.cullingMask = _mask;
         }
 
         public void LateTick(in CameraContext context)

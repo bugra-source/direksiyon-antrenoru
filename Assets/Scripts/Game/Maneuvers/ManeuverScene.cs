@@ -58,6 +58,9 @@ namespace Ehliyet.Game.Maneuvers
 
         public abstract ICameraMode CreateCameraMode(CameraSettings settings);
 
+        /// <summary>Kabin görünümü; bu manevrada yoksa null.</summary>
+        public virtual ICameraMode CreateCabinMode(CameraSettings settings, CabinDefinition cabin) => null;
+
         /// <summary>Araç başlangıca döndürüldüğünde.</summary>
         public virtual void OnReset()
         {

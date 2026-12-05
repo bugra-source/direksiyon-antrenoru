@@ -2,6 +2,7 @@ using System.Linq;
 using Ehliyet.Core.Common;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Core.World;
+using Ehliyet.Game.Cameras;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 
@@ -81,6 +82,7 @@ namespace Ehliyet.Game.Views
             CreateWheel("WheelRearRight", new Vector3(half, radius, 0f), body);
 
             _contactFrame = CreateContactFrame(body.Width, body.Length, centerZ);
+            CameraLayers.Assign(gameObject, CameraLayers.OwnCarExterior); // kabin kamerası dış gövdeyi görmez
             Apply();
         }
 

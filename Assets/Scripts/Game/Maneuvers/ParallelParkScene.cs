@@ -67,5 +67,8 @@ namespace Ehliyet.Game.Maneuvers
         public override IDriveAssist CreateAssist() => new CreepDriveAssist(Park.CreepAssist);
 
         public override ICameraMode CreateCameraMode(CameraSettings settings) => new TopDownCameraMode(settings);
+
+        public override ICameraMode CreateCabinMode(CameraSettings settings, CabinDefinition cabin) =>
+            new CabinCameraMode(settings, cabin);
     }
 }
