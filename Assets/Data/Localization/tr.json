@@ -1,0 +1,33 @@
+{
+  "culture": "tr-TR",
+  "strings": {
+    "app.title": "Direksiyon Antrenörü",
+    "maneuver.parallel_park.name": "Paralel Park",
+
+    "control.steer": "Direksiyon",
+    "control.throttle": "Gaz",
+    "control.brake": "Fren",
+    "control.clutch": "Debriyaj",
+    "control.handbrake": "El freni",
+    "control.start_engine": "Marş",
+    "control.reset": "Baştan",
+
+    "gear.park": "P",
+    "gear.reverse": "R",
+    "gear.neutral": "N",
+    "gear.drive": "D",
+    "gear.forward": "{0}",
+
+    "hud.speed": "{0:0} km/sa",
+    "hud.rpm": "{0:0} dev/dk",
+    "hud.gear": "Vites: {0}",
+    "hud.fps": "{0:0} fps",
+    "hud.engine_off": "Motor kapalı",
+    "hud.stalled": "Stop ettirdin! Debriyaja bas, marşa bas.",
+    "hud.start_rejected": "Marş için vites boşta ya da debriyaj basılı olmalı.",
+    "hud.gear_rejected": "Bu vitese şu an geçilemez.",
+
+    "contact.cone": "Dubaya değdin!",
+    "contact.curb": "Kaldırıma değdin!"
+  }
+}
