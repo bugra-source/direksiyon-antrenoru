@@ -62,6 +62,19 @@ namespace Ehliyet.Core.Data
             return si;
         }
 
+        /// <summary>Künyeli evet/hayır değeri (birim "bool").</summary>
+        public bool ReadBool(JObject parent, string name, string parentPath = null)
+        {
+            var path = Join(parentPath, name);
+            var leaf = Leaf(parent, name, path);
+            var unit = UnitString(leaf, path);
+            var token = leaf["value"];
+            if (unit != "bool" || token == null || token.Type != JTokenType.Boolean)
+                throw new DataException($"{path}: expected boolean value with unit 'bool'.");
+            Record(leaf, path, unit);
+            return (bool)token;
+        }
+
         public float[] ReadArray(JObject parent, string name, Dimension dimension, string parentPath = null)
         {
             var path = Join(parentPath, name);

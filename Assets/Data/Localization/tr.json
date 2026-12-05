@@ -3,6 +3,7 @@
   "strings": {
     "app.title": "Direksiyon Antrenörü",
     "maneuver.parallel_park.name": "Paralel Park",
+    "maneuver.hill_start.name": "Yokuş Kalkış",
 
     "control.steer": "Direksiyon",
     "control.throttle": "Gaz",

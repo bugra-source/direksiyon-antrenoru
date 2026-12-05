@@ -1,0 +1,9 @@
+{
+  "id": "tr-rules",
+  "hillStart": {
+    "minGrade":           { "value": 0.07, "unit": "ratio", "source": "En az %7 çıkış eğimi (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" },
+    "waitTime":           { "value": 30,   "unit": "s",     "source": "Araç durdurulur, 30 saniye beklenir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" },
+    "maxRollback":        { "value": 50,   "unit": "cm",    "source": "50 cm'den fazla geri kaçırmadan hareket edilir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" },
+    "handbrakeForbidden": { "value": true, "unit": "bool",  "source": "El freni kullanmadan hareket edilir (Yönerge 2017 md. 4/1-d)", "status": "eski_metin" }
+  }
+}

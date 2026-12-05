@@ -1,0 +1,25 @@
+{
+  "id": "hill-start",
+  "nameKey": "maneuver.hill_start.name",
+
+  "road": {
+    "grade":      { "value": 0.07, "unit": "ratio", "source": "Kuraldaki en düşük çıkış eğimi (%7)", "status": "eski_metin" },
+    "laneWidth":  { "value": 3.5,  "unit": "m",     "source": "Tipik şehir içi şerit genişliği (görsel)", "status": "tahmin" },
+    "length":     { "value": 60,   "unit": "m",     "source": "Sahnede çizilen yokuş boyu (görsel)", "status": "tahmin" }
+  },
+
+  "attempt": {
+    "finishDistance":     { "value": 5,   "unit": "m",   "source": "Bu kadar ilerleyince kalkış başarılı sayılır (ayar değeri)", "status": "tahmin" },
+    "earlyStartDistance": { "value": 20,  "unit": "cm",  "source": "Bekleme sırasında bundan fazla ilerlemek erken kalkış sayılır (ayar değeri)", "status": "tahmin" },
+    "stationarySpeed":    { "value": 0.2, "unit": "kmh", "source": "Bunun altı 'duruyor' sayılır; geri sayım yalnız dururken işler (ayar değeri)", "status": "tahmin" }
+  },
+
+  "controls": {
+    "scheme": "hill",
+    "slider":   { "value": [0.00, 0.15, 0.35, 0.45,  0.75,  1.00], "unit": "ratio", "source": "Tek kaydırıcının düğüm noktaları: 0 alt, 1 üst (ayar değeri)", "status": "tahmin" },
+    "brake":    { "value": [0.60, 0.60, 0.60, 0.00,  0.00,  0.00], "unit": "ratio", "source": "Düğümlerde fren (ayar değeri)", "status": "tahmin" },
+    "clutch":   { "value": [1.00, 1.00, 0.61, 0.595, 0.565, 0.00], "unit": "ratio", "source": "Düğümlerde debriyaj pedalı, 1 = tam basılı (ayar değeri)", "status": "tahmin" },
+    "throttle": { "value": [0.00, 0.00, 0.35, 0.40,  0.55,  0.55], "unit": "ratio", "source": "Düğümlerde gaz (ayar değeri)", "status": "tahmin" },
+    "zones":    { "value": [0.15, 0.35, 0.45, 0.75], "unit": "ratio", "source": "Bölge sınırları: tut | hazırlan | kavrama | kalk | bırak", "status": "tahmin" }
+  }
+}
