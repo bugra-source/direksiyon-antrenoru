@@ -1,0 +1,106 @@
+using System;
+using Ehliyet.Core.Localization;
+using Ehliyet.Core.Maneuvers;
+using Ehliyet.Core.Vehicles;
+using Ehliyet.Core.World;
+using Ehliyet.Game.Inputs;
+using Ehliyet.Game.Settings;
+using UnityEngine;
+
+namespace Ehliyet.Game.Simulation
+{
+    /// <summary>
+    /// Veriyi yükler, Core dünyasını kurar ve sabit adımla (50 Hz) ilerletir.
+    /// Çizim fizikten bağımsız: <see cref="RenderPose"/> son iki adım arasında ara değerlenir.
+    /// Kamera ve görünüm bu sınıfı yalnız okur; sürüş kodu kameradan habersizdir.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class SimulationRunner : MonoBehaviour
+    {
+        [Header("Veri (TextAsset)")]
+        [SerializeField] private TextAsset manualVehicleJson;
+        [SerializeField] private TextAsset automaticVehicleJson;
+        [SerializeField] private TextAsset maneuverJson;
+        [SerializeField] private TextAsset localizationJson;
+
+        [Header("Ayarlar")]
+        [SerializeField] private TransmissionType transmission = TransmissionType.Manual;
+        [SerializeField] private PerformanceSettings performance;
+
+        private IDriverInputSource[] _sources;
+        private VehiclePose _previousPose;
+        private VehiclePose _currentPose;
+        private float _accumulator;
+
+        public VehicleDefinition Vehicle { get; private set; }
+        public ParallelParkDefinition Maneuver { get; private set; }
+        public ParallelParkLayout Layout { get; private set; }
+        public Car Car { get; private set; }
+        public DrivingWorld World { get; private set; }
+        public ILocalizer Localizer { get; private set; }
+        public DriverControls Controls { get; } = new DriverControls();
+
+        /// <summary>Çizim için ara değerlenmiş konum.</summary>
+        public VehiclePose RenderPose { get; private set; }
+
+        /// <summary>Bir simülasyon adımında araç olayı oluştuğunda (ses, ipucu, HUD).</summary>
+        public event Action<VehicleEvents> VehicleEventsRaised;
+
+        private void Awake()
+        {
+            Application.targetFrameRate = performance.targetFrameRate;
+
+            var vehicleJson = transmission == TransmissionType.Manual ? manualVehicleJson : automaticVehicleJson;
+            Vehicle = VehicleDefinitionLoader.Load(vehicleJson.text, vehicleJson.name);
+            Maneuver = ParallelParkLoader.Load(maneuverJson.text, maneuverJson.name);
+            Localizer = JsonLocalizer.Load(localizationJson.text, localizationJson.name);
+            Layout = ParallelParkLayout.Build(Maneuver, Vehicle.Body);
+            Car = new Car(Vehicle);
+            World = new DrivingWorld(Car, Layout.CreateObstacles());
+            _sources = GetComponents<IDriverInputSource>();
+            ResetToStart();
+        }
+
+        public void ResetToStart()
+        {
+            Controls.Clear();
+            World.Teleport(Layout.StartPose);
+            _previousPose = _currentPose = RenderPose = Car.State.Pose;
+            _accumulator = 0f;
+        }
+
+        private void Update()
+        {
+            var delta = Mathf.Min(Time.deltaTime, performance.maxFrameDelta);
+            foreach (var source in _sources)
+                source.Poll(delta, Controls);
+
+            if (Controls.ConsumeReset())
+            {
+                ResetToStart();
+                return;
+            }
+
+            var step = performance.fixedStep;
+            _accumulator += delta;
+            while (_accumulator >= step)
+            {
+                _accumulator -= step;
+                _previousPose = _currentPose;
+                World.Step(step, Controls.ConsumeForStep());
+                _currentPose = Car.State.Pose;
+                if (Car.State.Events != VehicleEvents.None)
+                    VehicleEventsRaised?.Invoke(Car.State.Events);
+            }
+
+            RenderPose = Interpolate(_previousPose, _currentPose, _accumulator / step);
+        }
+
+        private static VehiclePose Interpolate(VehiclePose a, VehiclePose b, float t)
+        {
+            var position = System.Numerics.Vector2.Lerp(a.RearAxle, b.RearAxle, t);
+            var heading = a.Heading + BicycleModel.WrapAngle(b.Heading - a.Heading) * t;
+            return new VehiclePose(position, heading);
+        }
+    }
+}
