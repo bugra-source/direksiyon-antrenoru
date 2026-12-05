@@ -33,7 +33,7 @@
     "frictionTorque":        { "value": 8,     "unit": "Nm",         "source": "İç sürtünme sabit kısmı; ayar değeri", "status": "tahmin" },
     "frictionPerSpeed":      { "value": 0.004, "unit": "Nm_per_rpm", "source": "İç sürtünme devirle artan kısmı (6000 dev/dk'da ~32 Nm toplam)", "status": "tahmin" },
     "idleGovernorGain":      { "value": 1.0,   "unit": "Nm_per_rpm", "source": "Rölanti regülatörü; ayar değeri (rölanti sapması ~20 dev/dk)", "status": "tahmin" },
-    "idleGovernorMaxTorque": { "value": 60,    "unit": "Nm",         "source": "Rölanti regülatörü üst sınırı; stop hassasiyetini belirler, his ayarında düzeltilecek", "status": "tahmin" }
+    "idleGovernorMaxTorque": { "value": 32,    "unit": "Nm",         "source": "Rölanti regülatörü üst sınırı. %7 yokuşta gazsız çıkılamaması için ≈33 Nm altında; düzde yalnız çok yavaş bırakışta (≥10 sn) sürünür. Ayar değeri", "status": "tahmin" }
   },
 
   "clutch": {

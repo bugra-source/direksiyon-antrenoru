@@ -20,6 +20,7 @@ namespace Ehliyet.Core.Tests.Assist
         private HillDriveAssist _assist;
         private bool _stalled;
         private float _lowest;
+        private float _highest;
         private float _clutch;
         private float _gas;
         private bool _brake;
@@ -33,6 +34,7 @@ namespace Ehliyet.Core.Tests.Assist
             _assist = new HillDriveAssist(_hill.Controls);
             _stalled = false;
             _lowest = 0f;
+            _highest = 0f;
             _clutch = 0f;
             _gas = 0f;
             _brake = true;
@@ -48,6 +50,7 @@ namespace Ehliyet.Core.Tests.Assist
                 _car.Step(Dt, inputs);
                 _stalled |= (_car.State.Events & VehicleEvents.Stalled) != 0;
                 _lowest = Math.Min(_lowest, _car.State.SignedDistance);
+                _highest = Math.Max(_highest, _car.State.SignedDistance);
             }
         }
 
@@ -187,14 +190,47 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(Kmh, Is.LessThan(-0.5f));
         }
 
-        [Test]
-        public void ReleasingTheClutch_WithoutGas_Stalls()
+        // Gazsız yokuş çıkılmaz: bırakış ne kadar yavaş olursa olsun motor stop eder, araç geri kayar.
+        [TestCase(1f)]
+        [TestCase(3f)]
+        [TestCase(10f)]
+        [TestCase(30f)]
+        public void ReleasingTheClutch_WithoutGas_NeverClimbs_AndStalls(float seconds)
         {
             PrepareLaunch(0f);
-            MoveClutch(1f, 3f);
+            MoveClutch(1f, seconds);
+            Run(8f);
+
+            Assert.That(_highest, Is.LessThan(0.3f)); // volanın ataletiyle küçük bir kıpırtı olabilir
+            Assert.That(_stalled, Is.True);
+            Assert.That(Kmh, Is.LessThan(-0.5f));
+        }
+
+        [TestCase(0.55f)]
+        [TestCase(0.6f)]
+        [TestCase(0.7f)]
+        [TestCase(0.85f)]
+        public void PartialClutch_WithoutGas_NeverClimbs(float slider)
+        {
+            PrepareLaunch(0f);
+            MoveClutch(slider, 5f);
+            Run(10f);
+
+            Assert.That(_highest, Is.LessThan(0.3f));
+        }
+
+        [Test]
+        public void VerySlowRelease_WithoutGas_OnFlatRoad_Creeps()
+        {
+            _car = new Car(TestData.LoadVehicle("b-manual"), new ConstantGradeRoad(new Vector2(1f, 0f), 0f));
+            _assist.Reset();
+            Run(1f);
+            _brake = false;
+            MoveClutch(1f, 12f);
             Run(3f);
 
-            Assert.That(_stalled, Is.True);
+            Assert.That(_stalled, Is.False);
+            Assert.That(Kmh, Is.GreaterThan(4f));
         }
 
         [Test]
