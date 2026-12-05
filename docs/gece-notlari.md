@@ -1,0 +1,29 @@
+# Gece notları (5 Ara) — Buğra yokken yapılanlar
+
+Push yok, dosya silinmedi, `reset --hard` / `clean` kullanılmadı. Telefona dokunulmadı.
+
+## 1) Yokuş gerçekçiliği — bitti, telefonda denenmedi
+
+**Yapılan** (4 commit):
+- Tanı satırı (geçici): "Debriyaj pedalı %… basılı · kavrama %… · araç …". Kaldırılacaksa `HillHud.diagnosticText` boş bırakılır.
+- Rölanti torku 60 → 32 Nm: %7'de gazsız hiçbir bırakış hızında çıkılamıyor (en fazla ~15 cm kıpırtı). Düzde gazsız sürünme yalnız ≥10 sn'lik çok yavaş bırakışta.
+- Çekiş sınırı ve patinaj: gaz kaydırıcısı ~0,5 ve üstünde ani bırakış patinaj + devir düşüşü yapıyor, hızlanma ~3,5–4,6 m/s² ile sınırlı (önce ~8). 0,32 ve altında stop ediyor. Gövde ve kamera sallanıyor, "tekerlek patinaj yaptı" uyarısı çıkıyor (sınav hatası değil).
+- Ses: marş (0,8 sn, motor ondan sonra çalışıyor), kavrama vuruşu, yükte ses titremesi, boğulurken perde dalgalanması, stop sesi + gövde sarsıntısı.
+
+**Davranış değişikliği:** gaz 0,5'te ani bırakış eskiden stop ediyordu, artık patinaj yapıp toparlıyor.
+
+**Tahmin olanlar:** rölanti torku 32 Nm; lastik tutunması 1,0 / 0,8, ön dingil payı 0,55, teker eylemsizliği 2 kg·m² (`b-manual.json`); tüm ses ayarları (`engine-sound.json`); marş süresi (`hill-start.json`); sallanma genlikleri (`SimulationRunner` inspector, `CameraSettings.sideShakePerRadian`).
+
+**Doğrulanmayanlar:** sesler hiç kulakla dinlenmedi; `AudioSource.Stop()`'un çalan tek seferlik sesi de kestiği belgeden doğrulanamadı (context7 erişilemedi).
+
+**Telefonda dene:**
+1. Açılışta ve stoptan sonra "Baştan"da marş sesi, ardından motor.
+2. Fren bırakık, gaz yok, debriyajı yavaşça en üste çek: araç yokuşu çıkmamalı, titreyip stop etmeli.
+3. Gaz yüksekken debriyajı bir anda en üste at: patinaj uyarısı, sallanma, devir düşüşü.
+4. Az gazla ani bırak: stop sesi ve sarsıntı.
+5. Kavrama anında vuruş sesi duyuluyor mu, rahatsız ediyor mu; titreme abartılı mı.
+6. Normal kalkış hâlâ rahat mı (32 Nm stop'u kolaylaştırdı mı).
+
+## 2) Sorun 1 (basılı debriyajda tırmanma) — atlandı
+
+Döndüğünde konuşulacak. Bilgi: anlattığın sıra yeniden üretildi; kaydırıcının **üstü BIRAKIK, altı BASILI**. En üste çekince debriyaj bırakılmış oluyor ve araç gazsız kalkıyordu (madde 1'de düzeldi). Yön kafa karıştırıyorsa ters çevirmek ayrı bir karar; **yönü değiştirmedim.**

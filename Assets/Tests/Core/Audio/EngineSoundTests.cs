@@ -95,6 +95,87 @@ namespace Ehliyet.Core.Tests.Audio
             Assert.That(_model.Pitch, Is.EqualTo(1f).Within(1e-3f));
         }
 
+        private (float min, float max, float pitchMin, float pitchMax) Range(float rpm, float engagement)
+        {
+            Run(1f, rpm, engagement: engagement);
+            float min = 9f, max = 0f, pitchMin = 9f, pitchMax = 0f;
+            for (int i = 0; i < 100; i++)
+            {
+                Run(Dt, rpm, engagement: engagement);
+                min = Math.Min(min, _model.Volume);
+                max = Math.Max(max, _model.Volume);
+                pitchMin = Math.Min(pitchMin, _model.Pitch);
+                pitchMax = Math.Max(pitchMax, _model.Pitch);
+            }
+            return (min, max, pitchMin, pitchMax);
+        }
+
+        [Test]
+        public void Load_MakesTheVolumeTremble()
+        {
+            var free = Range(1500f, 0f);
+            var loaded = Range(1500f, _def.BiteFullEngagement);
+
+            Assert.That(free.max - free.min, Is.EqualTo(0f).Within(1e-4f));
+            Assert.That(loaded.max - loaded.min, Is.GreaterThan(0.1f));
+        }
+
+        [Test]
+        public void NearStall_ThePitchWobbles()
+        {
+            var idle = Range(800f, 0f);
+            var choking = Range(560f, 0f);
+
+            Assert.That(idle.pitchMax - idle.pitchMin, Is.EqualTo(0f).Within(1e-4f));
+            Assert.That(choking.pitchMax - choking.pitchMin, Is.GreaterThan(0.05f));
+        }
+
+        [Test]
+        public void Bite_IsReportedOnce_UntilTheClutchIsPressedAgain()
+        {
+            var hits = 0;
+            void Feed(float engagement)
+            {
+                Run(Dt, 900f, engagement: engagement);
+                if (_model.BiteStarted) hits++;
+            }
+
+            Feed(0f);
+            Feed(0.05f);
+            Feed(0.5f);
+            Feed(0.015f); // eşiğin hemen altı: hâlâ kavramış sayılır
+            Feed(0.05f);
+            Assert.That(hits, Is.EqualTo(1));
+
+            Feed(0f);
+            Feed(0.05f);
+            Assert.That(hits, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void EventSounds_HaveDataLengths_PeakAtTheirLevel_AndStartAndEndSilent()
+        {
+            const int rate = 22050;
+            var cases = new[]
+            {
+                (samples: EngineEventSynth.Starter(_def, rate, 0.8f), seconds: 0.8f, level: _def.Starter.Level),
+                (samples: EngineEventSynth.Bite(_def, rate), seconds: _def.BiteHit.Duration, level: _def.BiteHit.Level),
+                (samples: EngineEventSynth.Stall(_def, rate), seconds: _def.Stall.Duration, level: _def.Stall.Level),
+            };
+
+            foreach (var c in cases)
+            {
+                Assert.That(c.samples.Length, Is.EqualTo((int)Math.Round(c.seconds * rate)));
+                var peak = 0f;
+                foreach (var s in c.samples)
+                    peak = Math.Max(peak, Math.Abs(s));
+                Assert.That(peak, Is.EqualTo(c.level).Within(1e-3f));
+                Assert.That(c.samples[0], Is.EqualTo(0f).Within(1e-3f));
+                Assert.That(c.samples[c.samples.Length - 1], Is.EqualTo(0f).Within(1e-3f));
+            }
+            Assert.That(EngineEventSynth.Stall(_def, rate), Is.EqualTo(cases[2].samples));
+        }
+
         [Test]
         public void Reset_Silences()
         {

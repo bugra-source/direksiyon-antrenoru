@@ -24,6 +24,8 @@ namespace Ehliyet.Core.Maneuvers
         public float ThrottleGain { get; init; }
         public float ThrottleIntegralGain { get; init; }
         public float ThrottleLimit { get; init; }
+        /// <summary>Motor çalışmadan önceki marş süresi (s).</summary>
+        public float StarterTime { get; init; }
     }
 
     /// <summary>Yokuş kalkış sahne verisi; uzunluklar metre, hız m/s.</summary>

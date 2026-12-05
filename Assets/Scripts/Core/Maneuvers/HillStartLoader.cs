@@ -43,6 +43,7 @@ namespace Ehliyet.Core.Maneuvers
                     ThrottleIntegralGain =
                         r.Read(controls, "throttleIntegralGain", Dimension.Dimensionless, "controls"),
                     ThrottleLimit = r.Read(controls, "throttleLimit", Dimension.Dimensionless, "controls"),
+                    StarterTime = r.Read(controls, "starterTime", Dimension.Time, "controls"),
                 },
                 Params = r.Params,
             };
@@ -76,6 +77,7 @@ namespace Ehliyet.Core.Maneuvers
                   c.LaunchSpeed <= c.GasMaxSpeed, label, "gas values are out of range");
             Check(c.ThrottleGain > 0f && c.ThrottleIntegralGain >= 0f && c.ThrottleLimit > 0f &&
                   c.ThrottleLimit <= 1f, label, "throttle controller values are out of range");
+            Check(c.StarterTime >= 0f, label, "starterTime must be >= 0");
         }
 
         private static bool Increasing(float[] values)

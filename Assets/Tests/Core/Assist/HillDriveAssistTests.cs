@@ -93,6 +93,24 @@ namespace Ehliyet.Core.Tests.Assist
         }
 
         [Test]
+        public void Ignition_CranksForTheDataTime_BeforeTheEngineStarts()
+        {
+            _car = new Car(TestData.LoadVehicle("b-manual"),
+                new ConstantGradeRoad(new Vector2(1f, 0f), _hill.Grade));
+            _assist.Reset();
+
+            Run(_hill.Controls.StarterTime - 0.1f);
+            Assert.That(_assist.IsCranking, Is.True);
+            Assert.That(_car.State.EngineRunning, Is.False);
+
+            Run(0.3f);
+            Assert.That(_assist.IsCranking, Is.False);
+            Assert.That(_assist.IsPreparing, Is.False);
+            Assert.That(_car.State.EngineRunning, Is.True);
+            Assert.That(Distance, Is.EqualTo(0f).Within(1e-3f));
+        }
+
+        [Test]
         public void ClutchSlider_SpreadsTheBiteOverAWideZone()
         {
             var c = _hill.Controls;

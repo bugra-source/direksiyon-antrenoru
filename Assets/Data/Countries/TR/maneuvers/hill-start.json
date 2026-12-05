@@ -21,6 +21,7 @@
     "biteZone":     { "value": [0.30, 0.70], "unit": "ratio", "source": "Kaydırıcıda boyanan kavrama bölgesi (ayar değeri)", "status": "tahmin" },
     "holdPoint":    { "value": 0.53, "unit": "ratio", "source": "%7 yokuşta aracın frensiz tutunduğu konum; testle doğrulanır (ayar değeri)", "status": "tahmin" },
     "engagedClutch": { "value": 0.02, "unit": "ratio", "source": "Bu kavrama oranından itibaren KAVRADI ışığı (ayar değeri)", "status": "tahmin" },
+    "starterTime":  { "value": 0.8,  "unit": "s",     "source": "Kontaktan motorun çalışmasına kadar marş süresi (ayar değeri)", "status": "tahmin" },
     "brakePedal":   { "value": 0.6,  "unit": "ratio", "source": "Fren düğmesi basılıyken pedal (ayar değeri)", "status": "tahmin" },
     "gasDeadZone":  { "value": 0.05, "unit": "ratio", "source": "Kaydırıcının altında gaz yok sayılan pay (ayar değeri)", "status": "tahmin" },
     "gasMinSpeed":  { "value": 900,  "unit": "rpm",   "source": "Gaz kaydırıcısının alt ucundaki devir (ayar değeri)", "status": "tahmin" },

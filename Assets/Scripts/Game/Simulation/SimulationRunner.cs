@@ -40,9 +40,14 @@ namespace Ehliyet.Game.Simulation
         [SerializeField] private float pitchFrequency = 2.2f;
         [SerializeField] private float pitchDamping = 0.25f;
         [SerializeField] private float maxPitch = 6f;
+        [Tooltip("Stop sarsıntısı: ilk salınımın genliği (derece), süresi (s) ve sönmesi (s).")]
+        [SerializeField] private float stallShake = 2.5f;
+        [SerializeField] private float stallShakePeriod = 0.13f;
+        [SerializeField] private float stallShakeDecay = 0.2f;
 
         private IDriveAssist _assist;
         private BodyPitchModel _bodyPitch;
+        private StallShudderModel _stallShudder;
 
         private IDriverInputSource[] _sources;
         private VehiclePose _previousPose;
@@ -64,7 +69,10 @@ namespace Ehliyet.Game.Simulation
         public VehiclePose RenderPose { get; private set; }
 
         /// <summary>Gövdenin o anki yunuslaması (rad, burun yukarı pozitif); yalnız çizim için.</summary>
-        public float BodyPitch => _bodyPitch.Pitch;
+        public float BodyPitch => _bodyPitch.Pitch + _stallShudder.Offset;
+
+        /// <summary>Yardımcı şu an marşa basıyor (ses için).</summary>
+        public bool IsCranking => _assist is HillDriveAssist hill && hill.IsCranking;
 
         /// <summary>Bir simülasyon adımında araç olayı oluştuğunda (ses, ipucu, HUD).</summary>
         public event Action<VehicleEvents> VehicleEventsRaised;
@@ -91,6 +99,7 @@ namespace Ehliyet.Game.Simulation
             World = new DrivingWorld(Car, obstacles);
             _bodyPitch = new BodyPitchModel(pitchPerAcceleration * Mathf.Deg2Rad, pitchFrequency, pitchDamping,
                 maxPitch * Mathf.Deg2Rad);
+            _stallShudder = new StallShudderModel(stallShake * Mathf.Deg2Rad, stallShakePeriod, stallShakeDecay);
             _sources = GetComponents<IDriverInputSource>();
             ResetToStart();
         }
@@ -102,6 +111,7 @@ namespace Ehliyet.Game.Simulation
             World.Teleport(scene.StartPose);
             scene.OnReset();
             _bodyPitch.Reset();
+            _stallShudder.Reset();
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
             WasReset?.Invoke();
@@ -131,6 +141,8 @@ namespace Ehliyet.Game.Simulation
                 var speed = Car.State.Speed;
                 World.Step(step, inputs);
                 _bodyPitch.Step(step, (Car.State.Speed - speed) / step);
+                if (Car.State.Has(VehicleEvents.Stalled)) _stallShudder.Start();
+                _stallShudder.Step(step);
                 scene.OnStep(step, Car.State, inputs);
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)

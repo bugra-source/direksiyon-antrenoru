@@ -27,5 +27,36 @@
     "fullEngagement": { "value": 0.07, "unit": "ratio", "source": "Bu kavrama oranında çökme tam (%7 yokuşta tutma noktası)", "status": "tahmin" },
     "fadeSpeed":      { "value": 6,    "unit": "kmh",   "source": "Araç bu hıza gelince çökme biter (ayar değeri)", "status": "tahmin" },
     "response":       { "value": 120,  "unit": "ms",    "source": "Çökmenin yumuşama süresi (ayar değeri)", "status": "tahmin" }
+  },
+
+  "load": {
+    "tremoloPeriod":  { "value": 110,  "unit": "ms",    "source": "Yük altında ses düzeyi titremesinin periyodu (ayar değeri; 30 fps'te işitilebilmesi için >70 ms)", "status": "tahmin" },
+    "tremoloDepth":   { "value": 0.30, "unit": "ratio", "source": "Yük altında ses düzeyi titreme derinliği (ayar değeri)", "status": "tahmin" },
+    "roughStartSpeed":{ "value": 750,  "unit": "rpm",   "source": "Devir bunun altına inince motor boğulur gibi titrer (ayar değeri)", "status": "tahmin" },
+    "roughFullSpeed": { "value": 550,  "unit": "rpm",   "source": "Titreme bu devirde en güçlü; stop eşiğine yakın (ayar değeri)", "status": "tahmin" },
+    "wobblePeriod":   { "value": 140,  "unit": "ms",    "source": "Boğulma sırasında perde dalgalanma periyodu (ayar değeri)", "status": "tahmin" },
+    "wobbleDepth":    { "value": 0.14, "unit": "ratio", "source": "Boğulmada perde dalgalanma derinliği (ayar değeri)", "status": "tahmin" }
+  },
+
+  "starter": {
+    "tonePeriod":     { "value": 4,    "unit": "ms",    "source": "Marş vızıltısının temel periyodu, ~250 Hz (ayar değeri)", "status": "tahmin" },
+    "pulsePeriod":    { "value": 110,  "unit": "ms",    "source": "~270 dev/dk marşta dört silindirin sıkıştırma vuruşu (ayar değeri)", "status": "tahmin" },
+    "level":          { "value": 0.6,  "unit": "ratio", "source": "Marş ses düzeyi (ayar değeri)", "status": "tahmin" }
+  },
+
+  "biteHit": {
+    "tonePeriod":     { "value": 11,   "unit": "ms",    "source": "Boğuk vuruş, ~90 Hz (ayar değeri)", "status": "tahmin" },
+    "decay":          { "value": 60,   "unit": "ms",    "source": "Vuruşun sönme süresi (ayar değeri)", "status": "tahmin" },
+    "duration":       { "value": 250,  "unit": "ms",    "source": "Vuruş uzunluğu (ayar değeri)", "status": "tahmin" },
+    "level":          { "value": 0.7,  "unit": "ratio", "source": "Vuruş ses düzeyi (ayar değeri)", "status": "tahmin" },
+    "threshold":      { "value": 0.02, "unit": "ratio", "source": "Bu kavrama oranı aşılınca vuruş çalar", "status": "tahmin" }
+  },
+
+  "stall": {
+    "tonePeriod":     { "value": 16,   "unit": "ms",    "source": "Sarsılan motorun uğultusu, ~60 Hz (ayar değeri)", "status": "tahmin" },
+    "pulsePeriod":    { "value": 130,  "unit": "ms",    "source": "Son sarsıntıların aralığı (ayar değeri)", "status": "tahmin" },
+    "decay":          { "value": 220,  "unit": "ms",    "source": "Sarsıntının sönme süresi (ayar değeri)", "status": "tahmin" },
+    "duration":       { "value": 700,  "unit": "ms",    "source": "Stop sesinin uzunluğu (ayar değeri)", "status": "tahmin" },
+    "level":          { "value": 0.85, "unit": "ratio", "source": "Stop ses düzeyi (ayar değeri)", "status": "tahmin" }
   }
 }

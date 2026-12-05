@@ -14,6 +14,7 @@ namespace Ehliyet.Core.Assist
         private readonly HillControlsDefinition _def;
         private bool _preparing;
         private bool _startPressed;
+        private float _cranked;
         private float _integral;
 
         public HillDriveAssist(HillControlsDefinition def)
@@ -25,11 +26,16 @@ namespace Ehliyet.Core.Assist
         /// <summary>Motor çalışıp 1. vitese geçilene kadar true; kaydırıcılar henüz etkisiz.</summary>
         public bool IsPreparing => _preparing;
 
+        /// <summary>Marş motoru dönüyor (motor henüz çalışmadı).</summary>
+        public bool IsCranking { get; private set; }
+
         public void Reset()
         {
             _preparing = true;
             _startPressed = false;
+            _cranked = 0f;
             _integral = 0f;
+            IsCranking = false;
         }
 
         /// <summary>Kaydırıcı konumunun debriyaj pedalı karşılığı (1 = tam basılı).</summary>
@@ -51,8 +57,9 @@ namespace Ehliyet.Core.Assist
             {
                 var first = GearPosition.Forward(1);
                 if (!state.EngineRunning || state.Gear != first)
-                    return Prepare(state, first);
+                    return Prepare(dt, state, first);
                 _preparing = false;
+                IsCranking = false;
             }
 
             // Stop ettikten sonra motor kendiliğinden çalışmaz: deneme "Baştan" ile yenilenir.
@@ -83,11 +90,14 @@ namespace Ehliyet.Core.Assist
             return Math.Max(0f, Math.Min(_def.ThrottleLimit, proportional + _integral));
         }
 
-        private DriverInputs Prepare(in VehicleState state, GearPosition first)
+        private DriverInputs Prepare(float dt, in VehicleState state, GearPosition first)
         {
             var inputs = new DriverInputs { Brake = _def.BrakePedal, ClutchPedal = 1f };
+            IsCranking = !state.EngineRunning;
             if (!state.EngineRunning)
             {
+                _cranked += dt;
+                if (_cranked < _def.StarterTime) return inputs;
                 // Marş "yükselen kenar"da çalışır: bas-bırak.
                 _startPressed = !_startPressed;
                 inputs.StartEngine = _startPressed;
