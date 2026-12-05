@@ -35,6 +35,9 @@ namespace Ehliyet.Core.Vehicles
             _wheelRadius = def.Body.WheelRadius;
         }
 
+        /// <summary>Araç dışarıdan yerleştirildiğinde (ışınlama) debriyaj kilidini bırakır.</summary>
+        public void ReleaseLock() => _locked = false;
+
         /// <param name="v">Araç hızı (m/s, işaretli).</param>
         /// <param name="externalForce">Aktarma dışı itici kuvvetler (eğim + hava), işaretli (N).</param>
         /// <param name="resist">Tutucu kuvvetler (fren + el freni + yuvarlanma), büyüklük (N).</param>
