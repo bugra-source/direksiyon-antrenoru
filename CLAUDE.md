@@ -176,8 +176,9 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - 288 EditMode testi yeşil.
   - **2. madde ("basılı debriyajda tırmanma") kapandı:** büyük ihtimalle momentum (kesin doğrulanmadı). Kullanıcı telefonda tekrar görürse ekran kaydıyla yazacak. Debriyaj kaydırıcısının yönü kalıyor (kullanıcı kararı): üst = BIRAKIK, alt = BASILI; çevirme.
   - **Telefon denemesi bekliyor:** (1) yokuşta gazsız bırakış, (2) ani bırakışta patinaj ve sesler, (3) park + "Bitirdim" + "Hoca göstersin", (4) üst çubuk ve düğme çakışması.
-- **6 Ara:** yokuşa "Hoca göstersin" + 10 sn alıştırma beklemesi. Kod ve testler tamam, APK telefonda denendi (6 Ara), kullanıcı onayladı ("olmuş") ve commit istedi; push yok.
+- **6 Ara:** yokuşa "Hoca göstersin" + 10 sn alıştırma beklemesi. Kod ve testler tamam, APK telefona yüklendi (6 Ara); commit `c1ae013`, push yok. Telefon denemesi bekliyor: kullanıcı "oldu" demeden denendi diye işaretleme.
   - Kullanıcı geri bildirimi: **sesler hâlâ çok yapay**; sonraya bırakıldı (yokuş sesleri iyileştirilecek).
+  - HillStart'taki tanı satırı ("Debriyaj pedalı %…") **telefon testi bitene kadar kalacak**, test sonrası kaldırılacak.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
