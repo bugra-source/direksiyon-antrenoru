@@ -179,6 +179,10 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
 - **6 Ara:** yokuşa "Hoca göstersin" + 10 sn alıştırma beklemesi (commit `c1ae013`). Telefon testi geçti; tanı satırı kaldırıldı.
   - Kullanıcı geri bildirimi: **sesler hâlâ çok yapay**; sonraya bırakıldı (yokuş sesleri iyileştirilecek).
   - **Sıradaki büyük iş:** kabin kamerası + aynalar + telefonda performans ölçümü (önce kısa plan, onay beklenir).
+- **Güncel Ek-4 (6 Ara) — AŞAMA: kod ve testler tamam, telefonda denenmedi, push yok.** `rules.json`: park 5a–i ve yokuş 18a–f renkleri `dogrulandi` (liste `docs/ek-4-guncel-hata-listesi.md`; PDF'te RG tarihi yok, MEB sitesinden indirildiği varsayıldı). Renkli sayaçlar açık.
+  - Ölçülmeyenler: sinyal, ayna, omuz bakışı, beceri, tehlike maddeleri. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
+  - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`. Çizilen tekerler Core'dakinden ~10 cm dışarıda (görünsün diye).
+  - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma

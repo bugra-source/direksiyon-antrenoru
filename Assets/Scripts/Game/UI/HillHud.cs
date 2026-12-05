@@ -89,6 +89,7 @@ namespace Ehliyet.Game.UI
             tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
             // Patinaj yalnız hoca uyarısı: sınav hatası sayılmaz (resmî kural doğrulanmadı).
             if (session.TimeSinceWheelSpin < wheelSpinTipTime) tipText.text = localizer.Get("hill.tip.wheelspin");
+            if (session.Failure == HillFailure.Stalled) tipText.text = localizer.Get("hill.tip.after_stall");
             // Gösterimde ipucu yerine hocanın o an yaptığı anlatılır.
             if (runner.IsReplaying && runner.ReplayTextKey != null) tipText.text = localizer.Get(runner.ReplayTextKey);
             else if (runner.ReplayEnded) tipText.text = string.Empty;

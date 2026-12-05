@@ -1,6 +1,7 @@
 using System.Text;
 using Ehliyet.Core.Assist;
 using Ehliyet.Core.Common;
+using Ehliyet.Core.Exam;
 using Ehliyet.Game.Maneuvers;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
@@ -9,8 +10,8 @@ using UnityEngine.UI;
 namespace Ehliyet.Game.UI
 {
     /// <summary>
-    /// Park durumu: giriş denemesi ve hamle sayacı, kaldırım mesafesi, hoca uyarıları, "Bitirdim"
-    /// düğmesi ve sonuç. İhlaller sınav hatası değil hoca uyarısıdır (renk grupları doğrulanmadı).
+    /// Park durumu: giriş denemesi ve hamle sayacı, kaldırım mesafesi, ihlaller, "Bitirdim"
+    /// düğmesi ve sonuç. Rengi doğrulanmış ihlal sınav hatası, diğeri hoca uyarısı olarak yazılır.
     /// </summary>
     public sealed class ParkHud : MonoBehaviour
     {
@@ -43,6 +44,17 @@ namespace Ehliyet.Game.UI
             if (runner != null) runner.ReplayFinished -= scene.Finish;
         }
 
+        private static string ViolationKey(ErrorDefinition error)
+        {
+            if (!error.IsExamError) return "coach.warning";
+            switch (error.Color)
+            {
+                case ErrorColor.Red: return "violation.red";
+                case ErrorColor.Yellow: return "violation.yellow";
+                default: return "violation.blue";
+            }
+        }
+
         private void LateUpdate()
         {
             var localizer = runner.Localizer;
@@ -60,8 +72,10 @@ namespace Ehliyet.Game.UI
             if (session.Finished)
                 _text.AppendLine(localizer.Get(session.Succeeded ? "park.success" : "park.finished_with_warnings"));
             foreach (var code in session.Violations)
-                _text.AppendLine(localizer.Format("coach.warning",
-                    localizer.Get(scene.ExamRules.FindError(code).TextKey)));
+            {
+                var error = scene.ExamRules.FindError(code);
+                _text.AppendLine(localizer.Format(ViolationKey(error), localizer.Get(error.TextKey)));
+            }
             if (runner.IsReplaying && runner.ReplayTextKey != null)
                 _text.Insert(0, localizer.Get(runner.ReplayTextKey) + "\n");
             warningText.text = _text.ToString();
