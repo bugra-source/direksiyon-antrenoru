@@ -30,7 +30,7 @@ namespace Ehliyet.Game.Views
 
         [Header("Görsel ölçüler (çizim; çarpışmayı etkilemez)")]
         [SerializeField] private float groundMargin = 20f;
-        [SerializeField] private float sidewalkWidth = 3f;
+        [SerializeField] private float sidewalkWidth = 8f;
         [SerializeField] private float lineWidth = 0.1f;
         [Tooltip("Temas işaretinin çapı, duba çapının katı.")]
         [SerializeField] private float contactMarkerScale = 1.6f;
