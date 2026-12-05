@@ -45,7 +45,7 @@ namespace Ehliyet.Game.Inputs
             controls.TouchGas = hillGas.isActiveAndEnabled ? hillGas.Value : 0f;
             if (hillBrake.TryConsume()) controls.HillBrake = !controls.HillBrake;
             hillClutch.Display(controls.HillClutch);
-            hillGas.Display(controls.HillGas);
+            hillGas.Display(controls.ShownGas ?? controls.HillGas);
         }
 
         public void ResetPedals()

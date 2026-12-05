@@ -1,0 +1,16 @@
+{
+  "id": "hill-start-demo",
+  "vehicle": "b-manual",
+  "step": 0.02,
+  "source": "Üzerinde anlaşılan pedal sırası; kaydırıcı değerleri simülasyonda denenerek seçildi, direksiyon hocası doğrulamadı",
+  "status": "tahmin",
+  "segments": [
+    { "brake": true, "steps": 560, "textKey": "demo.hill.wait" },
+    { "brake": true, "clutch": 0.45, "rampSteps": 75, "steps": 125, "textKey": "demo.hill.clutch" },
+    { "brake": true, "clutch": 0.45, "gas": 0.4, "rampSteps": 25, "steps": 90, "textKey": "demo.hill.gas" },
+    { "brake": true, "clutch": 0.56, "gas": 0.4, "rampSteps": 50, "steps": 100, "textKey": "demo.hill.hold" },
+    { "clutch": 0.56, "gas": 0.4, "steps": 100, "textKey": "demo.hill.brake" },
+    { "clutch": 1.0, "gas": 0.4, "rampSteps": 150, "steps": 200, "textKey": "demo.hill.release" },
+    { "brake": true, "steps": 150, "textKey": "demo.hill.stop" }
+  ]
+}

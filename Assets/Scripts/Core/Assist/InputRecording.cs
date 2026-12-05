@@ -13,13 +13,22 @@ namespace Ehliyet.Core.Assist
         public float Steer { get; init; }
         /// <summary>−1 (geri) .. 0 (dur) .. +1 (ileri).</summary>
         public float Move { get; init; }
+        /// <summary>Yokuş: debriyaj kaydırıcısı, 0 pedal basılı .. 1 bırakılmış.</summary>
+        public float Clutch { get; init; }
+        /// <summary>Yokuş: gaz kaydırıcısı 0..1.</summary>
+        public float Gas { get; init; }
+        /// <summary>Yokuş: fren düğmesi basılı.</summary>
+        public bool Brake { get; init; }
+        /// <summary>Parçanın ilk bu kadar adımında değerler önceki parçadan buraya doğrusal geçer.</summary>
+        public int RampSteps { get; init; }
         public int Steps { get; init; }
         /// <summary>Gösterimde bu parça sürerken yazılan metnin anahtarı; yoksa null.</summary>
         public string TextKey { get; init; }
     }
 
     /// <summary>
-    /// Kolay şemadaki sürücü komutlarının (direksiyon + hareket) sabit adımlı kaydı. Core belirlenimci
+    /// Kolay şemalardaki sürücü komutlarının (park: direksiyon + hareket; yokuş: debriyaj + gaz + fren)
+    /// sabit adımlı kaydı. Core belirlenimci
     /// olduğundan aynı taşıt, yerleşim ve adımla oynatmak aynı yolu verir.
     /// </summary>
     public sealed class InputRecording
@@ -45,6 +54,10 @@ namespace Ehliyet.Core.Assist
             foreach (var s in Segments)
             {
                 var item = new JObject { ["steer"] = s.Steer, ["move"] = s.Move, ["steps"] = s.Steps };
+                if (s.Clutch != 0f) item["clutch"] = s.Clutch;
+                if (s.Gas != 0f) item["gas"] = s.Gas;
+                if (s.Brake) item["brake"] = true;
+                if (s.RampSteps != 0) item["rampSteps"] = s.RampSteps;
                 if (s.TextKey != null) item["textKey"] = s.TextKey;
                 segments.Add(item);
             }
@@ -67,12 +80,19 @@ namespace Ehliyet.Core.Assist
             {
                 var segment = new InputSegment
                 {
-                    Steer = token.Value<float?>("steer") ?? float.NaN,
-                    Move = token.Value<float?>("move") ?? float.NaN,
+                    // Şemaya ait olmayan alanlar yazılmaz; yoksa 0.
+                    Steer = token.Value<float?>("steer") ?? 0f,
+                    Move = token.Value<float?>("move") ?? 0f,
+                    Clutch = token.Value<float?>("clutch") ?? 0f,
+                    Gas = token.Value<float?>("gas") ?? 0f,
+                    Brake = token.Value<bool?>("brake") ?? false,
+                    RampSteps = token.Value<int?>("rampSteps") ?? 0,
                     Steps = token.Value<int?>("steps") ?? 0,
                     TextKey = token.Value<string>("textKey"),
                 };
-                if (segment.Steps <= 0 || !InRange(segment.Steer) || !InRange(segment.Move))
+                if (segment.Steps <= 0 || segment.RampSteps < 0 || segment.RampSteps > segment.Steps ||
+                    !InRange(segment.Steer) || !InRange(segment.Move) ||
+                    !InRange(segment.Clutch) || !InRange(segment.Gas))
                     throw new DataException($"{fileLabel}: invalid segment {segments.Count}.");
                 segments.Add(segment);
             }
@@ -119,13 +139,14 @@ namespace Ehliyet.Core.Assist
         private readonly InputRecording _recording;
         private int _segment;
         private int _used;
+        private InputSegment _previous = new InputSegment();
 
         public InputPlayback(InputRecording recording)
         {
             _recording = recording ?? throw new ArgumentNullException(nameof(recording));
         }
 
-        /// <summary>Sıradaki adımın parçası; kayıt bittiyse false.</summary>
+        /// <summary>Sıradaki adımın komutu (geçişteyse ara değer); kayıt bittiyse false.</summary>
         public bool TryNext(out InputSegment current)
         {
             while (_segment < _recording.Segments.Count)
@@ -134,13 +155,26 @@ namespace Ehliyet.Core.Assist
                 if (_used < current.Steps)
                 {
                     _used++;
+                    if (_used < current.RampSteps) current = Blend(_previous, current, (float)_used / current.RampSteps);
                     return true;
                 }
+                _previous = current;
                 _segment++;
                 _used = 0;
             }
             current = null;
             return false;
         }
+
+        private static InputSegment Blend(InputSegment from, InputSegment to, float t) => new InputSegment
+        {
+            Steer = from.Steer + (to.Steer - from.Steer) * t,
+            Move = from.Move + (to.Move - from.Move) * t,
+            Clutch = from.Clutch + (to.Clutch - from.Clutch) * t,
+            Gas = from.Gas + (to.Gas - from.Gas) * t,
+            Brake = to.Brake,
+            Steps = 1,
+            TextKey = to.TextKey,
+        };
     }
 }

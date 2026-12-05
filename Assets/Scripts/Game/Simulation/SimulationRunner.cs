@@ -52,6 +52,7 @@ namespace Ehliyet.Game.Simulation
         private IDriveAssist _assist;
         private readonly InputRecorder _recorder = new InputRecorder();
         private InputPlayback _playback;
+        private bool _showingReplay;
         private BodyPitchModel _bodyPitch;
         private StallShudderModel _stallShudder;
 
@@ -75,6 +76,9 @@ namespace Ehliyet.Game.Simulation
         public bool IsReplaying => _playback != null;
         /// <summary>Gösterimde o anki yönergenin metin anahtarı; yoksa null.</summary>
         public string ReplayTextKey { get; private set; }
+
+        /// <summary>Gösterim bitti, sonucu ekranda; "Baştan" ile sürücünün denemesi başlar.</summary>
+        public bool ReplayEnded => _showingReplay && _playback == null;
 
         /// <summary>Gösterim sonuna kadar oynadığında.</summary>
         public event Action ReplayFinished;
@@ -118,16 +122,24 @@ namespace Ehliyet.Game.Simulation
             ResetToStart();
         }
 
-        /// <summary>Aracı başa alır ve kaydı sürücü yerine oynatır. Yalnız sürünme (park) şemasında.</summary>
+        /// <summary>Aracı başa alır ve kaydı sürücü yerine oynatır. Yalnız kolay şemalarda.</summary>
         public void StartReplay(InputRecording recording)
         {
-            if (Scheme != ControlScheme.Creep || recording.VehicleId != Vehicle.Id ||
+            if (Scheme == ControlScheme.Pedals || recording.VehicleId != Vehicle.Id ||
                 !Mathf.Approximately(recording.Step, performance.fixedStep))
             {
                 Debug.LogError("Kayıt bu sahneyle uyumlu değil (şema, taşıt ya da adım farklı).");
                 return;
             }
+            scene.BeginReplay();
             ResetToStart();
+            // Yokuşta "Baştan" motoru çalışır bırakır; gösterim hep sıfır araçla başlar (marş dahil).
+            if (Scheme == ControlScheme.Hill)
+            {
+                RebuildCar();
+                _previousPose = _currentPose = RenderPose = Car.State.Pose;
+            }
+            _showingReplay = true;
             _playback = new InputPlayback(recording);
         }
 
@@ -135,18 +147,16 @@ namespace Ehliyet.Game.Simulation
         {
             SaveRecording();
             _recorder.Clear();
+            if (_showingReplay) scene.DiscardReplay();
+            _showingReplay = false;
             _playback = null;
             ReplayTextKey = null;
             Controls.Clear();
             _assist?.Reset();
             // Parkta araç sıfırdan kurulur (Teleport motoru, vitesi ve direksiyonu sıfırlamaz):
             // kayıt ve gösterim hep aynı durumdan başlar, aynı sonucu verir.
-            if (Scheme == ControlScheme.Creep)
-            {
-                Car = new Car(Vehicle, scene.Road);
-                World = new DrivingWorld(Car, World.Obstacles);
-            }
-            World.Teleport(scene.StartPose);
+            if (Scheme == ControlScheme.Creep) RebuildCar();
+            else World.Teleport(scene.StartPose);
             scene.OnReset();
             scene.Ledger.Reset();
             _bodyPitch.Reset();
@@ -154,6 +164,13 @@ namespace Ehliyet.Game.Simulation
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
             WasReset?.Invoke();
+        }
+
+        private void RebuildCar()
+        {
+            Car = new Car(Vehicle, scene.Road);
+            World = new DrivingWorld(Car, World.Obstacles);
+            World.Teleport(scene.StartPose);
         }
 
         private void Update()
@@ -180,10 +197,9 @@ namespace Ehliyet.Game.Simulation
                 {
                     if (_playback.TryNext(out var segment))
                     {
-                        Controls.Steer = segment.Steer; // sürgüler gösterimi izlesin
-                        Controls.ShownMove = segment.Move;
+                        Show(segment);
                         ReplayTextKey = segment.TextKey;
-                        inputs = _assist.Compute(step, AssistCommand.Creep(segment.Move), segment.Steer, Car.State);
+                        inputs = _assist.Compute(step, ReplayCommand(segment), segment.Steer, Car.State);
                     }
                     else
                     {
@@ -191,7 +207,8 @@ namespace Ehliyet.Game.Simulation
                         _playback = null;
                         ReplayTextKey = null;
                         Controls.ShownMove = null;
-                        inputs = _assist.Compute(step, AssistCommand.Creep(0f), inputs.Steer, Car.State);
+                        Controls.ShownGas = null;
+                        inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
                     }
                 }
                 else if (_assist != null)
@@ -226,6 +243,24 @@ namespace Ehliyet.Game.Simulation
             System.IO.File.WriteAllText(path, _recorder.Build(Vehicle.Id, performance.fixedStep).ToJson());
             Debug.Log("Girdi kaydı: " + path);
         }
+
+        // Sürgüler ve fren düğmesi gösterimi izlesin.
+        private void Show(InputSegment segment)
+        {
+            if (Scheme == ControlScheme.Hill)
+            {
+                Controls.HillClutch = segment.Clutch;
+                Controls.HillBrake = segment.Brake;
+                Controls.ShownGas = segment.Gas;
+                return;
+            }
+            Controls.Steer = segment.Steer;
+            Controls.ShownMove = segment.Move;
+        }
+
+        private AssistCommand ReplayCommand(InputSegment segment) => Scheme == ControlScheme.Hill
+            ? AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake)
+            : AssistCommand.Creep(segment.Move);
 
         private AssistCommand Command() => Scheme == ControlScheme.Hill
             ? AssistCommand.Hill(Controls.HillClutch, Controls.HillGas, Controls.HillBrake)

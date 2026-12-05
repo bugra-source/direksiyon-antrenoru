@@ -24,7 +24,9 @@ Push yok, dosya silinmedi, `reset --hard` / `clean` kullanılmadı. Telefona dok
 5. Kavrama anında vuruş sesi duyuluyor mu, rahatsız ediyor mu; titreme abartılı mı.
 6. Normal kalkış hâlâ rahat mı (32 Nm stop'u kolaylaştırdı mı).
 
-## 2) Sorun 1 (basılı debriyajda tırmanma) — atlandı
+## 2) Sorun 1 (basılı debriyajda tırmanma) — kapandı
+
+**Karar (Buğra, 5 Ara):** büyük ihtimalle momentumdu; kaydırıcı yönü değişmeyecek. Telefonda tekrar görülürse ekran kaydı alınacak. Aşağısı gece yazılan nottur.
 
 Döndüğünde konuşulacak. Bilgi: anlattığın sıra yeniden üretildi; kaydırıcının **üstü BIRAKIK, altı BASILI**. En üste çekince debriyaj bırakılmış oluyor ve araç gazsız kalkıyordu (madde 1'de düzeldi). Yön kafa karıştırıyorsa ters çevirmek ayrı bir karar; **yönü değiştirmedim.**
 

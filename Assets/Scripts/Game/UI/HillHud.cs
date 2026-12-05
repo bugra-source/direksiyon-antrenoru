@@ -23,6 +23,9 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Text tipText;
         [SerializeField] private Text rollbackText;
         [SerializeField] private Button skipButton;
+        [SerializeField] private Button demoButton;
+        [Tooltip("Hoca gösteriminin komut kaydı (hill-start-demo.json).")]
+        [SerializeField] private TextAsset demoJson;
 
         [Header("Geçici tanı satırı (boş bırakılırsa gösterilmez)")]
         [SerializeField] private Text diagnosticText;
@@ -63,6 +66,9 @@ namespace Ehliyet.Game.UI
             var localizer = runner.Localizer;
             skipButton.GetComponentInChildren<Text>().text = localizer.Get("control.skip_wait");
             skipButton.onClick.AddListener(() => scene.Session.SkipWait());
+            var demo = InputRecording.FromJson(demoJson.text, demoJson.name);
+            demoButton.GetComponentInChildren<Text>().text = localizer.Get("hill.demo");
+            demoButton.onClick.AddListener(() => runner.StartReplay(demo));
             PlaceMarks();
         }
 
@@ -72,8 +78,12 @@ namespace Ehliyet.Game.UI
             var session = scene.Session;
             var assist = scene.Assist;
 
-            instructionText.text = Instruction(session, assist);
-            instructionText.color = session.Phase == HillPhase.Passed ? successColor
+            // Gösterimin başarısı sürücünün değil: ayrı metin, başarı rengi yok.
+            var demoPassed = session.Phase == HillPhase.Passed && (runner.IsReplaying || runner.ReplayEnded);
+            instructionText.text = !demoPassed ? Instruction(session, assist)
+                : localizer.Get(runner.ReplayEnded ? "demo.hill.your_turn" : "demo.hill.passed");
+            instructionText.color = demoPassed ? normalColor
+                : session.Phase == HillPhase.Passed ? successColor
                 : session.Phase == HillPhase.Failed ? failColor : normalColor;
 
             var controls = runner.Controls;
@@ -84,13 +94,19 @@ namespace Ehliyet.Game.UI
             tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
             // Patinaj yalnız hoca uyarısı: sınav hatası sayılmaz (resmî kural doğrulanmadı).
             if (session.TimeSinceWheelSpin < wheelSpinTipTime) tipText.text = localizer.Get("hill.tip.wheelspin");
+            // Gösterimde ipucu yerine hocanın o an yaptığı anlatılır.
+            if (runner.IsReplaying && runner.ReplayTextKey != null) tipText.text = localizer.Get(runner.ReplayTextKey);
+            else if (runner.ReplayEnded) tipText.text = string.Empty;
 
             rollbackText.text = localizer.Format("hill.rollback", Units.MToCm(session.Rollback),
                 Units.MToCm(session.MaxRollback));
             rollbackText.color = session.Rollback > session.MaxRollback ? failColor : normalColor;
 
-            if (skipButton.gameObject.activeSelf != session.CanSkipWait)
-                skipButton.gameObject.SetActive(session.CanSkipWait);
+            var canSkip = session.CanSkipWait && !runner.IsReplaying;
+            if (skipButton.gameObject.activeSelf != canSkip)
+                skipButton.gameObject.SetActive(canSkip);
+            if (demoButton.gameObject.activeSelf == runner.IsReplaying)
+                demoButton.gameObject.SetActive(!runner.IsReplaying);
 
             brakeImage.color = controls.HillBrake ? brakeOnColor : brakeOffColor;
             brakeText.text = localizer.Get(controls.HillBrake ? "control.brake_pressed" : "control.brake_released");

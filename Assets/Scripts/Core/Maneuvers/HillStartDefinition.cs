@@ -38,6 +38,8 @@ namespace Ehliyet.Core.Maneuvers
         public float FinishDistance { get; init; }
         public float EarlyStartDistance { get; init; }
         public float StationarySpeed { get; init; }
+        /// <summary>Alıştırmada istenen bekleme (s); sınav kuralındaki süre rules.json'da ayrıdır.</summary>
+        public float PracticeWaitTime { get; init; }
         public HillControlsDefinition Controls { get; init; }
     }
 }

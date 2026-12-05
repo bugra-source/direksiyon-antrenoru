@@ -27,6 +27,7 @@ namespace Ehliyet.Core.Maneuvers
                 FinishDistance = r.Read(attempt, "finishDistance", Dimension.Length, "attempt"),
                 EarlyStartDistance = r.Read(attempt, "earlyStartDistance", Dimension.Length, "attempt"),
                 StationarySpeed = r.Read(attempt, "stationarySpeed", Dimension.Speed, "attempt"),
+                PracticeWaitTime = r.Read(attempt, "practiceWaitTime", Dimension.Time, "attempt"),
                 Controls = new HillControlsDefinition
                 {
                     ClutchSlider = r.ReadArray(controls, "clutchSlider", Dimension.Dimensionless, "controls"),
@@ -58,6 +59,7 @@ namespace Ehliyet.Core.Maneuvers
             Check(d.LaneWidth > 0f && d.RoadLength > 0f, label, "road dimensions must be > 0");
             Check(d.FinishDistance > 0f && d.EarlyStartDistance > 0f && d.StationarySpeed > 0f, label,
                 "attempt values must be > 0");
+            Check(d.PracticeWaitTime > 0f, label, "attempt.practiceWaitTime must be > 0");
 
             var c = d.Controls;
             var n = c.ClutchSlider.Length;

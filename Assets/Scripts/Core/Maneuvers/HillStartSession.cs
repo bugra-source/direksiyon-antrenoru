@@ -48,22 +48,25 @@ namespace Ehliyet.Core.Maneuvers
     }
 
     /// <summary>
-    /// Bir yokuş kalkış denemesi: bekle → kalk → sonuç. Süre, geri kaçırma sınırı ve el freni yasağı
-    /// kurallardan; mesafe eşikleri sahne verisinden. Geri kaçırma, durulan noktadan ölçülür.
+    /// Bir yokuş kalkış denemesi: bekle → kalk → sonuç. Süre (alıştırmada kısaltılabilir), geri kaçırma
+    /// sınırı ve el freni yasağı kurallardan; mesafe eşikleri sahne verisinden. Geri kaçırma, durulan noktadan ölçülür.
     /// </summary>
     public sealed class HillStartSession
     {
         private readonly HillStartDefinition _scene;
         private readonly HillStartRules _rules;
+        private readonly float _waitTime;
         private float _stopPoint;
         private bool _used;
         private bool _wasSpinning;
         private readonly List<string> _log = new List<string>();
 
-        public HillStartSession(HillStartDefinition scene, HillStartRules rules)
+        /// <param name="waitTime">Bekleme süresi (s); verilmezse sınav kuralındaki süre.</param>
+        public HillStartSession(HillStartDefinition scene, HillStartRules rules, float? waitTime = null)
         {
             _scene = scene ?? throw new ArgumentNullException(nameof(scene));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            _waitTime = waitTime ?? rules.WaitTime;
             Clear();
         }
 
@@ -93,6 +96,9 @@ namespace Ehliyet.Core.Maneuvers
             StartedEarly = false;
             Phase = HillPhase.Go;
         }
+
+        /// <summary>Süren denemeyi sayma (ör. hoca gösterimi): sonraki Restart deneme sayısını artırmaz.</summary>
+        public void Discard() => _used = false;
 
         /// <summary>Araç başlangıca yerleştirildiğinde yeni deneme başlar.</summary>
         public void Restart()
@@ -154,7 +160,7 @@ namespace Ehliyet.Core.Maneuvers
             if (advanced > _scene.EarlyStartDistance)
             {
                 StartedEarly = true;
-                RemainingWait = _rules.WaitTime;
+                RemainingWait = _waitTime;
                 // Yeniden durduğu yer yeni ölçüm noktası.
                 if (Math.Abs(state.Speed) <= _scene.StationarySpeed)
                     _stopPoint = state.SignedDistance;
@@ -182,7 +188,7 @@ namespace Ehliyet.Core.Maneuvers
         {
             Phase = HillPhase.Waiting;
             Failure = HillFailure.None;
-            RemainingWait = _rules.WaitTime;
+            RemainingWait = _waitTime;
             Rollback = 0f;
             StartedEarly = false;
             TimeSinceWheelSpin = float.PositiveInfinity;

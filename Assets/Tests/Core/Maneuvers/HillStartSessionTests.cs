@@ -151,6 +151,30 @@ namespace Ehliyet.Core.Tests.Maneuvers
         }
 
         [Test]
+        public void PracticeWait_ShortensTheCountdown_ButNotTheRule()
+        {
+            _session = new HillStartSession(_scene, _rules, _scene.PracticeWaitTime);
+
+            Assert.That(_scene.PracticeWaitTime, Is.EqualTo(10f));
+            Assert.That(_rules.WaitTime, Is.EqualTo(30f));
+            Feed(9f, 0f);
+            Assert.That(_session.Phase, Is.EqualTo(HillPhase.Waiting));
+            Feed(1.1f, 0f);
+            Assert.That(_session.Phase, Is.EqualTo(HillPhase.Go));
+        }
+
+        [Test]
+        public void DiscardedAttempt_DoesNotCount()
+        {
+            Feed(1f, 0f);
+            _session.Discard();
+            _session.Restart();
+
+            Assert.That(_session.Attempt, Is.EqualTo(0));
+            Assert.That(_session.CanSkipWait, Is.False);
+        }
+
+        [Test]
         public void SkipWait_OnlyOnRetry()
         {
             Assert.That(_session.CanSkipWait, Is.False);

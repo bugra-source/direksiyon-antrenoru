@@ -37,7 +37,7 @@ namespace Ehliyet.Game.Maneuvers
         public override IReadOnlyList<Obstacle> Build(BodyDefinition body)
         {
             Rules = ExamRules.HillStart;
-            Session = new HillStartSession(Hill, Rules);
+            Session = new HillStartSession(Hill, Rules, Hill.PracticeWaitTime);
 
             StartPose = new VehiclePose(System.Numerics.Vector2.Zero, 0f);
             StartRearBumper = -body.RearOverhang;
@@ -57,6 +57,14 @@ namespace Ehliyet.Game.Maneuvers
         public override ICameraMode CreateCameraMode(CameraSettings settings) => new SideCameraMode(settings);
 
         public override void OnReset() => Session.Restart();
+
+        // Gösterim deneme sayılmaz; sonuçlanmamış deneme de gösterime geçince sayılmaz.
+        public override void BeginReplay()
+        {
+            if (Session.Phase != HillPhase.Passed && Session.Phase != HillPhase.Failed) Session.Discard();
+        }
+
+        public override void DiscardReplay() => Session.Discard();
 
         public override void OnStep(float dt, in VehicleState state, in DriverInputs inputs) =>
             Session.Step(dt, state, inputs.Handbrake);

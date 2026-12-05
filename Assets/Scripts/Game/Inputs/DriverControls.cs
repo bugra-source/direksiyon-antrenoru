@@ -39,6 +39,8 @@ namespace Ehliyet.Game.Inputs
         public float Move => Mathf.Clamp(TouchMove != 0f ? TouchMove : KeyboardMove, -1f, 1f);
         /// <summary>Hoca gösteriminde oynatılan hareket komutu; yalnız sürgüde göstermek için.</summary>
         public float? ShownMove;
+        /// <summary>Yokuş gösteriminde oynatılan gaz; yalnız kaydırıcıda göstermek için.</summary>
+        public float? ShownGas;
 
         // Yokuş şeması. Debriyaj bırakıldığı yerde kalır; gaz yaylıdır; fren aç/kapa (başta basılı).
         private float _hillClutch;
@@ -95,6 +97,7 @@ namespace Ehliyet.Game.Inputs
             KeyboardMove = 0f;
             TouchMove = 0f;
             ShownMove = null;
+            ShownGas = null;
             HillClutch = 0f;
             KeyboardGas = 0f;
             TouchGas = 0f;

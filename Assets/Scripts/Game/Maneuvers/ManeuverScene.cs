@@ -60,6 +60,16 @@ namespace Ehliyet.Game.Maneuvers
         {
         }
 
+        /// <summary>Hoca gösterimi başlamadan hemen önce (sıfırlamadan önce).</summary>
+        public virtual void BeginReplay()
+        {
+        }
+
+        /// <summary>Gösterimden sonraki sıfırlamada: gösterim sürücünün denemesi sayılmasın.</summary>
+        public virtual void DiscardReplay()
+        {
+        }
+
         /// <summary>Her sabit simülasyon adımından sonra (kural takibi için).</summary>
         public virtual void OnStep(float dt, in VehicleState state, in DriverInputs inputs)
         {

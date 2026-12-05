@@ -18,6 +18,8 @@ namespace Ehliyet.Core.Tests.Assist
         private const float Dt = 0.02f;
         private const string DemoPath = "Assets/Data/Countries/TR/maneuvers/parallel-park-demo.json";
 
+        private const string HillDemoPath = "Assets/Data/Countries/TR/maneuvers/hill-start-demo.json";
+
         private ParallelParkDefinition _park;
         private VehicleDefinition _vehicle;
         private ParallelParkLayout _layout;
@@ -137,6 +139,68 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(run.Session.MovesInside, Is.EqualTo(0));
             // Gösterim sınıra dayanmasın: kaldırım payı rahat olmalı.
             Assert.That(run.Session.CurbDistance, Is.LessThan(_rules.ParallelPark.MaxCurbDistance - 0.1f));
+        }
+
+        [Test]
+        public void Playback_RampsFromThePreviousValue()
+        {
+            var playback = new InputPlayback(InputRecording.FromJson(
+                "{\"vehicle\":\"x\",\"step\":0.02,\"segments\":[{\"clutch\":0.2,\"steps\":1}," +
+                "{\"clutch\":1,\"brake\":true,\"rampSteps\":4,\"steps\":5}]}"));
+            var seen = new System.Collections.Generic.List<float>();
+            while (playback.TryNext(out var segment)) seen.Add(segment.Clutch);
+
+            Assert.That(seen, Is.EqualTo(new[] { 0.2f, 0.4f, 0.6f, 0.8f, 1f, 1f }).Within(1e-5f));
+        }
+
+        [Test]
+        public void HillDemo_WaitsAndStartsCleanly_ThenStops()
+        {
+            var demo = InputRecording.FromJson(File.ReadAllText(HillDemoPath));
+            var hill = HillStartLoader.Load(TestData.ReadManeuverJson("hill-start"));
+            var vehicle = TestData.LoadVehicle("b-manual");
+            Assert.That(demo.VehicleId, Is.EqualTo(vehicle.Id));
+            Assert.That(demo.Step, Is.EqualTo(Dt));
+
+            var car = new Car(vehicle, new ConstantGradeRoad(System.Numerics.Vector2.UnitX, hill.Grade));
+            var session = new HillStartSession(hill, _rules.HillStart, hill.PracticeWaitTime);
+            var assist = new HillDriveAssist(hill.Controls);
+            var playback = new InputPlayback(demo);
+            var passedWhileWaiting = false;
+            var lowest = 0f;
+            var spun = false;
+            var stalled = false;
+            while (playback.TryNext(out var segment))
+            {
+                var command = AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake);
+                car.Step(Dt, assist.Compute(Dt, command, 0f, car.State));
+                session.Step(Dt, car.State, false);
+                // Hoca, süre dolmadan frenden ayağını çekmemeli.
+                passedWhileWaiting |= session.Phase == HillPhase.Waiting && !segment.Brake;
+                lowest = Math.Min(lowest, car.State.SignedDistance);
+                spun |= car.State.WheelSpinning;
+                stalled |= car.State.Has(VehicleEvents.Stalled);
+            }
+
+            Assert.That(stalled, Is.False, "stop");
+            Assert.That(spun, Is.False, "patinaj");
+            Assert.That(session.Phase, Is.EqualTo(HillPhase.Passed), session.Failure.ToString());
+            Assert.That(session.StartedEarly, Is.False);
+            Assert.That(passedWhileWaiting, Is.False);
+            Assert.That(-lowest, Is.LessThan(0.1f), "geri kaçırma (m)");
+            Assert.That(car.State.Speed, Is.EqualTo(0f).Within(0.05f), "sonda durmalı");
+            // Araç bitiş çizgisinin hemen ötesinde dursun (ekrandan çıkmasın).
+            Assert.That(car.State.SignedDistance, Is.LessThan(hill.FinishDistance + 3f));
+        }
+
+        [Test]
+        public void HillDemo_EveryHint_HasAText()
+        {
+            var texts = JsonLocalizer.Load(File.ReadAllText("Assets/Data/Localization/tr.json"), "tr");
+            var demo = InputRecording.FromJson(File.ReadAllText(HillDemoPath));
+
+            foreach (var segment in demo.Segments)
+                Assert.That(texts.Get(segment.TextKey), Does.Not.StartWith("["), segment.TextKey);
         }
 
         [Test]
