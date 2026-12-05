@@ -38,6 +38,19 @@ namespace Ehliyet.Game.Inputs
         public float TouchMove;
         public float Move => Mathf.Clamp(TouchMove != 0f ? TouchMove : KeyboardMove, -1f, 1f);
 
+        // Yokuş şeması. Debriyaj bırakıldığı yerde kalır; gaz yaylıdır; fren aç/kapa (başta basılı).
+        private float _hillClutch;
+        /// <summary>0 pedal tam basılı .. 1 bırakılmış.</summary>
+        public float HillClutch
+        {
+            get => _hillClutch;
+            set => _hillClutch = Mathf.Clamp01(value);
+        }
+        public float KeyboardGas;
+        public float TouchGas;
+        public float HillGas => Mathf.Clamp01(Mathf.Max(KeyboardGas, TouchGas));
+        public bool HillBrake { get; set; } = true;
+
         public float Throttle => Mathf.Clamp01(Mathf.Max(Keyboard.Throttle, Touch.Throttle));
         public float Brake => Mathf.Clamp01(Mathf.Max(Keyboard.Brake, Touch.Brake));
         public float Clutch => Mathf.Clamp01(Mathf.Max(Keyboard.Clutch, Touch.Clutch));
@@ -79,6 +92,10 @@ namespace Ehliyet.Game.Inputs
             Touch = default;
             KeyboardMove = 0f;
             TouchMove = 0f;
+            HillClutch = 0f;
+            KeyboardGas = 0f;
+            TouchGas = 0f;
+            HillBrake = true;
             Handbrake = false;
             _pendingGear = null;
             _pendingStart = false;

@@ -112,7 +112,7 @@ namespace Ehliyet.Game.Simulation
                 _previousPose = _currentPose;
                 var inputs = Controls.ConsumeForStep();
                 if (_assist != null)
-                    inputs = _assist.Compute(step, Controls.Move, inputs.Steer, Car.State);
+                    inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
                 World.Step(step, inputs);
                 scene.OnStep(step, Car.State, inputs);
                 _currentPose = Car.State.Pose;
@@ -122,6 +122,10 @@ namespace Ehliyet.Game.Simulation
 
             RenderPose = Interpolate(_previousPose, _currentPose, _accumulator / step);
         }
+
+        private AssistCommand Command() => Scheme == ControlScheme.Hill
+            ? AssistCommand.Hill(Controls.HillClutch, Controls.HillGas, Controls.HillBrake)
+            : AssistCommand.Creep(Controls.Move);
 
         private static VehiclePose Interpolate(VehiclePose a, VehiclePose b, float t)
         {

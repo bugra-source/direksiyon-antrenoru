@@ -1,18 +1,29 @@
 namespace Ehliyet.Core.Maneuvers
 {
-    /// <summary>Tek yokuş kaydırıcısının düğüm noktaları (diziler aynı uzunlukta).</summary>
+    /// <summary>Yokuş kontrolleri: debriyaj ve gaz kaydırıcısı, fren düğmesi.</summary>
     public sealed class HillControlsDefinition
     {
-        public float[] Slider { get; init; }
-        public float[] Brake { get; init; }
-        public float[] Clutch { get; init; }
-        /// <summary>Gazın tutmaya çalıştığı motor devri (rad/s).</summary>
-        public float[] EngineSpeed { get; init; }
+        /// <summary>Debriyaj kaydırıcısının düğümleri (0 alt .. 1 üst).</summary>
+        public float[] ClutchSlider { get; init; }
+        /// <summary>Aynı düğümlerde debriyaj pedalı (1 = tam basılı).</summary>
+        public float[] ClutchPedal { get; init; }
+        /// <summary>Kaydırıcıda kavrama bölgesi: [başı, sonu].</summary>
+        public float[] BiteZone { get; init; }
+        /// <summary>Kaydırıcıda aracın yokuşta tutunduğu konum (işaret çizgisi).</summary>
+        public float HoldPoint { get; init; }
+        /// <summary>Bu kavrama oranından itibaren "kavradı" sayılır (gösterge).</summary>
+        public float EngagedClutch { get; init; }
+        /// <summary>Fren düğmesi basılıyken pedal.</summary>
+        public float BrakePedal { get; init; }
+        public float GasDeadZone { get; init; }
+        /// <summary>Gaz kaydırıcısının ucundaki devirler (rad/s).</summary>
+        public float GasMinSpeed { get; init; }
+        public float GasMaxSpeed { get; init; }
+        /// <summary>Devir çubuğundaki kalkış devri çentiği (rad/s).</summary>
+        public float LaunchSpeed { get; init; }
         public float ThrottleGain { get; init; }
         public float ThrottleIntegralGain { get; init; }
         public float ThrottleLimit { get; init; }
-        /// <summary>Bölge sınırları (artan): tut | hazırlan | kavrama | kalk | bırak.</summary>
-        public float[] Zones { get; init; }
     }
 
     /// <summary>Yokuş kalkış sahne verisi; uzunluklar metre, hız m/s.</summary>

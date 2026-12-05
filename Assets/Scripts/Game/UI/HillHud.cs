@@ -15,17 +15,12 @@ namespace Ehliyet.Game.UI
     {
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private HillStartScene scene;
-        [Tooltip("Bölge bantlarının yerleşimi için.")]
-        [SerializeField] private HillSlider slider;
 
         [Header("Metinler")]
         [SerializeField] private Text instructionText;
         [SerializeField] private Text tipText;
         [SerializeField] private Text rollbackText;
         [SerializeField] private Button skipButton;
-
-        [Header("Kaydırıcı bantları (alttan üste: tut, hazırlan, kavrama, kalk, bırak)")]
-        [SerializeField] private RectTransform[] zoneBands;
 
         [Header("Devir çubuğu")]
         [SerializeField] private RectTransform rpmFill;
@@ -37,21 +32,9 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Color successColor = new Color(0.35f, 0.85f, 0.45f, 1f);
         [SerializeField] private Color failColor = new Color(0.95f, 0.35f, 0.3f, 1f);
 
-        private static readonly string[] ZoneKeys = { "hold", "prepare", "bite", "move", "release" };
-
         private void Start()
         {
             var localizer = runner.Localizer;
-            var zones = scene.Hill.Controls.Zones;
-            for (int i = 0; i < zoneBands.Length; i++)
-            {
-                var from = i == 0 ? 0f : slider.AnchorFor(zones[i - 1]);
-                var to = i == zones.Length ? 1f : slider.AnchorFor(zones[i]);
-                zoneBands[i].anchorMin = new Vector2(zoneBands[i].anchorMin.x, from);
-                zoneBands[i].anchorMax = new Vector2(zoneBands[i].anchorMax.x, to);
-                zoneBands[i].GetComponentInChildren<Text>().text = localizer.Get("hill.zone." + ZoneKeys[i]);
-            }
-
             skipButton.GetComponentInChildren<Text>().text = localizer.Get("control.skip_wait");
             skipButton.onClick.AddListener(() => scene.Session.SkipWait());
         }
@@ -66,10 +49,12 @@ namespace Ehliyet.Game.UI
             instructionText.color = session.Phase == HillPhase.Passed ? successColor
                 : session.Phase == HillPhase.Failed ? failColor : normalColor;
 
-            var finished = session.Phase == HillPhase.Passed || session.Phase == HillPhase.Failed;
-            tipText.text = assist == null || assist.IsPreparing || finished
-                ? string.Empty
-                : localizer.Get("hill.tip." + ZoneKeys[(int)assist.ZoneAt(runner.Controls.Move)]);
+            var controls = runner.Controls;
+            var hint = assist == null || assist.IsPreparing
+                ? HillHint.None
+                : HillCoach.Hint(scene.Hill, session.Phase, controls.HillClutch, controls.HillGas,
+                    controls.HillBrake, runner.Car.State.Speed);
+            tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
 
             rollbackText.text = localizer.Format("hill.rollback", Units.MToCm(session.Rollback),
                 Units.MToCm(session.MaxRollback));
@@ -97,6 +82,21 @@ namespace Ehliyet.Game.UI
             if (session.Phase == HillPhase.Go) return localizer.Get("hill.go");
             return localizer.Format(session.StartedEarly ? "hill.early" : "hill.wait",
                 Mathf.CeilToInt(session.RemainingWait));
+        }
+
+        private static string TipKey(HillHint hint)
+        {
+            switch (hint)
+            {
+                case HillHint.PressBrake: return "press_brake";
+                case HillHint.WaitOnBrake: return "wait_on_brake";
+                case HillHint.ClutchToBite: return "clutch_to_bite";
+                case HillHint.ClutchTooFar: return "clutch_too_far";
+                case HillHint.AddGas: return "add_gas";
+                case HillHint.ReleaseBrake: return "release_brake";
+                case HillHint.RollingBack: return "rolling_back";
+                default: return "release_slowly";
+            }
         }
 
         private static string FailureKey(HillFailure failure)

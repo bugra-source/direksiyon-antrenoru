@@ -30,9 +30,8 @@ namespace Ehliyet.Game.Inputs
                 Brake = brake.Value,
                 Clutch = clutch.isActiveAndEnabled ? clutch.Value : 0f,
             };
-            controls.TouchMove = move.isActiveAndEnabled ? move.Value
-                : hill != null && hill.isActiveAndEnabled ? hill.Value : 0f;
-            if (hill != null) hill.Display(controls.Move);
+            controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
+            if (hill != null) hill.Display(controls.HillClutch);
             move.Draw();
             steer.Display(controls.Steer);
         }

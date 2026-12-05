@@ -4,20 +4,10 @@ using Ehliyet.Core.Vehicles;
 
 namespace Ehliyet.Core.Assist
 {
-    /// <summary>Yokuş kaydırıcısının bölgeleri, alttan üste.</summary>
-    public enum HillZone
-    {
-        Hold,
-        Prepare,
-        Bite,
-        Move,
-        Release
-    }
-
     /// <summary>
-    /// Yokuş kalkışı için tek kaydırıcı (0 alt .. 1 üst): manuel araçta fren, debriyaj ve gazı
-    /// birlikte sürer. Gaz, kaydırıcının istediği devri tutar. Pedal sırası eşlemeye gömülüdür; sürücünün işi debriyajı bırakma hızıdır
-    /// (hızlı çıkarsa motor stop eder). Motoru çalıştırıp 1. vitesi kendisi takar.
+    /// Yokuş kalkışı: debriyaj ve gaz ayrı kaydırıcı, fren aç/kapa. Pedal sırası sürücünündür.
+    /// Debriyaj kaydırıcısı kavrama bölgesini genişletecek biçimde pedala eşlenir; gaz kaydırıcısı
+    /// bir devir ister ve gaz ayağı onu tutar. Motoru çalıştırıp 1. vitesi yardımcı takar.
     /// </summary>
     public sealed class HillDriveAssist : IDriveAssist
     {
@@ -32,7 +22,7 @@ namespace Ehliyet.Core.Assist
             Reset();
         }
 
-        /// <summary>Motor çalışıp 1. vitese geçilene kadar true; kaydırıcı henüz etkisiz.</summary>
+        /// <summary>Motor çalışıp 1. vitese geçilene kadar true; kaydırıcılar henüz etkisiz.</summary>
         public bool IsPreparing => _preparing;
 
         public void Reset()
@@ -42,15 +32,19 @@ namespace Ehliyet.Core.Assist
             _integral = 0f;
         }
 
-        public HillZone ZoneAt(float slider)
+        /// <summary>Kaydırıcı konumunun debriyaj pedalı karşılığı (1 = tam basılı).</summary>
+        public float ClutchPedalAt(float slider) => Sample(Clamp01(slider));
+
+        /// <summary>Gaz kaydırıcısının istediği devir (rad/s); boşta 0.</summary>
+        public float TargetEngineSpeed(float gas)
         {
-            var zone = 0;
-            while (zone < _def.Zones.Length && slider >= _def.Zones[zone])
-                zone++;
-            return (HillZone)zone;
+            gas = Clamp01(gas);
+            if (gas <= _def.GasDeadZone) return 0f;
+            var t = (gas - _def.GasDeadZone) / (1f - _def.GasDeadZone);
+            return _def.GasMinSpeed + (_def.GasMaxSpeed - _def.GasMinSpeed) * t;
         }
 
-        public DriverInputs Compute(float dt, float command, float steer, in VehicleState state)
+        public DriverInputs Compute(float dt, in AssistCommand command, float steer, in VehicleState state)
         {
             // Düz yol: direksiyon yok.
             if (_preparing)
@@ -62,19 +56,18 @@ namespace Ehliyet.Core.Assist
             }
 
             // Stop ettikten sonra motor kendiliğinden çalışmaz: deneme "Baştan" ile yenilenir.
-            var s = Math.Max(0f, Math.Min(1f, command));
             return new DriverInputs
             {
-                Brake = Sample(_def.Brake, s),
-                ClutchPedal = Sample(_def.Clutch, s),
-                Throttle = Throttle(dt, Sample(_def.EngineSpeed, s), state),
+                Brake = command.Brake ? _def.BrakePedal : 0f,
+                ClutchPedal = ClutchPedalAt(command.Clutch),
+                Throttle = Throttle(dt, TargetEngineSpeed(command.Gas), state),
             };
         }
 
-        // Gaz ayağı: hedef devri PI ile tutar. Rölantiyi motorun kendi regülatörü tutar.
+        // Gaz ayağı: hedef devri PI ile tutar. Gaz boştaysa rölantiyi motorun kendi regülatörü tutar.
         private float Throttle(float dt, float targetSpeed, in VehicleState state)
         {
-            if (!state.EngineRunning)
+            if (!state.EngineRunning || targetSpeed <= 0f)
             {
                 _integral = 0f;
                 return 0f;
@@ -92,7 +85,7 @@ namespace Ehliyet.Core.Assist
 
         private DriverInputs Prepare(in VehicleState state, GearPosition first)
         {
-            var inputs = new DriverInputs { Brake = _def.Brake[0], ClutchPedal = 1f };
+            var inputs = new DriverInputs { Brake = _def.BrakePedal, ClutchPedal = 1f };
             if (!state.EngineRunning)
             {
                 // Marş "yükselen kenar"da çalışır: bas-bırak.
@@ -106,18 +99,21 @@ namespace Ehliyet.Core.Assist
             return inputs;
         }
 
-        private float Sample(float[] values, float slider)
+        private float Sample(float slider)
         {
-            var x = _def.Slider;
+            var x = _def.ClutchSlider;
+            var y = _def.ClutchPedal;
             for (int i = 1; i < x.Length; i++)
             {
                 if (slider <= x[i])
                 {
                     var t = (slider - x[i - 1]) / (x[i] - x[i - 1]);
-                    return values[i - 1] + (values[i] - values[i - 1]) * t;
+                    return y[i - 1] + (y[i] - y[i - 1]) * t;
                 }
             }
-            return values[values.Length - 1];
+            return y[y.Length - 1];
         }
+
+        private static float Clamp01(float value) => Math.Max(0f, Math.Min(1f, value));
     }
 }

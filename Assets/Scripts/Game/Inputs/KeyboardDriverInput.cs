@@ -40,16 +40,19 @@ namespace Ehliyet.Game.Inputs
 
         public void Poll(float deltaTime, DriverControls controls)
         {
+            if (_reset.WasPressedThisFrame()) controls.RequestReset();
+            if (runner.Scheme == ControlScheme.Hill)
+            {
+                PollHill(deltaTime, controls);
+                return;
+            }
+
             var steer = _steer.ReadValue<float>();
             if (steer != 0f) controls.Steer += steer * tuning.steerRate * deltaTime;
             if (_center.WasPressedThisFrame()) controls.Steer = 0f;
 
-            var direction = (_throttle.IsPressed() ? 1f : 0f) - (_brake.IsPressed() ? 1f : 0f);
             // Park: gaz tuşu ileri, fren tuşu geri; bırakınca dur.
-            // Yokuş: tuşlar kaydırıcıyı yükseltir/indirir, bırakınca olduğu yerde kalır.
-            controls.KeyboardMove = runner.Scheme == ControlScheme.Hill
-                ? Mathf.Clamp01(controls.KeyboardMove + direction * tuning.keyboardHillRate * deltaTime)
-                : direction;
+            controls.KeyboardMove = (_throttle.IsPressed() ? 1f : 0f) - (_brake.IsPressed() ? 1f : 0f);
 
             var pedals = controls.Keyboard;
             pedals.Throttle = Ramp(pedals.Throttle, _throttle.IsPressed() ? tuning.keyboardThrottleLimit : 0f,
@@ -62,7 +65,6 @@ namespace Ehliyet.Game.Inputs
 
             if (_handbrake.WasPressedThisFrame()) controls.Handbrake = !controls.Handbrake;
             if (_start.WasPressedThisFrame()) controls.RequestStartEngine();
-            if (_reset.WasPressedThisFrame()) controls.RequestReset();
 
             var automatic = runner.Vehicle.Transmission == TransmissionType.Automatic;
             if (_gearForward.WasPressedThisFrame())
@@ -70,6 +72,16 @@ namespace Ehliyet.Game.Inputs
             if (_gearNeutral.WasPressedThisFrame()) controls.RequestGear(GearPosition.Neutral);
             if (_gearReverse.WasPressedThisFrame()) controls.RequestGear(GearPosition.Reverse);
             if (automatic && _gearPark.WasPressedThisFrame()) controls.RequestGear(GearPosition.Park);
+        }
+
+        // Yokuş: A/D debriyaj kaydırıcısı (yerinde kalır), W gaz (yaylı), S fren aç/kapa.
+        private void PollHill(float deltaTime, DriverControls controls)
+        {
+            var clutch = _steer.ReadValue<float>();
+            if (clutch != 0f) controls.HillClutch += clutch * tuning.keyboardHillRate * deltaTime;
+            controls.KeyboardGas = Ramp(controls.KeyboardGas, _throttle.IsPressed() ? tuning.keyboardHillGas : 0f,
+                tuning.pedalRiseRate, tuning.pedalFallRate, deltaTime);
+            if (_brake.WasPressedThisFrame()) controls.HillBrake = !controls.HillBrake;
         }
 
         private static float Ramp(float current, float target, float riseRate, float fallRate, float deltaTime)

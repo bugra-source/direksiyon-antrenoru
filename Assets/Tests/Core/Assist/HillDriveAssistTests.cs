@@ -12,12 +12,17 @@ namespace Ehliyet.Core.Tests.Assist
     public class HillDriveAssistTests
     {
         private const float Dt = 0.02f;
+        /// <summary>Gaz kaydırıcısında kalkış devri civarı.</summary>
+        private const float LaunchGas = 0.32f;
 
         private HillStartDefinition _hill;
         private Car _car;
         private HillDriveAssist _assist;
         private bool _stalled;
         private float _lowest;
+        private float _clutch;
+        private float _gas;
+        private bool _brake;
 
         [SetUp]
         public void SetUp()
@@ -28,77 +33,131 @@ namespace Ehliyet.Core.Tests.Assist
             _assist = new HillDriveAssist(_hill.Controls);
             _stalled = false;
             _lowest = 0f;
-            Run(1f, t => 0f); // motor çalışır, 1. vites
+            _clutch = 0f;
+            _gas = 0f;
+            _brake = true;
+            Run(1f); // motor çalışır, 1. vites
         }
 
-        private void Run(float seconds, Func<float, float> slider)
+        private void Run(float seconds)
         {
             var steps = (int)Math.Round(seconds / Dt);
             for (int i = 0; i < steps; i++)
             {
-                var inputs = _assist.Compute(Dt, slider(i * Dt), 0f, _car.State);
+                var inputs = _assist.Compute(Dt, AssistCommand.Hill(_clutch, _gas, _brake), 0f, _car.State);
                 _car.Step(Dt, inputs);
                 _stalled |= (_car.State.Events & VehicleEvents.Stalled) != 0;
                 _lowest = Math.Min(_lowest, _car.State.SignedDistance);
             }
         }
 
-        private void Raise(float from, float to, float seconds) =>
-            Run(seconds, t => from + (to - from) * t / seconds);
+        private void MoveClutch(float to, float seconds)
+        {
+            var from = _clutch;
+            var steps = (int)Math.Round(seconds / Dt);
+            for (int i = 1; i <= steps; i++)
+            {
+                _clutch = from + (to - from) * i / steps;
+                Run(Dt);
+            }
+            _clutch = to;
+        }
+
+        /// <summary>Sınav sırasının ilk üç adımı: kavrama → gaz → fren bırak.</summary>
+        private void PrepareLaunch(float gas)
+        {
+            MoveClutch(_hill.Controls.HoldPoint, 1f);
+            _gas = gas;
+            Run(1f);
+            _brake = false;
+            Run(1f);
+        }
 
         private float Distance => _car.State.SignedDistance;
         private float Kmh => Units.MpsToKmh(_car.State.Speed);
-        private float BiteSlider => (_hill.Controls.Zones[1] + _hill.Controls.Zones[2]) * 0.5f;
-        private float MoveSlider => (_hill.Controls.Zones[2] + _hill.Controls.Zones[3]) * 0.5f;
+        private float Rpm => Units.RadPerSecToRpm(_car.State.EngineSpeed);
 
         [Test]
-        public void Preparation_StartsEngine_SelectsFirst_AndHolds()
+        public void Preparation_StartsEngine_SelectsFirst_AndHoldsOnBrake()
         {
             Assert.That(_assist.IsPreparing, Is.False);
             Assert.That(_car.State.EngineRunning, Is.True);
             Assert.That(_car.State.Gear, Is.EqualTo(GearPosition.Forward(1)));
 
-            Run(5f, t => 0f);
+            Run(5f);
 
             Assert.That(Distance, Is.EqualTo(0f).Within(1e-3f));
         }
 
         [Test]
-        public void BiteZone_HoldsTheCarOnTheSlope_WithoutBrake()
+        public void ClutchSlider_SpreadsTheBiteOverAWideZone()
         {
-            Raise(0f, BiteSlider, 1f);
-            var inputs = _assist.Compute(Dt, BiteSlider, 0f, _car.State);
+            var c = _hill.Controls;
 
-            Run(5f, t => BiteSlider);
+            Assert.That(c.BiteZone[1] - c.BiteZone[0], Is.GreaterThanOrEqualTo(0.35f));
+            Assert.That(_assist.ClutchPedalAt(0f), Is.EqualTo(1f));
+            Assert.That(_assist.ClutchPedalAt(1f), Is.EqualTo(0f));
+            // Bölgenin başında kavrama henüz başlar: kaydırıcının altı tamamen ayrıktır.
+            Assert.That(_assist.ClutchPedalAt(c.BiteZone[0]), Is.EqualTo(0.70f).Within(1e-3f));
+        }
 
-            Assert.That(inputs.Brake, Is.EqualTo(0f).Within(1e-4f));
+        [Test]
+        public void HoldPoint_OnBrake_EngagesTheClutch_WithoutStall()
+        {
+            MoveClutch(_hill.Controls.HoldPoint, 1f);
+            Run(5f);
+
+            Assert.That(_stalled, Is.False);
+            Assert.That(_car.State.ClutchEngagement, Is.GreaterThan(_hill.Controls.EngagedClutch));
+            Assert.That(Distance, Is.EqualTo(0f).Within(1e-3f));
+        }
+
+        [Test]
+        public void ReleasingTheBrake_AtHoldPointWithGas_DoesNotRollBack()
+        {
+            PrepareLaunch(LaunchGas);
+            Run(3f);
+
             Assert.That(_stalled, Is.False);
             Assert.That(-_lowest, Is.LessThan(0.05f));
             Assert.That(Math.Abs(Kmh), Is.LessThan(3f));
+        }
+
+        [Test]
+        public void ReleasingTheBrake_WithClutchPressed_RollsBackPastTheLimit()
+        {
+            _brake = false;
+            Run(3f);
+
+            Assert.That(_stalled, Is.False);
+            Assert.That(-_lowest, Is.GreaterThan(0.5f));
         }
 
         [TestCase(2f)]
         [TestCase(3f)]
         [TestCase(5f)]
         [TestCase(8f)]
-        public void SlowRaise_StartsWithoutStallOrRollback(float seconds)
+        public void SlowRelease_WithGas_Launches(float seconds)
         {
-            Raise(0f, 1f, seconds);
-            Run(2f, t => 1f);
+            PrepareLaunch(LaunchGas);
+            MoveClutch(1f, seconds);
+            Run(3f);
 
             Assert.That(_stalled, Is.False);
             Assert.That(-_lowest, Is.LessThan(0.05f));
-            Assert.That(Kmh, Is.GreaterThan(8f));
+            Assert.That(Kmh, Is.GreaterThan(7f));
         }
 
         [TestCase(0f)]
-        [TestCase(0.5f)]
+        [TestCase(0.3f)]
         [TestCase(1f)]
-        public void FastRaise_Stalls_AndRollsBackwards(float seconds)
+        public void DumpingTheClutch_Stalls_AndRollsBack(float seconds)
         {
+            PrepareLaunch(LaunchGas);
             if (seconds > 0f)
-                Raise(0f, 1f, seconds);
-            Run(3f, t => 1f);
+                MoveClutch(1f, seconds);
+            _clutch = 1f;
+            Run(3f);
 
             Assert.That(_stalled, Is.True);
             Assert.That(_car.State.EngineRunning, Is.False);
@@ -106,81 +165,73 @@ namespace Ehliyet.Core.Tests.Assist
         }
 
         [Test]
-        public void DumpingTheClutch_RollsBackNoticeably()
+        public void ReleasingTheClutch_WithoutGas_Stalls()
         {
-            Run(3f, t => 1f);
+            PrepareLaunch(0f);
+            MoveClutch(1f, 3f);
+            Run(3f);
 
-            Assert.That(-_lowest, Is.GreaterThan(0.2f));
+            Assert.That(_stalled, Is.True);
         }
 
         [Test]
-        public void WaitingInMoveZone_ThenReleasingFully_DoesNotStall()
+        public void ReleasingTheClutch_AgainstTheBrake_Stalls()
         {
-            Raise(0f, MoveSlider, 1f);
-            Run(1.5f, t => MoveSlider);
-            Raise(MoveSlider, 1f, 1f);
-            Run(2f, t => 1f);
+            _gas = LaunchGas;
+            MoveClutch(1f, 3f);
+            Run(2f);
 
-            Assert.That(_stalled, Is.False);
-            Assert.That(Kmh, Is.GreaterThan(8f));
+            Assert.That(_stalled, Is.True);
         }
 
         [Test]
-        public void LiftingTheFinger_StopsAndHolds()
+        public void Gas_RevsTheFreeEngine_ToTheRequestedSpeed()
         {
-            Raise(0f, MoveSlider, 1f);
-            Run(2f, t => MoveSlider);
+            _gas = 1f;
+            var peak = 0f;
+            for (int i = 0; i < 200; i++)
+            {
+                Run(Dt);
+                peak = Math.Max(peak, Rpm);
+            }
 
-            Run(3f, t => 0f);
-            var stoppedAt = Distance;
-            Run(3f, t => 0f);
+            Assert.That(Rpm, Is.EqualTo(3000f).Within(150f));
+            Assert.That(peak, Is.LessThan(3500f));
 
-            Assert.That(_stalled, Is.False);
-            Assert.That(_car.State.Speed, Is.EqualTo(0f).Within(1e-4f));
-            Assert.That(Distance, Is.EqualTo(stoppedAt).Within(1e-4f));
+            _gas = 0f;
+            Run(3f);
+            Assert.That(Rpm, Is.EqualTo(800f).Within(60f));
+        }
+
+        [Test]
+        public void TargetEngineSpeed_FollowsTheGasSlider()
+        {
+            var c = _hill.Controls;
+
+            Assert.That(_assist.TargetEngineSpeed(0f), Is.EqualTo(0f));
+            Assert.That(_assist.TargetEngineSpeed(c.GasDeadZone), Is.EqualTo(0f));
+            Assert.That(_assist.TargetEngineSpeed(1f), Is.EqualTo(c.GasMaxSpeed).Within(1e-3f));
+            Assert.That(Units.RadPerSecToRpm(_assist.TargetEngineSpeed(LaunchGas)),
+                Is.EqualTo(Units.RadPerSecToRpm(c.LaunchSpeed)).Within(80f));
         }
 
         [Test]
         public void AfterStall_EngineStaysOff_UntilReset()
         {
-            Run(2f, t => 1f);
-            Run(2f, t => 0f);
+            _brake = false;
+            _clutch = 1f;
+            Run(2f);
+            _clutch = 0f;
+            _brake = true;
+            Run(2f);
             Assert.That(_car.State.EngineRunning, Is.False);
 
             _car.Teleport(new VehiclePose(Vector2.Zero, 0f));
             _assist.Reset();
-            Run(1f, t => 0f);
+            Run(1f);
 
             Assert.That(_car.State.EngineRunning, Is.True);
             Assert.That(_car.State.Gear, Is.EqualTo(GearPosition.Forward(1)));
-        }
-
-        // Gaz devri tutar: kaydırıcı hangi yavaşlıkta çıkarsa çıksın motor bağırmaz.
-        [Test]
-        public void EngineSpeed_StaysNearTarget_WhileSlipping()
-        {
-            Raise(0f, MoveSlider, 2f);
-            var peak = 0f;
-            for (int i = 0; i < 100; i++)
-            {
-                Run(Dt, t => MoveSlider);
-                peak = Math.Max(peak, Units.RadPerSecToRpm(_car.State.EngineSpeed));
-            }
-
-            Assert.That(peak, Is.LessThan(2500f));
-        }
-
-        [Test]
-        public void Zones_FollowTheDataBoundaries()
-        {
-            var z = _hill.Controls.Zones;
-
-            Assert.That(_assist.ZoneAt(0f), Is.EqualTo(HillZone.Hold));
-            Assert.That(_assist.ZoneAt(z[0]), Is.EqualTo(HillZone.Prepare));
-            Assert.That(_assist.ZoneAt(z[1]), Is.EqualTo(HillZone.Bite));
-            Assert.That(_assist.ZoneAt(z[2]), Is.EqualTo(HillZone.Move));
-            Assert.That(_assist.ZoneAt(z[3]), Is.EqualTo(HillZone.Release));
-            Assert.That(_assist.ZoneAt(1f), Is.EqualTo(HillZone.Release));
         }
     }
 }

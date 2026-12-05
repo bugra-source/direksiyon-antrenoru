@@ -30,8 +30,9 @@ namespace Ehliyet.Core.Assist
         }
 
         /// <summary>Bir simülasyon adımının sürücü girdisi.</summary>
-        public DriverInputs Compute(float dt, float move, float steer, in VehicleState state)
+        public DriverInputs Compute(float dt, in AssistCommand command, float steer, in VehicleState state)
         {
+            var move = command.Move;
             var inputs = new DriverInputs { Steer = steer };
             if (!state.EngineRunning)
                 return Start(inputs, state);

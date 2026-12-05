@@ -4,8 +4,6 @@ namespace Ehliyet.Core.Maneuvers
 {
     public static class HillStartLoader
     {
-        private const int ZoneBoundaryCount = 4;
-
         public static HillStartDefinition Load(string json, string fileLabel = "hill-start")
         {
             var root = ParamReader.ParseRoot(json, fileLabel);
@@ -31,15 +29,20 @@ namespace Ehliyet.Core.Maneuvers
                 StationarySpeed = r.Read(attempt, "stationarySpeed", Dimension.Speed, "attempt"),
                 Controls = new HillControlsDefinition
                 {
-                    Slider = r.ReadArray(controls, "slider", Dimension.Dimensionless, "controls"),
-                    Brake = r.ReadArray(controls, "brake", Dimension.Dimensionless, "controls"),
-                    Clutch = r.ReadArray(controls, "clutch", Dimension.Dimensionless, "controls"),
-                    EngineSpeed = r.ReadArray(controls, "engineSpeed", Dimension.AngularSpeed, "controls"),
+                    ClutchSlider = r.ReadArray(controls, "clutchSlider", Dimension.Dimensionless, "controls"),
+                    ClutchPedal = r.ReadArray(controls, "clutchPedal", Dimension.Dimensionless, "controls"),
+                    BiteZone = r.ReadArray(controls, "biteZone", Dimension.Dimensionless, "controls"),
+                    HoldPoint = r.Read(controls, "holdPoint", Dimension.Dimensionless, "controls"),
+                    EngagedClutch = r.Read(controls, "engagedClutch", Dimension.Dimensionless, "controls"),
+                    BrakePedal = r.Read(controls, "brakePedal", Dimension.Dimensionless, "controls"),
+                    GasDeadZone = r.Read(controls, "gasDeadZone", Dimension.Dimensionless, "controls"),
+                    GasMinSpeed = r.Read(controls, "gasMinSpeed", Dimension.AngularSpeed, "controls"),
+                    GasMaxSpeed = r.Read(controls, "gasMaxSpeed", Dimension.AngularSpeed, "controls"),
+                    LaunchSpeed = r.Read(controls, "launchSpeed", Dimension.AngularSpeed, "controls"),
                     ThrottleGain = r.Read(controls, "throttleGain", Dimension.Dimensionless, "controls"),
                     ThrottleIntegralGain =
                         r.Read(controls, "throttleIntegralGain", Dimension.Dimensionless, "controls"),
                     ThrottleLimit = r.Read(controls, "throttleLimit", Dimension.Dimensionless, "controls"),
-                    Zones = r.ReadArray(controls, "zones", Dimension.Dimensionless, "controls"),
                 },
                 Params = r.Params,
             };
@@ -56,16 +59,23 @@ namespace Ehliyet.Core.Maneuvers
                 "attempt values must be > 0");
 
             var c = d.Controls;
-            var n = c.Slider.Length;
-            Check(n >= 2 && c.Brake.Length == n && c.Clutch.Length == n && c.EngineSpeed.Length == n, label,
-                "controls arrays must have the same length (>= 2)");
-            Check(c.Slider[0] == 0f && c.Slider[n - 1] == 1f && Increasing(c.Slider), label,
-                "controls.slider must increase from 0 to 1");
-            Check(InUnit(c.Brake) && InUnit(c.Clutch), label, "pedal values must be in [0, 1]");
+            var n = c.ClutchSlider.Length;
+            Check(n >= 2 && c.ClutchPedal.Length == n, label,
+                "controls.clutchSlider and clutchPedal must have the same length (>= 2)");
+            Check(c.ClutchSlider[0] == 0f && c.ClutchSlider[n - 1] == 1f && Increasing(c.ClutchSlider), label,
+                "controls.clutchSlider must increase from 0 to 1");
+            Check(InUnit(c.ClutchPedal) && c.BrakePedal > 0f && c.BrakePedal <= 1f, label,
+                "pedal values must be in [0, 1]");
+            Check(c.BiteZone.Length == 2 && InUnit(c.BiteZone) && Increasing(c.BiteZone), label,
+                "controls.biteZone must be 2 increasing values in [0, 1]");
+            Check(c.HoldPoint > c.BiteZone[0] && c.HoldPoint < c.BiteZone[1], label,
+                "controls.holdPoint must lie inside biteZone");
+            Check(c.EngagedClutch > 0f && c.EngagedClutch < 1f, label, "controls.engagedClutch out of range");
+            Check(c.GasDeadZone >= 0f && c.GasDeadZone < 1f && c.GasMinSpeed > 0f &&
+                  c.GasMaxSpeed > c.GasMinSpeed && c.LaunchSpeed >= c.GasMinSpeed &&
+                  c.LaunchSpeed <= c.GasMaxSpeed, label, "gas values are out of range");
             Check(c.ThrottleGain > 0f && c.ThrottleIntegralGain >= 0f && c.ThrottleLimit > 0f &&
                   c.ThrottleLimit <= 1f, label, "throttle controller values are out of range");
-            Check(c.Zones.Length == ZoneBoundaryCount && InUnit(c.Zones) && Increasing(c.Zones), label,
-                "controls.zones must be 4 increasing values in [0, 1]");
         }
 
         private static bool Increasing(float[] values)

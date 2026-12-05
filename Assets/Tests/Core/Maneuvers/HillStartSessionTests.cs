@@ -145,19 +145,24 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(_session.Rollback, Is.EqualTo(0f));
         }
 
-        // Uçtan uca: gerçek araç, gerçek yardımcı, gerçek kurallar.
+        // Uçtan uca: gerçek araç, gerçek yardımcı, gerçek kurallar; sıra: kavrama → gaz → fren → bırak.
         [TestCase(3f, HillPhase.Passed, HillFailure.None)]
-        [TestCase(0.5f, HillPhase.Failed, HillFailure.Stalled)]
-        public void FullAttempt_WithRealCar(float raiseSeconds, HillPhase expected, HillFailure failure)
+        [TestCase(0.2f, HillPhase.Failed, HillFailure.Stalled)]
+        public void FullAttempt_WithRealCar(float releaseSeconds, HillPhase expected, HillFailure failure)
         {
             var car = new Car(TestData.LoadVehicle("b-manual"),
                 new ConstantGradeRoad(new Vector2(1f, 0f), _scene.Grade));
             var assist = new HillDriveAssist(_scene.Controls);
+            var hold = _scene.Controls.HoldPoint;
 
-            for (float t = 0f; t < 45f; t += Dt)
+            for (float t = 0f; t < 50f; t += Dt)
             {
-                var slider = t < 31f ? 0f : Math.Min(1f, (t - 31f) / raiseSeconds);
-                car.Step(Dt, assist.Compute(Dt, slider, 0f, car.State));
+                var clutch = t < 31f ? 0f
+                    : t < 34f ? Math.Min(hold, hold * (t - 31f))
+                    : Math.Min(1f, hold + (1f - hold) * (t - 34f) / releaseSeconds);
+                var gas = t < 32f ? 0f : 0.32f;
+                var brake = t < 33f;
+                car.Step(Dt, assist.Compute(Dt, AssistCommand.Hill(clutch, gas, brake), 0f, car.State));
                 _session.Step(Dt, car.State, false);
             }
 

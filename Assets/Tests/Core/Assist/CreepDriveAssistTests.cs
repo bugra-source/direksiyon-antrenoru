@@ -35,7 +35,7 @@ namespace Ehliyet.Core.Tests.Assist
             var steps = (int)Math.Round(seconds / Dt);
             for (int i = 0; i < steps; i++)
             {
-                var inputs = _assist.Compute(Dt, move, steer, _car.State);
+                var inputs = _assist.Compute(Dt, AssistCommand.Creep(move), steer, _car.State);
                 _car.Step(Dt, inputs);
                 _seen |= _car.State.Events;
                 _peakSpeed = Math.Max(_peakSpeed, Math.Abs(_car.State.Speed));
