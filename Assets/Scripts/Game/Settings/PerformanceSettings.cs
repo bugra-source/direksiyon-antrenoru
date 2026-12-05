@@ -14,5 +14,13 @@ namespace Ehliyet.Game.Settings
 
         [Tooltip("Tek karede işlenecek en uzun süre (s); takılmadan sonra 'sarmalı' önler.")]
         public float maxFrameDelta = 0.1f;
+
+        [Header("Telefon ölçümü (geliştirici; yayında kapalı)")]
+        [Tooltip("Açıksa hoca gösterimi arka arkaya oynar, logcat'e PERF satırları yazılır, ekran kapanmaz.")]
+        public bool perfLoop;
+        [Tooltip("PERF satırları arası süre (s).")]
+        public float perfReportSeconds = 10f;
+        [Tooltip("İki gösterim arasında bekleme (s).")]
+        public float perfLoopPause = 2f;
     }
 }
