@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Ehliyet.Core.Geometry;
 using Ehliyet.Core.Vehicles;
+using Ehliyet.Core.World;
 
 namespace Ehliyet.Core.Maneuvers
 {
@@ -34,6 +35,19 @@ namespace Ehliyet.Core.Maneuvers
 
         public float BayLength => Bay.HalfLength * 2f;
         public float BayWidth => Bay.HalfWidth * 2f;
+
+        public const string CurbId = "curb";
+        public static string ConeId(BayCorner corner) => "cone." + corner;
+
+        /// <summary>Çarpışma dünyası için engel listesi: dubalar, sonra kaldırım.</summary>
+        public IReadOnlyList<Obstacle> CreateObstacles()
+        {
+            var list = new List<Obstacle>(Cones.Count + 1);
+            foreach (var cone in Cones)
+                list.Add(new Obstacle(ConeId(cone.Corner), ObstacleKind.Cone, cone.Base));
+            list.Add(new Obstacle(CurbId, ObstacleKind.Curb, Curb));
+            return list;
+        }
 
         public static ParallelParkLayout Build(ParallelParkDefinition def, BodyDefinition body)
         {
