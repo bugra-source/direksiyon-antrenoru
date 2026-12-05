@@ -5,6 +5,7 @@ using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Core.World;
 using Ehliyet.Game.Inputs;
+using Ehliyet.Game.Maneuvers;
 using Ehliyet.Game.Settings;
 using UnityEngine;
 
@@ -21,8 +22,10 @@ namespace Ehliyet.Game.Simulation
         [Header("Veri (TextAsset)")]
         [SerializeField] private TextAsset manualVehicleJson;
         [SerializeField] private TextAsset automaticVehicleJson;
-        [SerializeField] private TextAsset maneuverJson;
         [SerializeField] private TextAsset localizationJson;
+
+        [Header("Manevra")]
+        [SerializeField] private ManeuverScene scene;
 
         [Header("Ayarlar")]
         [SerializeField] private TransmissionType transmission = TransmissionType.Manual;
@@ -30,19 +33,19 @@ namespace Ehliyet.Game.Simulation
         [Tooltip("Sahnenin kolay şeması yerine tüm pedallar. Menü gelene kadar yalnız buradan açılır.")]
         [SerializeField] private bool fullControl;
 
-        private CreepDriveAssist _assist;
+        private IDriveAssist _assist;
 
         private IDriverInputSource[] _sources;
         private VehiclePose _previousPose;
         private VehiclePose _currentPose;
         private float _accumulator;
 
-        /// <summary>Tek sürgülü kolay kontrol etkin mi (manevra verisi + <c>fullControl</c>).</summary>
-        public bool UsesCreepAssist => _assist != null;
+        /// <summary>Etkin kontrol şeması: manevra verisindeki; <c>fullControl</c> açıksa pedallar.</summary>
+        public ControlScheme Scheme { get; private set; }
 
         public VehicleDefinition Vehicle { get; private set; }
-        public ParallelParkDefinition Maneuver { get; private set; }
-        public ParallelParkLayout Layout { get; private set; }
+        public ManeuverScene Scene => scene;
+        public ManeuverDefinition Maneuver => scene.Definition;
         public Car Car { get; private set; }
         public DrivingWorld World { get; private set; }
         public ILocalizer Localizer { get; private set; }
@@ -61,19 +64,19 @@ namespace Ehliyet.Game.Simulation
         {
             Application.targetFrameRate = performance.targetFrameRate;
 
-            Maneuver = ParallelParkLoader.Load(maneuverJson.text, maneuverJson.name);
+            var maneuver = scene.Load();
+            Scheme = fullControl ? ControlScheme.Pedals : maneuver.ControlScheme;
+            var assisted = Scheme != ControlScheme.Pedals;
 
-            // Kolay şema arka planda otomatik araç modelini sürer; vites seçimi yalnız tam kontrolde geçerli.
-            var creep = !fullControl && Maneuver.ControlScheme == ControlScheme.Creep;
-            var vehicleJson = creep || transmission == TransmissionType.Automatic
-                ? automaticVehicleJson
-                : manualVehicleJson;
+            // Kolay şemada aktarma tipini sahne belirler; vites seçimi yalnız tam kontrolde geçerli.
+            var type = assisted ? scene.AssistTransmission : transmission;
+            var vehicleJson = type == TransmissionType.Automatic ? automaticVehicleJson : manualVehicleJson;
             Vehicle = VehicleDefinitionLoader.Load(vehicleJson.text, vehicleJson.name);
-            _assist = creep ? new CreepDriveAssist(Maneuver.CreepAssist) : null;
+            _assist = assisted ? scene.CreateAssist() : null;
             Localizer = JsonLocalizer.Load(localizationJson.text, localizationJson.name);
-            Layout = ParallelParkLayout.Build(Maneuver, Vehicle.Body);
-            Car = new Car(Vehicle);
-            World = new DrivingWorld(Car, Layout.CreateObstacles());
+            var obstacles = scene.Build(Vehicle.Body);
+            Car = new Car(Vehicle, scene.Road);
+            World = new DrivingWorld(Car, obstacles);
             _sources = GetComponents<IDriverInputSource>();
             ResetToStart();
         }
@@ -82,7 +85,8 @@ namespace Ehliyet.Game.Simulation
         {
             Controls.Clear();
             _assist?.Reset();
-            World.Teleport(Layout.StartPose);
+            World.Teleport(scene.StartPose);
+            scene.OnReset();
             _previousPose = _currentPose = RenderPose = Car.State.Pose;
             _accumulator = 0f;
             WasReset?.Invoke();
@@ -110,6 +114,7 @@ namespace Ehliyet.Game.Simulation
                 if (_assist != null)
                     inputs = _assist.Compute(step, Controls.Move, inputs.Steer, Car.State);
                 World.Step(step, inputs);
+                scene.OnStep(step, Car.State, inputs);
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)
                     VehicleEventsRaised?.Invoke(Car.State.Events);

@@ -24,15 +24,16 @@ namespace Ehliyet.Game.Cameras
             _mode?.Enter(this);
         }
 
-        // Şimdilik tek mod; kabin ve aynalar Gün 5'te.
-        private void Start() => SetMode(new TopDownCameraMode(settings));
+        // Başlangıç modunu manevra sahnesi seçer; kabin ve aynalar Gün 5'te.
+        private void Start() => SetMode(runner.Scene.CreateCameraMode(settings));
 
         private void OnDestroy() => SetMode(null);
 
         private void LateUpdate()
         {
             if (_mode == null) return;
-            var context = new CameraContext(targetCamera, runner.Layout, runner.Vehicle.Body, runner.RenderPose);
+            var context = new CameraContext(targetCamera, runner.Scene.ViewMin, runner.Scene.ViewMax,
+                runner.Vehicle.Body, runner.RenderPose);
             _mode.LateTick(context);
         }
     }

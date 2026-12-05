@@ -3,18 +3,20 @@ using Ehliyet.Core.Geometry;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.World;
 using Ehliyet.Game.Common;
+using Ehliyet.Game.Maneuvers;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 
 namespace Ehliyet.Game.Views
 {
     /// <summary>
-    /// Zemin, şerit, alan çizgileri, kaldırım ve dubaları yerleşim verisinden üretir.
+    /// Park sahnesi: zemin, şerit, alan çizgileri, kaldırım ve dubaları yerleşim verisinden üretir.
     /// Temas edilen duba kırmızıya döner.
     /// </summary>
     public sealed class WorldView : MonoBehaviour
     {
         [SerializeField] private SimulationRunner runner;
+        [SerializeField] private ParallelParkScene parkScene;
 
         [Header("Şekil prefab'ları")]
         [SerializeField] private Renderer cubePrefab;
@@ -42,8 +44,8 @@ namespace Ehliyet.Game.Views
 
         private void Start()
         {
-            var layout = runner.Layout;
-            var def = runner.Maneuver;
+            var layout = parkScene.Layout;
+            var def = parkScene.Park;
 
             BuildGround(layout);
 
@@ -99,7 +101,7 @@ namespace Ehliyet.Game.Views
             AddLine("BayRoadSide", 0f, 0f, halfL, lineWidth * 0.5f);
             AddLine("BayRear", -halfL, -width * 0.5f, lineWidth * 0.5f, width * 0.5f);
             AddLine("BayFront", halfL, -width * 0.5f, lineWidth * 0.5f, width * 0.5f);
-            AddLine("LaneEdge", 0f, runner.Maneuver.LaneWidth, layout.Curb.HalfLength, lineWidth * 0.5f);
+            AddLine("LaneEdge", 0f, parkScene.Park.LaneWidth, layout.Curb.HalfLength, lineWidth * 0.5f);
         }
 
         private void AddLine(string lineName, float x, float y, float halfX, float halfY)

@@ -1,4 +1,3 @@
-using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using UnityEngine;
 
@@ -8,15 +7,19 @@ namespace Ehliyet.Game.Cameras
     public readonly struct CameraContext
     {
         public readonly Camera Camera;
-        public readonly ParallelParkLayout Layout;
+        /// <summary>Manevra alanının sınırları (Core düzlemi).</summary>
+        public readonly System.Numerics.Vector2 ViewMin;
+        public readonly System.Numerics.Vector2 ViewMax;
         public readonly BodyDefinition Body;
         /// <summary>Aracın çizim için ara değerlenmiş konumu.</summary>
         public readonly VehiclePose VehiclePose;
 
-        public CameraContext(Camera camera, ParallelParkLayout layout, BodyDefinition body, VehiclePose vehiclePose)
+        public CameraContext(Camera camera, System.Numerics.Vector2 viewMin, System.Numerics.Vector2 viewMax,
+            BodyDefinition body, VehiclePose vehiclePose)
         {
             Camera = camera;
-            Layout = layout;
+            ViewMin = viewMin;
+            ViewMax = viewMax;
             Body = body;
             VehiclePose = vehiclePose;
         }

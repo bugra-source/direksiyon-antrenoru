@@ -1,7 +1,6 @@
 using System.Linq;
 using Ehliyet.Core.Common;
 using Ehliyet.Core.World;
-using Ehliyet.Game.Common;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 
@@ -88,7 +87,7 @@ namespace Ehliyet.Game.Views
             var frame = new GameObject("ContactFrame");
             frame.transform.SetParent(transform, false);
             var t = contactFrameThickness;
-            var y = runner.Maneuver.CurbHeight + t; // kaldırımın üstünde kalsın
+            var y = runner.Scene.ContactFrameHeight + t; // kaldırımın üstünde kalsın
             ShapeFactory.Box(cubePrefab, frame.transform, "Left", contactMaterial,
                 new Vector3(-width * 0.5f - t, y, centerZ), new Vector3(t, t, length + 4f * t));
             ShapeFactory.Box(cubePrefab, frame.transform, "Right", contactMaterial,
@@ -105,8 +104,8 @@ namespace Ehliyet.Game.Views
 
         private void Apply()
         {
-            var pose = runner.RenderPose;
-            transform.SetPositionAndRotation(CoreToUnity.Position(pose.RearAxle), CoreToUnity.Yaw(pose.Heading));
+            runner.Scene.PlaceVehicle(runner.RenderPose, out var position, out var rotation);
+            transform.SetPositionAndRotation(position, rotation);
 
             // Teker açısı: δ > 0 sağa = Unity'de pozitif yaw.
             var steer = Quaternion.Euler(0f, Units.RadToDeg(runner.Car.State.WheelAngle), 0f);

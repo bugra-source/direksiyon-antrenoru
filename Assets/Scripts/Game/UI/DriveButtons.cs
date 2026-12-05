@@ -1,4 +1,5 @@
 using System;
+using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Game.Inputs;
 using Ehliyet.Game.Simulation;
@@ -38,18 +39,18 @@ namespace Ehliyet.Game.UI
         {
             var automatic = runner.Vehicle.Transmission == TransmissionType.Automatic;
 
-            var assisted = runner.UsesCreepAssist;
+            var full = runner.Scheme == ControlScheme.Pedals;
             foreach (var item in fullControlOnly)
-                item.SetActive(!assisted);
+                item.SetActive(full);
             foreach (var item in assistOnly)
-                item.SetActive(assisted);
+                item.SetActive(runner.Scheme == ControlScheme.Creep);
             foreach (var item in manualOnly)
-                item.SetActive(!assisted && !automatic);
+                item.SetActive(full && !automatic);
 
             foreach (var entry in gearButtons)
             {
                 var gear = ToGear(entry.kind);
-                var available = !assisted && (automatic ? entry.kind != GearKind.Forward
+                var available = full && (automatic ? entry.kind != GearKind.Forward
                     : entry.kind != GearKind.Drive && entry.kind != GearKind.Park);
                 entry.button.gameObject.SetActive(available);
                 entry.button.GetComponentInChildren<Text>().text = GearLabels.Get(runner.Localizer, gear);

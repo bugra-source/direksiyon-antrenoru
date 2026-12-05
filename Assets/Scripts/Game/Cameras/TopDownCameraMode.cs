@@ -28,8 +28,8 @@ namespace Ehliyet.Game.Cameras
         public void LateTick(in CameraContext context)
         {
             // Her karede hesaplanır: ekran oranı değişebilir (telefonu döndürme, Game penceresi).
-            var min = context.Layout.ViewMin;
-            var max = context.Layout.ViewMax;
+            var min = context.ViewMin;
+            var max = context.ViewMax;
             var halfWidth = (max.X - min.X) * 0.5f + _settings.topDownMargin;
             var halfHeight = (max.Y - min.Y) * 0.5f + _settings.topDownMargin;
 

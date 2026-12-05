@@ -1668,6 +1668,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.Views.WorldView
   runner: {fileID: 1367166184}
+  parkScene: {fileID: 1367166188}
   cubePrefab: {fileID: 9176637908320460242, guid: ce21ca994fd5f1a4d9ffa4d2e2338d94, type: 3}
   cylinderPrefab: {fileID: 648334090283109648, guid: a394988f2cca340488d1c8a7d0cfee2b, type: 3}
   asphaltMaterial: {fileID: 2100000, guid: 88f992136692d844aa3b5393ddffc392, type: 2}
@@ -2764,6 +2765,7 @@ GameObject:
   - component: {fileID: 1367166184}
   - component: {fileID: 1367166185}
   - component: {fileID: 1367166187}
+  - component: {fileID: 1367166188}
   m_Layer: 0
   m_Name: Simulation
   m_TagString: Untagged
@@ -2785,8 +2787,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.Simulation.SimulationRunner
   manualVehicleJson: {fileID: 4900000, guid: 87b3e0895312aab44bd4f9602e53573c, type: 3}
   automaticVehicleJson: {fileID: 4900000, guid: 57336f6ddcade3a4caf2d60443b703fe, type: 3}
-  maneuverJson: {fileID: 4900000, guid: 927a41e757ae5854c8dfee0d64d823e0, type: 3}
   localizationJson: {fileID: 4900000, guid: d3540806c196fbf4d9ef813bf288ca41, type: 3}
+  scene: {fileID: 1367166188}
   transmission: 0
   performance: {fileID: 11400000, guid: 98fd78b42cef3df4ca2c2f8207838c60, type: 2}
   fullControl: 0
@@ -2838,6 +2840,19 @@ MonoBehaviour:
   clutch: {fileID: 791522532}
   move: {fileID: 116735962}
   tuning: {fileID: 11400000, guid: 4516ce193eaa53b498c34f2659856ce3, type: 2}
+--- !u!114 &1367166188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367166183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef4a927c8b4696543b551107216e9b06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.Maneuvers.ParallelParkScene
+  maneuverJson: {fileID: 4900000, guid: 927a41e757ae5854c8dfee0d64d823e0, type: 3}
 --- !u!1 &1410345107
 GameObject:
   m_ObjectHideFlags: 0
