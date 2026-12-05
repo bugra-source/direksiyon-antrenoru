@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ehliyet.Core.Assist;
 using Ehliyet.Core.Data;
 using Newtonsoft.Json.Linq;
 
@@ -17,8 +18,15 @@ namespace Ehliyet.Core.Maneuvers
             var road = r.Section(root, "road");
             var start = r.Section(root, "start");
 
+            var controls = r.Section(root, "controls");
+            var scheme = ReadScheme(r.ReadString(controls, "scheme", "controls"), fileLabel);
+
             var def = new ParallelParkDefinition
             {
+                ControlScheme = scheme,
+                CreepAssist = scheme == ControlScheme.Creep
+                    ? CreepAssistLoader.Read(r, controls, fileLabel)
+                    : null,
                 Id = r.ReadString(root, "id"),
                 NameKey = r.ReadString(root, "nameKey"),
                 BayLengthFactor = r.Read(bay, "lengthFactor", Dimension.Dimensionless, "bay"),
@@ -37,6 +45,16 @@ namespace Ehliyet.Core.Maneuvers
 
             Validate(def, fileLabel);
             return def;
+        }
+
+        private static ControlScheme ReadScheme(string value, string label)
+        {
+            switch (value)
+            {
+                case "pedals": return ControlScheme.Pedals;
+                case "creep": return ControlScheme.Creep;
+                default: throw new DataException($"{label}: unknown control scheme '{value}'.");
+            }
         }
 
         private static IReadOnlyList<BayCorner> ReadAnchors(JObject root, string label)

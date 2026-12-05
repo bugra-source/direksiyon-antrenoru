@@ -11,6 +11,9 @@
     "control.handbrake": "El freni",
     "control.start_engine": "Marş",
     "control.reset": "Baştan",
+    "control.forward": "İleri",
+    "control.stop": "Dur",
+    "control.reverse": "Geri",
 
     "gear.park": "P",
     "gear.reverse": "R",

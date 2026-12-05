@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Ehliyet.Core.Assist;
 using Ehliyet.Core.Data;
 
 namespace Ehliyet.Core.Maneuvers
@@ -11,6 +12,13 @@ namespace Ehliyet.Core.Maneuvers
         RearRoad,
         FrontRoad,
         FrontCurb
+    }
+
+    /// <summary>Sahnenin kontrol şeması: tam pedallar ya da tek sürgülü sürünme.</summary>
+    public enum ControlScheme
+    {
+        Pedals,
+        Creep
     }
 
     /// <summary>Paralel park (geri geri park) sahne verisi; tüm uzunluklar metre.</summary>
@@ -33,6 +41,9 @@ namespace Ehliyet.Core.Maneuvers
         public float StartRearBumperAhead { get; init; }
         /// <summary>Başlangıçta aracın yanı ile alan çizgisi arasındaki boşluk.</summary>
         public float StartLateralGap { get; init; }
+        public ControlScheme ControlScheme { get; init; }
+        /// <summary>Yalnız <see cref="ControlScheme.Creep"/> için; diğerinde null.</summary>
+        public CreepAssistDefinition CreepAssist { get; init; }
         public IReadOnlyList<BayCorner> ConeAnchors { get; init; } = Array.Empty<BayCorner>();
         public IReadOnlyList<SourcedParam> Params { get; init; } = Array.Empty<SourcedParam>();
     }

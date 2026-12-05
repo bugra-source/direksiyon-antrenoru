@@ -27,5 +27,17 @@
     "lateralGap":      { "value": 0.6, "unit": "m", "source": "Aracın sağ yanı ile alan çizgisi arası", "status": "tahmin" }
   },
 
+  "controls": {
+    "scheme": "creep",
+    "maxSpeed":          { "value": 5,    "unit": "kmh",   "source": "Park manevrasında sürünme hızı üst sınırı (ayar değeri)", "status": "tahmin" },
+    "deadZone":          { "value": 0.15, "unit": "ratio", "source": "Sürgünün orta 'dur' bölgesi (ayar değeri)", "status": "tahmin" },
+    "throttleLimit":     { "value": 0.35, "unit": "ratio", "source": "Yardımcının en yüksek gazı (ayar değeri)", "status": "tahmin" },
+    "stopBrake":         { "value": 0.30, "unit": "ratio", "source": "Parmak kalkınca yumuşak duruş, ~3 m/s² (ayar değeri)", "status": "tahmin" },
+    "holdBrake":         { "value": 0.40, "unit": "ratio", "source": "Dururken sürünmeyi tutan fren (ayar değeri)", "status": "tahmin" },
+    "speedGain":         { "value": 0.8,  "unit": "ratio", "source": "1 m/s hız hatası başına pedal (ayar değeri)", "status": "tahmin" },
+    "speedIntegralGain": { "value": 1.0,  "unit": "ratio", "source": "1 m birikmiş hata başına pedal (ayar değeri)", "status": "tahmin" },
+    "stopSpeed":         { "value": 0.2,  "unit": "kmh",   "source": "Bunun altı 'duruyor' sayılır (ayar değeri)", "status": "tahmin" }
+  },
+
   "coneAnchors": ["rearCurb", "rearRoad", "frontRoad", "frontCurb"]
 }
