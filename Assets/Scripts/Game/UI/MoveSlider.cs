@@ -16,12 +16,13 @@ namespace Ehliyet.Game.UI
         {
             Release();
             _value = 0f;
-            Draw();
+            Draw(0f);
         }
 
-        public void Draw()
+        /// <summary>Düğmeyi verilen komutta çizer (parmak ya da hoca gösterimi).</summary>
+        public void Draw(float shown)
         {
-            var y = Mathf.Lerp(endPadding, 1f - endPadding, (Value + 1f) * 0.5f);
+            var y = Mathf.Lerp(endPadding, 1f - endPadding, (shown + 1f) * 0.5f);
             knob.anchorMin = new Vector2(knob.anchorMin.x, y);
             knob.anchorMax = new Vector2(knob.anchorMax.x, y);
         }
@@ -29,7 +30,7 @@ namespace Ehliyet.Game.UI
         protected override void OnPointerAt(Vector2 normalized)
         {
             _value = normalized.y * 2f - 1f;
-            Draw();
+            Draw(Value);
         }
     }
 }

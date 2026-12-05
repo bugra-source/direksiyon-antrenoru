@@ -1,0 +1,18 @@
+{
+  "id": "parallel-park-demo",
+  "vehicle": "b-automatic",
+  "step": 0.02,
+  "source": "Deterministik simülasyonda aranarak üretildi; resmî bir teknik değil, direksiyon hocası doğrulamadı",
+  "status": "tahmin",
+  "segments": [
+    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.ready" },
+    { "steer": 0, "move": -0.6, "steps": 115, "textKey": "demo.park.straight_back" },
+    { "steer": 1, "move": 0, "steps": 100, "textKey": "demo.park.steer_right" },
+    { "steer": 1, "move": -0.6, "steps": 195, "textKey": "demo.park.back_in" },
+    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.straighten" },
+    { "steer": 0, "move": -0.6, "steps": 167, "textKey": "demo.park.back_straight" },
+    { "steer": -1, "move": 0, "steps": 100, "textKey": "demo.park.steer_left" },
+    { "steer": -1, "move": -0.6, "steps": 188, "textKey": "demo.park.finish_arc" },
+    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.done" }
+  ]
+}

@@ -55,3 +55,25 @@ Döndüğünde konuşulacak. Bilgi: anlattığın sıra yeniden üretildi; kayd�
 Sayaç denemeye (tek girişime) ait; "Baştan" sıfırlar. Sınav Günü'nde sahneler arası birikme henüz yok. Sınır aşılsa da sürüş durdurulmaz, yalnız "Sınav biterdi!" yazar.
 
 **Telefonda dene:** yokuşta stop ettir ve patinaj yaptır, parkta dubaya iki kez değ: sayı artıyor mu; üst çubuk telefonda sıkışıyor/çakışıyor mu (en riskli yer: "Baştan" ile "Park'a geç" arası).
+
+## 5) Hoca gösterimi (kayıt/oynatma) — bitti, telefonda denenmedi
+
+**Yapılan:**
+- Core `Assist/InputRecording.cs`: girdileri parça parça kaydeden `InputRecorder`, JSON'a yazan/okuyan `InputRecording`, sabit adımla oynatan `InputPlayback`. Kayıt yalnız komutları tutar (direksiyon, hareket, adım sayısı); sonuç Core deterministik olduğu için aynı çıkar. Testler: kayıt → JSON → oynatma birebir aynı konum; ideal gösterim dubaya/kaldırıma değmeden, tek girişte park ediyor.
+- Park ekranında **"Hoca göstersin"** düğmesi: aracı başa alır, kaydı oynatır, sürgüler gösterimi izler, her adımın yönergesi üstte yazar, sonda sonuç ölçülür. "Baştan" gösterimi keser. Gösterim sırasında parmak girdisi yok sayılır.
+- Gösterim verisi: `maneuvers/parallel-park-demo.json`.
+- Editörde iki kez oynatıldı (biri araç hareketliyken, direksiyon kırıkken başlatıldı): ikisinde de aynı son konum, temas yok, "Doğru park ettin!", kaldırıma 28 cm.
+
+**Davranış değişikliği:** parkta "Baştan" artık aracı sıfırdan kuruyor (motor, vites, direksiyon açısı da sıfırlanıyor). Eskiden yalnız konum sıfırlanıyordu; kayıt ve oynatmanın aynı sonucu vermesi buna bağlı. Yokuş değişmedi.
+
+**Tahmin olanlar / bilmen gerekenler:**
+- Gösterimdeki sürüş yolunu **ben bilgisayarda arayarak buldum**: 1 m düz geri → tam sağ kır → geri → düzelt → ~1,9 m düz geri → tam sola kır → geri. Direksiyon hocasının öğrettiği referans noktalı teknik **değil**, doğrulanmadı (`tahmin`). Dubaya en yakın pay ~8 cm.
+- Referans noktası ("arka cam şu dubayla hizalanınca…") yönergesi yok; yalnız "ne yap" yazıyor.
+- Taşıt verisi, alan ölçüsü ya da sürünme hızı değişirse gösterim bozulabilir; `ParkDemo_ParksCorrectly…` testi bunu yakalar, kayıt yeniden üretilmeli.
+- Kendi sürüşünü kaydetmek için: `SimulationRunner` → "Save Recordings" kutusu (kapalı). Açıkken her "Baştan"da `Application.persistentDataPath` altına yeni `kayit-*.json` yazılır. İyi bir park yaparsan bu kayıt (yönerge anahtarları eklenerek) gösterimin yerine konabilir. Telefonda dosya yazımı denenmedi.
+
+**Telefonda dene:**
+1. "Hoca göstersin": araç düzgün park ediyor mu, yönergeler okunacak kadar ekranda kalıyor mu (her duruşta 2 sn).
+2. Düğme sağdaki hareket sürgüsüne ya da "Bitirdim"e çok yakın mı.
+3. Gösterimin yolu sana mantıklı/öğretici geliyor mu; gerçek derste öğrendiğinden farkı ne.
+4. Gösterim sırasında "Baştan" kesiyor mu.

@@ -34,7 +34,7 @@ namespace Ehliyet.Game.Inputs
             };
             controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
             PollHill(controls);
-            move.Draw();
+            move.Draw(controls.ShownMove ?? move.Value);
             steer.Display(controls.Steer);
         }
 
