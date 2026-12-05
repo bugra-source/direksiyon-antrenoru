@@ -29,13 +29,14 @@ namespace Ehliyet.Game.Cameras
             var minX = context.ViewMin.X - _settings.sideMargin;
             var maxX = context.ViewMax.X + _settings.sideMargin;
 
-            // Sağdaki kaydırıcının kapladığı şerit dışında kalan alana sığdır.
+            // Kaydırıcıların kapladığı yan şeritler dışında kalan alana sığdır.
+            var left = _settings.sideLeftInset;
             var right = _settings.sideRightInset;
-            var halfWidth = (maxX - minX) * 0.5f / (1f - right);
+            var halfWidth = (maxX - minX) * 0.5f / (1f - left - right);
             var size = Mathf.Max(_settings.sideMinHalfHeight, halfWidth / context.Camera.aspect);
             context.Camera.orthographicSize = size;
 
-            var centerX = (minX + maxX) * 0.5f + right * size * context.Camera.aspect;
+            var centerX = (minX + maxX) * 0.5f + (right - left) * size * context.Camera.aspect;
             // Başlangıçtaki yol yüzeyi (y = 0) ekranın altından istenen oranda yukarıda.
             var centerY = size * (1f - 2f * _settings.sideGroundFraction);
             context.Camera.transform.position = new Vector3(centerX, centerY, -_settings.sideDistance);

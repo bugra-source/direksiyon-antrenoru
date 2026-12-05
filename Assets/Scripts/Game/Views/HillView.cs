@@ -27,7 +27,7 @@ namespace Ehliyet.Game.Views
         [SerializeField] private float tickSpacing = 1f;
         [SerializeField] private float tickHeight = 0.3f;
         [SerializeField] private float postWidth = 0.12f;
-        [SerializeField] private float finishPostHeight = 2.2f;
+        [SerializeField] private float finishPostHeight = 2f;
         [SerializeField] private float limitPostHeight = 1f;
 
         private void Start()

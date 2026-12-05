@@ -16,3 +16,9 @@ MonoBehaviour:
   topDownTopInset: 0.16
   topDownBottomInset: 0.26
   topDownHeight: 30
+  sideMargin: 0.6
+  sideLeftInset: 0.14
+  sideRightInset: 0.14
+  sideGroundFraction: 0.3
+  sideMinHalfHeight: 2.4
+  sideDistance: 20

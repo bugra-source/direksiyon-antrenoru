@@ -12,8 +12,10 @@ namespace Ehliyet.Game.Inputs
         [SerializeField] private PedalSlider brake;
         [SerializeField] private PedalSlider clutch;
         [SerializeField] private MoveSlider move;
-        [Tooltip("Yalnız yokuş sahnesinde.")]
-        [SerializeField] private HillSlider hill;
+        [Header("Yalnız yokuş sahnesinde")]
+        [SerializeField] private HillSlider hillClutch;
+        [SerializeField] private HillSlider hillGas;
+        [SerializeField] private TapButton hillBrake;
         [SerializeField] private InputTuning tuning;
 
         public void Poll(float deltaTime, DriverControls controls)
@@ -31,9 +33,19 @@ namespace Ehliyet.Game.Inputs
                 Clutch = clutch.isActiveAndEnabled ? clutch.Value : 0f,
             };
             controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
-            if (hill != null) hill.Display(controls.HillClutch);
+            PollHill(controls);
             move.Draw();
             steer.Display(controls.Steer);
+        }
+
+        private void PollHill(DriverControls controls)
+        {
+            if (hillClutch == null) return;
+            if (hillClutch.TryConsume(out var clutch)) controls.HillClutch = clutch;
+            controls.TouchGas = hillGas.isActiveAndEnabled ? hillGas.Value : 0f;
+            if (hillBrake.TryConsume()) controls.HillBrake = !controls.HillBrake;
+            hillClutch.Display(controls.HillClutch);
+            hillGas.Display(controls.HillGas);
         }
 
         public void ResetPedals()
@@ -42,7 +54,8 @@ namespace Ehliyet.Game.Inputs
             brake.ResetValue();
             clutch.ResetValue();
             move.ResetValue();
-            if (hill != null) hill.ResetValue();
+            if (hillClutch != null) hillClutch.ResetValue();
+            if (hillGas != null) hillGas.ResetValue();
         }
     }
 }

@@ -39,6 +39,12 @@
     "control.skip_wait": "Beklemeyi atla",
 
     "hill.rpm_label": "Devir",
+    "hill.clutch_released": "BIRAKIK",
+    "hill.clutch_pressed": "BASILI",
+    "hill.bite": "KAVRAMA",
+    "hill.bite_lamp": "KAVRADI",
+    "control.brake_pressed": "FREN BASILI",
+    "control.brake_released": "Fren bırakıldı",
 
     "hill.tip.press_brake": "Frene bas.",
     "hill.tip.wait_on_brake": "Süre dolana kadar frende bekle.",

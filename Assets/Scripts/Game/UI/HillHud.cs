@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace Ehliyet.Game.UI
 {
     /// <summary>
-    /// Yokuş yönergeleri: bekleme sayacı, bölge ipucu, devir çubuğu, geri kaçırma ve sonuç.
+    /// Yokuş yönergeleri: bekleme sayacı, sıradaki adım, geri kaçırma, sonuç; kaydırıcı işaretleri,
+    /// fren düğmesinin görünümü ve ibreli devir çubuğu.
     /// </summary>
     public sealed class HillHud : MonoBehaviour
     {
@@ -22,8 +23,20 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Text rollbackText;
         [SerializeField] private Button skipButton;
 
+        [Header("Debriyaj kaydırıcısı işaretleri")]
+        [SerializeField] private HillSlider clutchSlider;
+        [SerializeField] private RectTransform biteBand;
+        [SerializeField] private RectTransform holdLine;
+
+        [Header("Fren düğmesi")]
+        [SerializeField] private Image brakeImage;
+        [SerializeField] private Text brakeText;
+
         [Header("Devir çubuğu")]
-        [SerializeField] private RectTransform rpmFill;
+        [SerializeField] private RectTransform rpmNeedle;
+        [SerializeField] private RectTransform stallZone;
+        [SerializeField] private RectTransform launchTick;
+        [SerializeField] private Image biteLamp;
         [Tooltip("Çubuğun dolu sayıldığı devir (yalnız gösterim).")]
         [SerializeField] private float rpmBarMax = 4000f;
 
@@ -31,12 +44,17 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Color normalColor = Color.white;
         [SerializeField] private Color successColor = new Color(0.35f, 0.85f, 0.45f, 1f);
         [SerializeField] private Color failColor = new Color(0.95f, 0.35f, 0.3f, 1f);
+        [SerializeField] private Color brakeOnColor = new Color(0.82f, 0.18f, 0.16f, 1f);
+        [SerializeField] private Color brakeOffColor = new Color(0.12f, 0.16f, 0.27f, 0.95f);
+        [SerializeField] private Color lampOnColor = new Color(0.98f, 0.75f, 0.14f, 1f);
+        [SerializeField] private Color lampOffColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
 
         private void Start()
         {
             var localizer = runner.Localizer;
             skipButton.GetComponentInChildren<Text>().text = localizer.Get("control.skip_wait");
             skipButton.onClick.AddListener(() => scene.Session.SkipWait());
+            PlaceMarks();
         }
 
         private void LateUpdate()
@@ -63,8 +81,37 @@ namespace Ehliyet.Game.UI
             if (skipButton.gameObject.activeSelf != session.CanSkipWait)
                 skipButton.gameObject.SetActive(session.CanSkipWait);
 
-            var rpm = Units.RadPerSecToRpm(runner.Car.State.EngineSpeed);
-            rpmFill.anchorMax = new Vector2(Mathf.Clamp01(rpm / rpmBarMax), rpmFill.anchorMax.y);
+            brakeImage.color = controls.HillBrake ? brakeOnColor : brakeOffColor;
+            brakeText.text = localizer.Get(controls.HillBrake ? "control.brake_pressed" : "control.brake_released");
+
+            var state = runner.Car.State;
+            SetX(rpmNeedle, BarPosition(state.EngineSpeed));
+            var biting = state.EngineRunning && state.ClutchEngagement > scene.Hill.Controls.EngagedClutch;
+            biteLamp.color = biting ? lampOnColor : lampOffColor;
+            biteLamp.GetComponentInChildren<Text>().color = biting ? lampOffColor : new Color(1f, 1f, 1f, 0.45f);
+        }
+
+        // Kavrama bölgesi, tutma noktası, stop bölgesi ve kalkış devri veriden yerleşir.
+        private void PlaceMarks()
+        {
+            var controls = scene.Hill.Controls;
+            biteBand.anchorMin = new Vector2(biteBand.anchorMin.x, clutchSlider.AnchorFor(controls.BiteZone[0]));
+            biteBand.anchorMax = new Vector2(biteBand.anchorMax.x, clutchSlider.AnchorFor(controls.BiteZone[1]));
+            var hold = clutchSlider.AnchorFor(controls.HoldPoint);
+            holdLine.anchorMin = new Vector2(holdLine.anchorMin.x, hold);
+            holdLine.anchorMax = new Vector2(holdLine.anchorMax.x, hold);
+
+            stallZone.anchorMax = new Vector2(BarPosition(runner.Vehicle.Engine.StallSpeed), stallZone.anchorMax.y);
+            SetX(launchTick, BarPosition(controls.LaunchSpeed));
+        }
+
+        private float BarPosition(float engineSpeed) =>
+            Mathf.Clamp01(Units.RadPerSecToRpm(engineSpeed) / rpmBarMax);
+
+        private static void SetX(RectTransform mark, float x)
+        {
+            mark.anchorMin = new Vector2(x, mark.anchorMin.y);
+            mark.anchorMax = new Vector2(x, mark.anchorMax.y);
         }
 
         private string Instruction(HillStartSession session, HillDriveAssist assist)
