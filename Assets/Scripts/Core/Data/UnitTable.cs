@@ -18,8 +18,12 @@ namespace Ehliyet.Core.Data
         Force,
         Torque,
         Inertia,
-        /// <summary>Tork / açısal hız (Nm·s/rad), ör. sürtünme ve tork konvertörü katsayısı.</summary>
-        TorquePerAngularSpeed
+        /// <summary>Tork / açısal hız (Nm·s/rad), ör. motor iç sürtünmesi, rölanti regülatörü kazancı.</summary>
+        TorquePerAngularSpeed,
+        /// <summary>Tork / açısal hız² (Nm·s²/rad²), tork konvertörü kapasite katsayısı.</summary>
+        TorquePerAngularSpeedSquared,
+        /// <summary>Kuvvet / hız² (N·s²/m²), hava direnci katsayısı (½·ρ·Cd·A).</summary>
+        AeroDrag
     }
 
     /// <summary>
@@ -57,6 +61,8 @@ namespace Ehliyet.Core.Data
             { "kgm2", new UnitInfo(Dimension.Inertia, 1f) },
             { "Nm_per_rad_s", new UnitInfo(Dimension.TorquePerAngularSpeed, 1f) },
             { "Nm_per_rpm", new UnitInfo(Dimension.TorquePerAngularSpeed, 1f / Units.RpmToRadPerSec(1f)) },
+            { "Nm_s2_per_rad2", new UnitInfo(Dimension.TorquePerAngularSpeedSquared, 1f) },
+            { "N_s2_per_m2", new UnitInfo(Dimension.AeroDrag, 1f) },
         };
 
         public static bool IsKnown(string unit) => unit != null && Units_.ContainsKey(unit);

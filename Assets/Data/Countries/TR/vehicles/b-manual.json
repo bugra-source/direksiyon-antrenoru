@@ -1,0 +1,65 @@
+{
+  "id": "b-manual",
+  "vehicleClass": "B",
+  "transmission": "manual",
+
+  "body": {
+    "wheelbase":     { "value": 2.60, "unit": "m",  "source": "Tipik C segmenti hatchback/sedan (2,55–2,70 m)", "status": "tahmin" },
+    "frontOverhang": { "value": 0.90, "unit": "m",  "source": "Tipik C segmenti; toplam boy ~4,30 m olacak şekilde", "status": "tahmin" },
+    "rearOverhang":  { "value": 0.80, "unit": "m",  "source": "Tipik C segmenti; toplam boy ~4,30 m olacak şekilde", "status": "tahmin" },
+    "width":         { "value": 1.80, "unit": "m",  "source": "Tipik C segmenti gövde genişliği (aynalar hariç)", "status": "tahmin" },
+    "trackWidth":    { "value": 1.55, "unit": "m",  "source": "Tipik C segmenti iz genişliği", "status": "tahmin" },
+    "wheelRadius":   { "value": 0.31, "unit": "m",  "source": "205/55 R16 lastik dinamik yarıçapı ≈ 0,31 m", "status": "tahmin" },
+    "mass":          { "value": 1350, "unit": "kg", "source": "~1200 kg boş ağırlık + aday ve görevli", "status": "tahmin" }
+  },
+
+  "steering": {
+    "maxWheelAngle":  { "value": 34, "unit": "deg",       "source": "Dönüş çapı ~10,6 m (tipik 10,5–11 m) verecek tek iz açısı", "status": "tahmin" },
+    "wheelAngleRate": { "value": 40, "unit": "deg_per_s", "source": "Kilitten kilide ~1,7 s; his ayarında (Gün 6–7) düzeltilecek", "status": "tahmin" }
+  },
+
+  "engine": {
+    "idleSpeed":  { "value": 800,  "unit": "rpm", "source": "Yol haritası: rölanti ~800 dev/dk", "status": "tahmin" },
+    "stallSpeed": { "value": 500,  "unit": "rpm", "source": "Yol haritası: yük altında ~500 dev/dk altı stop", "status": "tahmin" },
+    "maxSpeed":   { "value": 6200, "unit": "rpm", "source": "Tipik 1,4–1,6 L benzinli devir kesici", "status": "tahmin" },
+    "torqueCurve": {
+      "value": [[0, 60], [1000, 110], [2000, 135], [3000, 150], [4000, 150], [5000, 140], [6000, 120], [6500, 100]],
+      "unit": ["rpm", "Nm"],
+      "source": "Tipik 1,4–1,6 L atmosferik benzinli motorun tam gaz eğrisi (yaklaşık)",
+      "status": "tahmin"
+    },
+    "inertia":               { "value": 0.18,  "unit": "kgm2",       "source": "Motor + volan için tipik değer (0,1–0,25 kg·m²)", "status": "tahmin" },
+    "frictionTorque":        { "value": 8,     "unit": "Nm",         "source": "İç sürtünme sabit kısmı; ayar değeri", "status": "tahmin" },
+    "frictionPerSpeed":      { "value": 0.004, "unit": "Nm_per_rpm", "source": "İç sürtünme devirle artan kısmı (6000 dev/dk'da ~32 Nm toplam)", "status": "tahmin" },
+    "idleGovernorGain":      { "value": 1.0,   "unit": "Nm_per_rpm", "source": "Rölanti regülatörü; ayar değeri (rölanti sapması ~20 dev/dk)", "status": "tahmin" },
+    "idleGovernorMaxTorque": { "value": 60,    "unit": "Nm",         "source": "Rölanti regülatörü üst sınırı; stop hassasiyetini belirler, his ayarında düzeltilecek", "status": "tahmin" }
+  },
+
+  "clutch": {
+    "engagementStartPedal": { "value": 0.70, "unit": "ratio", "source": "Kavrama noktası; pedal %70'ten bırakılınca başlar (ayar değeri)", "status": "tahmin" },
+    "fullEngagementPedal":  { "value": 0.20, "unit": "ratio", "source": "Pedal %20'ye gelince tam kavrama (ayar değeri)", "status": "tahmin" },
+    "maxTorque":            { "value": 250,  "unit": "Nm",    "source": "Motor azami torkundan büyük olmalı (tipik 1,5–1,8 kat)", "status": "tahmin" }
+  },
+
+  "gearbox": {
+    "forwardRatios":           { "value": [3.73, 2.05, 1.32, 0.97, 0.78], "unit": "ratio", "source": "Tipik 5 ileri manuel vites kutusu oranları", "status": "tahmin" },
+    "reverseRatio":            { "value": 3.55, "unit": "ratio", "source": "Tipik geri vites oranı", "status": "tahmin" },
+    "finalDrive":              { "value": 4.06, "unit": "ratio", "source": "Tipik son dişli oranı", "status": "tahmin" },
+    "shiftMinClutchPedal":     { "value": 0.85, "unit": "ratio", "source": "Vites değişimi için debriyaj en az %85 basılı (ayar değeri)", "status": "tahmin" },
+    "directionChangeMaxSpeed": { "value": 2,    "unit": "kmh",   "source": "Bu hızın üstünde R ↔ ileri vites takılmaz (ayar değeri)", "status": "tahmin" }
+  },
+
+  "brakes": {
+    "maxForce":       { "value": 13000, "unit": "N", "source": "Tam frende ~1 g yavaşlama (1350 kg)", "status": "tahmin" },
+    "handbrakeForce": { "value": 4000,  "unit": "N", "source": "El freni ~0,3 g; %7 eğimde aracı tutmaya yeter", "status": "tahmin" }
+  },
+
+  "resistance": {
+    "rollingCoefficient": { "value": 0.012, "unit": "ratio",      "source": "Asfaltta binek lastiği yuvarlanma katsayısı (0,010–0,015)", "status": "tahmin" },
+    "aeroDrag":           { "value": 0.42,  "unit": "N_s2_per_m2", "source": "½·ρ·Cd·A ≈ ½ · 1,2 · 0,32 · 2,2", "status": "tahmin" }
+  },
+
+  "simulation": {
+    "maxSubstep": { "value": 0.005, "unit": "s", "source": "Debriyaj/fren kilitlenmesinin kararlı kalması için alt adım (200 Hz)", "status": "tahmin" }
+  }
+}
