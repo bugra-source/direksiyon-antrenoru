@@ -2,6 +2,7 @@ using System.Linq;
 using Ehliyet.Core.Common;
 using Ehliyet.Core.Data;
 using Ehliyet.Core.Vehicles;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace Ehliyet.Core.Tests.Vehicles
@@ -68,6 +69,46 @@ namespace Ehliyet.Core.Tests.Vehicles
             Assert.That(a.Body.Mass, Is.EqualTo(m.Body.Mass));
             Assert.That(a.Steering.MaxWheelAngle, Is.EqualTo(m.Steering.MaxWheelAngle));
             Assert.That(a.Engine.IdleSpeed, Is.EqualTo(m.Engine.IdleSpeed));
+        }
+
+        [TestCase("b-manual")]
+        [TestCase("b-automatic")]
+        public void Cabin_IsReadInSi_AndMarkedAsEstimate(string id)
+        {
+            var d = TestData.LoadVehicle(id);
+
+            Assert.That(d.Cabin.Eye.Left, Is.EqualTo(0.37f).Within(1e-5f));
+            Assert.That(d.Cabin.Eye.Height, Is.InRange(d.Body.WheelRadius, d.Body.Height));
+            Assert.That(d.Cabin.LeftMirror.Position.Left, Is.GreaterThan(d.Body.Width / 2f));
+            Assert.That(d.Cabin.RightMirror.Position.Left, Is.LessThan(-d.Body.Width / 2f));
+            Assert.That(d.Cabin.LeftMirror.HorizontalFov, Is.EqualTo(Units.DegToRad(26f)).Within(1e-5f));
+            Assert.That(d.Cabin.SteeringWheelLockTurns, Is.GreaterThan(0f));
+            var cabin = d.Params.Where(p => p.Path.StartsWith("cabin.")).ToList();
+            Assert.That(cabin.Count, Is.EqualTo(22));
+            Assert.That(cabin.All(p => p.Status == ParamStatus.Tahmin));
+        }
+
+        [Test]
+        public void CabinIsOptional()
+        {
+            var json = TestData.ReadVehicleJson("b-manual").Replace("\"cabin\"", "\"cabinX\"");
+
+            Assert.That(VehicleDefinitionLoader.Load(json).Cabin, Is.Null);
+        }
+
+        [TestCase("leftMirror", "left", -0.98f)]
+        [TestCase("rightMirror", "left", 0.98f)]
+        [TestCase(null, "eyeHeight", 2f)]
+        [TestCase(null, "eyeLeft", 1.5f)]
+        [TestCase("interiorMirror", "horizontalFov", 0f)]
+        [TestCase("leftMirror", "outwardAngle", 80f)]
+        public void CabinWithBadValue_Throws(string mirror, string name, float value)
+        {
+            var root = JObject.Parse(TestData.ReadVehicleJson("b-manual"));
+            var section = mirror == null ? root["cabin"] : root["cabin"][mirror];
+            section[name]["value"] = value;
+
+            Assert.Throws<DataException>(() => VehicleDefinitionLoader.Load(root.ToString()));
         }
 
         [Test]

@@ -6,6 +6,35 @@ namespace Ehliyet.Core.Vehicles
     /// <summary>Tanımın kendi içinde tutarlı olduğunu denetler; hatalıysa DataException.</summary>
     public static class VehicleDefinitionValidator
     {
+        // Göz gövdenin içinde, yan aynalar kendi tarafında olmalı (sağ-sol karışması yakalanır).
+        private static void Cabin(CabinDefinition c, BodyDefinition b, string label)
+        {
+            var eye = c.Eye;
+            Check(eye.Forward > -b.RearOverhang && eye.Forward < b.Wheelbase + b.FrontOverhang, label,
+                "cabin.eyeForward must be inside the body length");
+            Check(eye.Left > -b.Width / 2f && eye.Left < b.Width / 2f, label,
+                "cabin.eyeLeft must be inside the body width");
+            Check(eye.Height > b.WheelRadius && eye.Height < b.Height, label,
+                "cabin.eyeHeight must be between wheel radius and body height");
+            Positive(c.SteeringWheelLockTurns, label, "cabin.steeringWheelLockTurns");
+            Check(c.LeftMirror.Position.Left > 0f, label, "cabin.leftMirror.left must be > 0");
+            Check(c.RightMirror.Position.Left < 0f, label, "cabin.rightMirror.left must be < 0");
+            Mirror(c.LeftMirror, label, "cabin.leftMirror");
+            Mirror(c.RightMirror, label, "cabin.rightMirror");
+            Mirror(c.InteriorMirror, label, "cabin.interiorMirror");
+        }
+
+        private static void Mirror(MirrorDefinition m, string label, string path)
+        {
+            Positive(m.Position.Height, label, path + ".height");
+            var limit = Units.Pi / 4f;
+            Check(m.OutwardAngle >= -limit && m.OutwardAngle <= limit, label,
+                path + ".outwardAngle must be within 45 deg");
+            Check(m.DownAngle >= -limit && m.DownAngle <= limit, label, path + ".downAngle must be within 45 deg");
+            Check(m.HorizontalFov > 0f && m.HorizontalFov < Units.Pi * 2f / 3f, label,
+                path + ".horizontalFov must be in (0, 120) deg");
+        }
+
         public static void Validate(VehicleDefinition d, string label)
         {
             var b = d.Body;
@@ -19,6 +48,8 @@ namespace Ehliyet.Core.Vehicles
             Positive(b.WheelRadius, label, "body.wheelRadius");
             Positive(b.TyreWidth, label, "body.tyreWidth");
             Positive(b.Mass, label, "body.mass");
+
+            if (d.Cabin != null) Cabin(d.Cabin, b, label);
 
             Check(d.Steering.MaxWheelAngle > 0f && d.Steering.MaxWheelAngle < Units.Pi / 2f, label,
                 "steering.maxWheelAngle must be in (0, 90) deg");

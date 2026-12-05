@@ -16,6 +16,8 @@ namespace Ehliyet.Core.Vehicles
         public string VehicleClass { get; init; }
         public TransmissionType Transmission { get; init; }
         public BodyDefinition Body { get; init; }
+        /// <summary>Kabin ölçüleri; veride yoksa null (kabin görünümü olmayan taşıt).</summary>
+        public CabinDefinition Cabin { get; init; }
         public SteeringDefinition Steering { get; init; }
         public EngineDefinition Engine { get; init; }
         /// <summary>Yalnız manuelde; otomatikte null.</summary>

@@ -24,6 +24,7 @@ namespace Ehliyet.Core.Vehicles
                 VehicleClass = vehicleClass,
                 Transmission = transmission,
                 Body = ReadBody(r, r.Section(root, "body")),
+                Cabin = r.HasSection(root, "cabin") ? ReadCabin(r, r.Section(root, "cabin")) : null,
                 Steering = ReadSteering(r, r.Section(root, "steering")),
                 Engine = ReadEngine(r, r.Section(root, "engine")),
                 Clutch = transmission == TransmissionType.Manual ? ReadClutch(r, r.Section(root, "clutch")) : null,
@@ -68,6 +69,36 @@ namespace Ehliyet.Core.Vehicles
                 WheelRadius = r.Read(s, "wheelRadius", Dimension.Length, p),
                 TyreWidth = r.Read(s, "tyreWidth", Dimension.Length, p),
                 Mass = r.Read(s, "mass", Dimension.Mass, p),
+            };
+        }
+
+        private static CabinDefinition ReadCabin(ParamReader r, JObject s)
+        {
+            const string p = "cabin";
+            return new CabinDefinition
+            {
+                Eye = new CabinPoint(
+                    r.Read(s, "eyeForward", Dimension.Length, p),
+                    r.Read(s, "eyeLeft", Dimension.Length, p),
+                    r.Read(s, "eyeHeight", Dimension.Length, p)),
+                SteeringWheelLockTurns = r.Read(s, "steeringWheelLockTurns", Dimension.Dimensionless, p),
+                LeftMirror = ReadMirror(r, r.Section(s, "leftMirror", p), p + ".leftMirror"),
+                RightMirror = ReadMirror(r, r.Section(s, "rightMirror", p), p + ".rightMirror"),
+                InteriorMirror = ReadMirror(r, r.Section(s, "interiorMirror", p), p + ".interiorMirror"),
+            };
+        }
+
+        private static MirrorDefinition ReadMirror(ParamReader r, JObject s, string p)
+        {
+            return new MirrorDefinition
+            {
+                Position = new CabinPoint(
+                    r.Read(s, "forward", Dimension.Length, p),
+                    r.Read(s, "left", Dimension.Length, p),
+                    r.Read(s, "height", Dimension.Length, p)),
+                OutwardAngle = r.Read(s, "outwardAngle", Dimension.Angle, p),
+                DownAngle = r.Read(s, "downAngle", Dimension.Angle, p),
+                HorizontalFov = r.Read(s, "horizontalFov", Dimension.Angle, p),
             };
         }
 

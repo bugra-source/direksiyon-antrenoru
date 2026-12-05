@@ -15,6 +15,37 @@
     "mass":          { "value": 1350, "unit": "kg", "source": "~1200 kg boş ağırlık + aday ve görevli", "status": "tahmin" }
   },
 
+  "cabin": {
+    "eyeForward":            { "value": 1.10, "unit": "m", "source": "Sürücü göz noktası, C segmenti tahmini (arka dingilden ileri)", "status": "tahmin" },
+    "eyeLeft":               { "value": 0.37, "unit": "m", "source": "Soldan direksiyonlu araçta sürücü ekseni tahmini", "status": "tahmin" },
+    "eyeHeight":             { "value": 1.15, "unit": "m", "source": "C segmentinde oturan sürücünün göz yüksekliği tahmini", "status": "tahmin" },
+    "steeringWheelLockTurns": { "value": 1.4, "unit": "ratio", "source": "Tipik simit: kilitten kilide ~2,8 tur", "status": "tahmin" },
+    "leftMirror": {
+      "forward":               { "value": 1.85, "unit": "m", "source": "Sol dış ayna yeri (arka dingilden ileri)", "status": "tahmin" },
+      "left":                  { "value": 0.98, "unit": "m", "source": "Sol dış ayna yeri (orta çizgiden sola)", "status": "tahmin" },
+      "height":                { "value": 1.00, "unit": "m", "source": "Sol dış ayna yüksekliği", "status": "tahmin" },
+      "outwardAngle":          { "value": 9, "unit": "deg", "source": "Ayna ayarı (tam geriden dışa); telefonda ayarlanacak", "status": "tahmin" },
+      "downAngle":             { "value": 7, "unit": "deg", "source": "Ayna ayarı (aşağı eğim); telefonda ayarlanacak", "status": "tahmin" },
+      "horizontalFov":         { "value": 26, "unit": "deg", "source": "Aynanın gösterdiği yatay açı (ayar değeri)", "status": "tahmin" }
+    },
+    "rightMirror": {
+      "forward":               { "value": 1.85, "unit": "m", "source": "Sağ dış ayna yeri (arka dingilden ileri)", "status": "tahmin" },
+      "left":                  { "value": -0.98, "unit": "m", "source": "Sağ dış ayna yeri (orta çizgiden sola)", "status": "tahmin" },
+      "height":                { "value": 1.00, "unit": "m", "source": "Sağ dış ayna yüksekliği", "status": "tahmin" },
+      "outwardAngle":          { "value": 11, "unit": "deg", "source": "Ayna ayarı (tam geriden dışa); telefonda ayarlanacak", "status": "tahmin" },
+      "downAngle":             { "value": 7, "unit": "deg", "source": "Ayna ayarı (aşağı eğim); telefonda ayarlanacak", "status": "tahmin" },
+      "horizontalFov":         { "value": 30, "unit": "deg", "source": "Aynanın gösterdiği yatay açı (ayar değeri)", "status": "tahmin" }
+    },
+    "interiorMirror": {
+      "forward":               { "value": 1.55, "unit": "m", "source": "İç ayna yeri (arka dingilden ileri)", "status": "tahmin" },
+      "left":                  { "value": 0.0, "unit": "m", "source": "İç ayna yeri (orta çizgiden sola)", "status": "tahmin" },
+      "height":                { "value": 1.30, "unit": "m", "source": "İç ayna yüksekliği", "status": "tahmin" },
+      "outwardAngle":          { "value": 0, "unit": "deg", "source": "Ayna ayarı (tam geriden dışa); telefonda ayarlanacak", "status": "tahmin" },
+      "downAngle":             { "value": 4, "unit": "deg", "source": "Ayna ayarı (aşağı eğim); telefonda ayarlanacak", "status": "tahmin" },
+      "horizontalFov":         { "value": 40, "unit": "deg", "source": "Aynanın gösterdiği yatay açı (ayar değeri)", "status": "tahmin" }
+    }
+  },
+
   "steering": {
     "maxWheelAngle":  { "value": 34, "unit": "deg",       "source": "Dönüş çapı ~10,6 m (tipik 10,5–11 m) verecek tek iz açısı", "status": "tahmin" },
     "wheelAngleRate": { "value": 40, "unit": "deg_per_s", "source": "Kilitten kilide ~1,7 s; his ayarında (Gün 6–7) düzeltilecek", "status": "tahmin" }
