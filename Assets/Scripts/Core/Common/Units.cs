@@ -20,5 +20,8 @@ namespace Ehliyet.Core.Common
 
         public static float KmhToMps(float kmh) => kmh / 3.6f;
         public static float MpsToKmh(float mps) => mps * 3.6f;
+
+        /// <summary>Metre → santimetre (gösterim).</summary>
+        public static float MToCm(float metres) => metres * 100f;
     }
 }

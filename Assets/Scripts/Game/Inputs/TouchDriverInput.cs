@@ -12,6 +12,8 @@ namespace Ehliyet.Game.Inputs
         [SerializeField] private PedalSlider brake;
         [SerializeField] private PedalSlider clutch;
         [SerializeField] private MoveSlider move;
+        [Tooltip("Yalnız yokuş sahnesinde.")]
+        [SerializeField] private HillSlider hill;
         [SerializeField] private InputTuning tuning;
 
         public void Poll(float deltaTime, DriverControls controls)
@@ -28,7 +30,9 @@ namespace Ehliyet.Game.Inputs
                 Brake = brake.Value,
                 Clutch = clutch.isActiveAndEnabled ? clutch.Value : 0f,
             };
-            controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
+            controls.TouchMove = move.isActiveAndEnabled ? move.Value
+                : hill != null && hill.isActiveAndEnabled ? hill.Value : 0f;
+            if (hill != null) hill.Display(controls.Move);
             move.Draw();
             steer.Display(controls.Steer);
         }
@@ -39,6 +43,7 @@ namespace Ehliyet.Game.Inputs
             brake.ResetValue();
             clutch.ResetValue();
             move.ResetValue();
+            if (hill != null) hill.ResetValue();
         }
     }
 }

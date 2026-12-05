@@ -21,12 +21,12 @@ namespace Ehliyet.Game.UI
         {
             // Son dokunan parmak devralır: "kalktı" olayı kaybolsa bile sürgü takılı kalmaz.
             _pointerId = eventData.pointerId;
-            Read(eventData);
+            Read(eventData, true);
         }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (_pointerId == eventData.pointerId) Read(eventData);
+            if (_pointerId == eventData.pointerId) Read(eventData, false);
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -47,7 +47,13 @@ namespace Ehliyet.Game.UI
         /// <summary>Parmağın sürgü içindeki konumu; her eksende 0..1.</summary>
         protected abstract void OnPointerAt(Vector2 normalized);
 
-        private void Read(PointerEventData eventData)
+        /// <summary>
+        /// Kırpılmamış konum; göreli sürgüler ezer. <paramref name="began"/> ilk dokunuşta true.
+        /// </summary>
+        protected virtual void OnPointer(Vector2 unclamped, bool began) =>
+            OnPointerAt(new Vector2(Mathf.Clamp01(unclamped.x), Mathf.Clamp01(unclamped.y)));
+
+        private void Read(PointerEventData eventData, bool began)
         {
             var rectTransform = (RectTransform)transform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position,
@@ -55,9 +61,10 @@ namespace Ehliyet.Game.UI
                 return;
 
             var rect = rectTransform.rect;
-            OnPointerAt(new Vector2(
-                Mathf.InverseLerp(endPadding, 1f - endPadding, (local.x - rect.xMin) / rect.width),
-                Mathf.InverseLerp(endPadding, 1f - endPadding, (local.y - rect.yMin) / rect.height)));
+            var usable = 1f - 2f * endPadding;
+            OnPointer(new Vector2(
+                ((local.x - rect.xMin) / rect.width - endPadding) / usable,
+                ((local.y - rect.yMin) / rect.height - endPadding) / usable), began);
         }
     }
 }

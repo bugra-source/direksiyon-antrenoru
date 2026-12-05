@@ -30,5 +30,11 @@ namespace Ehliyet.Core.Tests
             Assert.That(Units.KmhToMps(36f), Is.EqualTo(10f).Within(1e-5f));
             Assert.That(Units.MpsToKmh(10f), Is.EqualTo(36f).Within(1e-4f));
         }
+
+        [Test]
+        public void MToCm_HalfMetre_Is50Cm()
+        {
+            Assert.That(Units.MToCm(0.5f), Is.EqualTo(50f).Within(1e-4f));
+        }
     }
 }

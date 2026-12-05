@@ -1,3 +1,4 @@
+using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Game.Settings;
 using Ehliyet.Game.Simulation;
@@ -43,8 +44,12 @@ namespace Ehliyet.Game.Inputs
             if (steer != 0f) controls.Steer += steer * tuning.steerRate * deltaTime;
             if (_center.WasPressedThisFrame()) controls.Steer = 0f;
 
-            // Kolay şema: gaz tuşu ileri, fren tuşu geri; bırakınca dur.
-            controls.KeyboardMove = (_throttle.IsPressed() ? 1f : 0f) - (_brake.IsPressed() ? 1f : 0f);
+            var direction = (_throttle.IsPressed() ? 1f : 0f) - (_brake.IsPressed() ? 1f : 0f);
+            // Park: gaz tuşu ileri, fren tuşu geri; bırakınca dur.
+            // Yokuş: tuşlar kaydırıcıyı yükseltir/indirir, bırakınca olduğu yerde kalır.
+            controls.KeyboardMove = runner.Scheme == ControlScheme.Hill
+                ? Mathf.Clamp01(controls.KeyboardMove + direction * tuning.keyboardHillRate * deltaTime)
+                : direction;
 
             var pedals = controls.Keyboard;
             pedals.Throttle = Ramp(pedals.Throttle, _throttle.IsPressed() ? tuning.keyboardThrottleLimit : 0f,

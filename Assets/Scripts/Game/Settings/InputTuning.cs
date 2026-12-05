@@ -16,6 +16,9 @@ namespace Ehliyet.Game.Settings
         [Tooltip("Klavyede gaz tuşunun verdiği en yüksek gaz (0..1).")]
         [Range(0f, 1f)] public float keyboardThrottleLimit = 0.35f;
 
+        [Header("Yokuş kaydırıcısı (klavye)")]
+        public float keyboardHillRate = 0.3f;
+
         [Header("Debriyaj")]
         [Tooltip("Basma hızı.")]
         public float clutchPressRate = 5f;

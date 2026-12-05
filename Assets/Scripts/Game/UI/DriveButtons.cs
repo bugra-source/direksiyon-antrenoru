@@ -30,6 +30,10 @@ namespace Ehliyet.Game.UI
         [SerializeField] private GameObject[] fullControlOnly;
         [Tooltip("Yalnız kolay şemada görünenler (hareket sürgüsü).")]
         [SerializeField] private GameObject[] assistOnly;
+        [Tooltip("Yokuş şemasında gizlenenler (direksiyon).")]
+        [SerializeField] private GameObject[] hiddenOnHill = new GameObject[0];
+        [Tooltip("Yalnız yokuş şemasında görünenler (kaydırıcı).")]
+        [SerializeField] private GameObject[] hillOnly = new GameObject[0];
 
         [Header("Renkler")]
         [SerializeField] private Color normalColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
@@ -46,6 +50,11 @@ namespace Ehliyet.Game.UI
                 item.SetActive(runner.Scheme == ControlScheme.Creep);
             foreach (var item in manualOnly)
                 item.SetActive(full && !automatic);
+            var hill = runner.Scheme == ControlScheme.Hill;
+            foreach (var item in hiddenOnHill)
+                item.SetActive(!hill);
+            foreach (var item in hillOnly)
+                item.SetActive(hill);
 
             foreach (var entry in gearButtons)
             {

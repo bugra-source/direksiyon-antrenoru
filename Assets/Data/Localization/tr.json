@@ -32,6 +32,35 @@
     "hud.gear_rejected": "Bu vitese şu an geçilemez.",
 
     "contact.cone": "Dubaya değdin!",
-    "contact.curb": "Kaldırıma değdin!"
+    "contact.curb": "Kaldırıma değdin!",
+
+    "nav.park": "Park'a geç",
+    "nav.hill": "Yokuşa geç",
+    "control.skip_wait": "Beklemeyi atla",
+
+    "hill.rpm_label": "Devir",
+
+    "hill.zone.hold": "TUT",
+    "hill.zone.prepare": "HAZIRLAN",
+    "hill.zone.bite": "KAVRAMA",
+    "hill.zone.move": "KALK",
+    "hill.zone.release": "BIRAK",
+
+    "hill.tip.hold": "Ayak frende, debriyaj basılı. Sağdaki kaydırıcıyı alttan yukarı sürükle.",
+    "hill.tip.prepare": "Gaz veriyorsun, fren hâlâ basılı. Yavaşça yukarı.",
+    "hill.tip.bite": "Debriyaj kavradı, araç duruyor. Devri izle.",
+    "hill.tip.move": "Araç kalkıyor. Parmağını burada tut.",
+    "hill.tip.release": "Debriyajı tamamen bıraktın.",
+
+    "hill.preparing": "Motor çalıştırılıyor…",
+    "hill.wait": "El freni kullanma. {0} saniye bekle.",
+    "hill.early": "Erken hareket ettin, sayım baştan: {0} saniye.",
+    "hill.go": "Şimdi kalk! Yavaşça yukarı sürükle.",
+    "hill.passed": "Başardın! Geri kaçırmadan kalktın.",
+    "hill.failed.rollback": "Fazla geri kaydı. Baştan'a dokun.",
+    "hill.failed.stalled": "Stop ettirdin, daha yavaş yükselt. Baştan'a dokun.",
+    "hill.failed.early_start": "Süre dolmadan kalktın. Baştan'a dokun.",
+    "hill.failed.handbrake": "El freni yasak. Baştan'a dokun.",
+    "hill.rollback": "Geri kayma: {0:0} / {1:0} cm"
   }
 }

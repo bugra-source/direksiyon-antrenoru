@@ -18,5 +18,21 @@ namespace Ehliyet.Game.Settings
 
         [Tooltip("Ortografik kameranın yerden yüksekliği (m).")]
         public float topDownHeight = 30f;
+
+        [Header("Yandan görünüm (yokuş)")]
+        [Tooltip("Görüş alanının sağında ve solunda bırakılan pay (m).")]
+        public float sideMargin = 0.6f;
+
+        [Tooltip("Ekranın sağında kaydırıcıya ayrılan oran (0..1).")]
+        [Range(0f, 0.4f)] public float sideRightInset = 0.16f;
+
+        [Tooltip("Başlangıçtaki yol yüzeyinin ekranın altından yüksekliği (0..1).")]
+        [Range(0.1f, 0.6f)] public float sideGroundFraction = 0.28f;
+
+        [Tooltip("Dar ekranda en küçük ortografik yarı boy (m).")]
+        public float sideMinHalfHeight = 2.4f;
+
+        [Tooltip("Kameranın yoldan yatay uzaklığı (m).")]
+        public float sideDistance = 20f;
     }
 }
