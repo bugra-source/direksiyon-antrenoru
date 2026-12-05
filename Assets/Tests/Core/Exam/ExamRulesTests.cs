@@ -54,7 +54,7 @@ namespace Ehliyet.Core.Tests.Exam
         public void HillScene_RejectsMismatchedArrays()
         {
             var json = TestData.ReadManeuverJson("hill-start")
-                .Replace("[0.60, 0.60, 0.60, 0.00,  0.00,  0.00]", "[0.60, 0.00]");
+                .Replace("[0.60, 0.60, 0.60, 0.00,  0.00,  0.00, 0.00]", "[0.60, 0.00]");
 
             Assert.Throws<DataException>(() => HillStartLoader.Load(json));
         }

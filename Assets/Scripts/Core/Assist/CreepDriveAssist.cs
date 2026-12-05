@@ -9,7 +9,7 @@ namespace Ehliyet.Core.Assist
     /// Araç fiziği değişmez; yardımcı yalnız sürücünün ayaklarını taklit eder.
     /// Yön değişiminde araç önce tam durur, sonra D/R seçilir.
     /// </summary>
-    public sealed class CreepDriveAssist
+    public sealed class CreepDriveAssist : IDriveAssist
     {
         private readonly CreepAssistDefinition _def;
         private float _integral;

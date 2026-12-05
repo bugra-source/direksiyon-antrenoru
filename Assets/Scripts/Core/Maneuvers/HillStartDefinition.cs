@@ -1,12 +1,16 @@
 namespace Ehliyet.Core.Maneuvers
 {
-    /// <summary>Tek yokuş kaydırıcısının düğüm noktaları (hepsi 0..1, aynı uzunlukta).</summary>
+    /// <summary>Tek yokuş kaydırıcısının düğüm noktaları (diziler aynı uzunlukta).</summary>
     public sealed class HillControlsDefinition
     {
         public float[] Slider { get; init; }
         public float[] Brake { get; init; }
         public float[] Clutch { get; init; }
-        public float[] Throttle { get; init; }
+        /// <summary>Gazın tutmaya çalıştığı motor devri (rad/s).</summary>
+        public float[] EngineSpeed { get; init; }
+        public float ThrottleGain { get; init; }
+        public float ThrottleIntegralGain { get; init; }
+        public float ThrottleLimit { get; init; }
         /// <summary>Bölge sınırları (artan): tut | hazırlan | kavrama | kalk | bırak.</summary>
         public float[] Zones { get; init; }
     }

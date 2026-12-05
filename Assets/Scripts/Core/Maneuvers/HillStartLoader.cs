@@ -34,7 +34,11 @@ namespace Ehliyet.Core.Maneuvers
                     Slider = r.ReadArray(controls, "slider", Dimension.Dimensionless, "controls"),
                     Brake = r.ReadArray(controls, "brake", Dimension.Dimensionless, "controls"),
                     Clutch = r.ReadArray(controls, "clutch", Dimension.Dimensionless, "controls"),
-                    Throttle = r.ReadArray(controls, "throttle", Dimension.Dimensionless, "controls"),
+                    EngineSpeed = r.ReadArray(controls, "engineSpeed", Dimension.AngularSpeed, "controls"),
+                    ThrottleGain = r.Read(controls, "throttleGain", Dimension.Dimensionless, "controls"),
+                    ThrottleIntegralGain =
+                        r.Read(controls, "throttleIntegralGain", Dimension.Dimensionless, "controls"),
+                    ThrottleLimit = r.Read(controls, "throttleLimit", Dimension.Dimensionless, "controls"),
                     Zones = r.ReadArray(controls, "zones", Dimension.Dimensionless, "controls"),
                 },
                 Params = r.Params,
@@ -53,11 +57,13 @@ namespace Ehliyet.Core.Maneuvers
 
             var c = d.Controls;
             var n = c.Slider.Length;
-            Check(n >= 2 && c.Brake.Length == n && c.Clutch.Length == n && c.Throttle.Length == n, label,
+            Check(n >= 2 && c.Brake.Length == n && c.Clutch.Length == n && c.EngineSpeed.Length == n, label,
                 "controls arrays must have the same length (>= 2)");
             Check(c.Slider[0] == 0f && c.Slider[n - 1] == 1f && Increasing(c.Slider), label,
                 "controls.slider must increase from 0 to 1");
-            Check(InUnit(c.Brake) && InUnit(c.Clutch) && InUnit(c.Throttle), label, "pedal values must be in [0, 1]");
+            Check(InUnit(c.Brake) && InUnit(c.Clutch), label, "pedal values must be in [0, 1]");
+            Check(c.ThrottleGain > 0f && c.ThrottleIntegralGain >= 0f && c.ThrottleLimit > 0f &&
+                  c.ThrottleLimit <= 1f, label, "throttle controller values are out of range");
             Check(c.Zones.Length == ZoneBoundaryCount && InUnit(c.Zones) && Increasing(c.Zones), label,
                 "controls.zones must be 4 increasing values in [0, 1]");
         }
