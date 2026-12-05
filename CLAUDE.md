@@ -1,13 +1,36 @@
 # CLAUDE.md — direksiyon-antrenoru
 
-Türkiye direksiyon (uygulama) sınavına hazırlayan 2D simülasyon/antrenör. Oyun değil, **sınav antrenörü**.
+Türkiye direksiyon (uygulama) sınavına hazırlayan simülasyon/antrenör. Oyun değil, **sınav antrenörü**.
+Sahne 3D (Universal 3D, URP); fizik, kural ve çarpışma hesabı Core'da 2D düzlemde.
+Arayüz/3D kararı: `docs/devir-notu-ek-arayuz-ve-3d.md` (eski notlarla çelişirse bu geçerli).
 Ana plan: `docs/yol-haritasi-4.md` · Özellik havuzu: `docs/yol-haritasi-4-ozellik-havuzu.md`
+
+## Ürün konsepti
+- **Açık dünya / açık yol simülasyonu yok.** "Sahneden sahneye atlama": her manevra ayrı, kısa bir sahne (paralel park, yokuş, L park, dar alanda geri dönüş / U dönüşü, ani fren).
+- "Sınav Günü" modu bu sahneleri sırayla zincirler (araç bilgisi → kalkış → yokuş → park → U dönüşü → ani fren → sonuç); geçişler sinematik kesme gibi. Akış veri dosyasındaki aşama listesidir.
+- Gerçek sınav trafikte ve rota üstündeki uygulama alanlarında yapılıyor. Uygulama metinlerinde "sınavın tamamı" denmez; "manevra alanları ve araç bilgisi provası" denir.
+- **İki görünüm, aynı mantık** (projeyi ayıran özellik):
+  - **Hoca modu:** üstten ortografik kamera, hayalet rota, doğru açı ipuçları.
+  - **Pratik / Sınav modu:** first-person kabin; sol, sağ ve iç ayna (ayrı kameralar, düşük çözünürlüklü RenderTexture). "Omuza bak" düğmesi; "Üstten bak" düğmesi (Sınav modunda kilitli). Gerçek sınavda geri kamera kapalı, park aynalarla yapılıyor.
+- Görünüm yalnız Game katmanında değişir; Core hangi kameranın açık olduğunu bilmez.
+- Akan trafik sahneleri (yayaya yol verme dahil) v1.1 sonrası; aynı Core ve sahne verisiyle.
+
+## Kullanıcı ve çalışma şekli
+- Buğra: tek kişilik indie geliştirici, Windows, Claude Code'da yeni ve öğrenerek ilerliyor.
+- Kullanıcıyla **Türkçe** konuş: kısa, önce cevap sonra gerekçe. Unity editöründe yapılacak işi numaralı adımlarla yaz; takılırsa ekran görüntüsü gönderir.
+- İddiaları doğrula, abartma; yanlış bir şey söylediysen açıkça düzelt.
+- Akış: **Plan modu → kullanıcı onayı → uygulama.** Her adım (ör. "bisiklet modeli") için yeni oturum.
+- Hata olunca önce sebebini açıkla, sonra düzelt.
+- Telefonda test geçtikten sonra commit + push (kullanıcı ister ya da onaylarsa).
+- Model: çoğu iş Sonnet 5.5; mimari, araç fiziği tasarımı ve büyük planlar Opus 5.5 ile (Plan modu).
+- Eklentiler/MCP: context7, code-review, code-simplifier. Unity MCP (CoplayDev "MCP for Unity") ilk sahne telefonda çalışınca eklenecek; ondan önce Unity editörüne erişim yok.
 
 Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları (sınıf, metot, değişken) İngilizce; yorumlar Türkçe olabilir.
 
 ## Teknoloji
-- Unity **6.3 LTS (6000.3.30f1)**, 2D (Universal 2D şablonu, URP), C#
-- Hedef: **Android** önce (Unity 6.3 en az Android 7.1 / API 25 destekler; Play Store hedef API'si 35+)
+- Unity **6.3 LTS (6000.3.30f1)**, **Universal 3D şablonu (URP)**, C#. (Gün 1'de 2D şablonla açılan proje 3D ile yeniden açılır.)
+- Görsel: sade şekiller (küp, silindir, düz renkler); kabin/sokak/park halindeki araçlar için ücretsiz düşük poligonlu paketler, **lisansı kontrol edilerek**.
+- Hedef: **Android** önce (Unity 6.3 en az Android 7.1 / API 25 destekler — Unity 6.3 belgesi. Play Store'un istediği hedef API 35+ **doğrulanmadı**, yayına yakın kontrol edilecek)
 - Editör: VS Code + "Unity" eklentisi (Microsoft) + Unity paketi "Visual Studio Editor" ≥ 2.0.20
 - Girdi: Input System paketi (çoklu dokunma: direksiyon + pedallar aynı anda)
 - Test: Unity Test Framework (NUnit), Edit Mode testleri
@@ -18,10 +41,15 @@ Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları (sınıf, metot, de�
 2. **İçerik veridir, kod değil.** Taşıt, manevra, sınav akışı, kurallar, araç bilgisi soruları ve ülke paketi veri dosyalarında (JSON). Yeni manevra/soru eklemek = yeni veri dosyası; kod değişikliği gerekmemeli.
 3. **Fizik ve kural mantığı saf C#.** `Ehliyet.Core` derlemesi `UnityEngine`'e referans vermez (`noEngineReferences: true`). Unity tarafı yalnızca girdi okur, Core'u çağırır, sonucu çizer/çalar.
 4. **Core'daki her davranış birim testli.** Yeni fizik/kural kodu testsiz birleştirilmez. Hata düzeltirken önce hatayı gösteren testi yaz.
-5. **Kendi basit araç modelimiz.** Unity'nin WheelCollider/araç fiziği ya da Rigidbody2D sürüş için kullanılmaz. Çarpışma sorgusu için Physics2D kullanılabilir ama aracı Core hareket ettirir.
-6. **Sınav kuralları tek dosyada.** Hata kodları, renk grubu (kırmızı/sarı/mavi) ve eşikler `rules.json`'da. Sınav sistemi değişirse yalnız bu dosya değişir.
+5. **Kendi basit araç modelimiz.** Unity'nin WheelCollider/araç fiziği, Rigidbody, Physics ve Physics2D sürüş ya da çarpışma için kullanılmaz. Çarpışma Core'da kendi geometrimizle: 2D düzlemde OBB/çokgen kesişimi (ayırıcı eksen testi), birim testli. Aracı Core hareket ettirir; Unity yalnız sonucu çizer.
+6. **Sınav kuralları tek dosyada.** Hata kodları, renk grubu (kırmızı/sarı/mavi) ve eşikler `rules.json`'da. Sınav sistemi değişirse yalnız bu dosya değişir. Puan ya da ağırlık yok, **hata sayımı** var: 1 kırmızı, 2 sarı (aynı sarının iki kez yapılması dahil) ya da 5 mavi sınavı bitirir. Bu eşikler de koda değil `rules.json`'a yazılır.
 7. **Telif/marka:** Gerçek araç markası, MEB logosu, resmî formun birebir kopyası yok. Kriterler kendi cümlelerimizle.
-8. **Doğrulanmamış resmî bilgi "doğrulanacak" diye işaretlenir.** `rules.json`'da her kuralın `source` ve `verified` alanı olur.
+8. **Kamera modları soyut.** Game katmanında ortak bir kamera modu arayüzü (üstten, kabin, ayna kameraları, omuz bakışı). Yeni görünüm eklemek mevcut sürüş kodunu değiştirmemeli. Aynalar düşük çözünürlüklü; performans telefonda ölçülür (bkz. "Performans ve kalibrasyon").
+9. **Her resmî bilginin durumu yazılır.** `rules.json`'da her kuralın `source` (kaynak) ve `status` alanı olur. `status` şu üç değerden biridir:
+   - `dogrulandi`: güncel resmî metinde görüldü
+   - `eski_metin`: yalnız eski resmî metinde (ör. 2018 kılavuzu) görüldü, güncel metinle karşılaştırılmadı
+   - `dogrulanamadi`: yalnız ikincil kaynakta var ya da hiç bulunamadı
+   Kırmızı hata listesi ve araç bilgisi soruları Ek-4 formu incelenince doldurulacak; o zamana kadar tahminle kural yazma.
 
 ## Mimari ve klasörler
 ```
@@ -30,16 +58,19 @@ Assets/
     Core/            Ehliyet.Core.asmdef      — saf C#, UnityEngine yok
       Vehicles/      IVehicle, VehicleDefinition, BicycleModel (Ackermann), Engine, Clutch, Gearbox (Manual/Automatic)
       Maneuvers/     ManeuverDefinition, ManeuverSession, başarı kriterleri
-      Exam/          ExamFlow (aşama listesi), ExamRules, ErrorRecord, Scorer
+      Geometry/      Vector2D, OBB, Polygon, çarpışma sorguları (SAT)
+      Exam/          ExamFlow (aşama listesi), ExamRules, ErrorRecord, Scorer, bakış kaydı (ayna/omuz)
       Localization/  ILocalizer (anahtar → metin), basit JSON tabanlı uygulama
       Data/          JSON → model dönüştürücüler (veri modelleri burada)
     Game/            Ehliyet.Game.asmdef      — Unity tarafı (MonoBehaviour, görsel, ses, titreşim, girdi)
+      Cameras/       ICameraMode, TopDownCamera (ortografik), CabinCamera, MirrorCameras, ShoulderLook
+      UI/            sürüş ekranı (direksiyon, pedallar, vites, sinyal), menüler
   Tests/
     Core/            Ehliyet.Core.Tests.asmdef — Edit Mode, yalnız Editor platformu, nunit referansı
   Data/              (Resources altında veya TextAsset referansıyla yüklenir)
     Countries/TR/
       country.json        trafik yönü (sağ), direksiyon tarafı (sol), birimler, dil, sınav akışları
-      rules.json          hata kodları, renk grubu, eşikler, kaynak, doğrulandı mı
+      rules.json          hata kodları, renk grubu, eşikler (1 kırmızı / 2 sarı / 5 mavi), source, status
       vehicles/b-manual.json, b-automatic.json
       maneuvers/parallel-park.json, hill-start.json
       exam-flows/b.json   Sınav Günü aşama sırası
@@ -54,20 +85,44 @@ docs/                yol haritaları, doğrulama notları
 - Core zamanı dışarıdan alır: `Step(float dt, Inputs inputs)`. `Time.deltaTime` Game tarafında okunur. Rastgelelik gerekirse tohumlu ve dışarıdan verilir (testler belirlenimci olsun).
 - JSON ayrıştırma: `com.unity.nuget.newtonsoft-json` paketi (Core asmdef'te `overrideReferences` ile `Newtonsoft.Json.dll`). Android'de `StreamingAssets` yerine TextAsset kullan (doğrudan dosya okuma çalışmaz).
 
+## Arayüz (referans: Design sayfası, 3 ekran, yatay 844×390)
+- Ana menü: solda "Sınava hazır ol.", Manuel/Otomatik seçici, Ayarlar, İlerleme; sağda 2×2 kart: Hoca (önerilen), Pratik, Sınav, Sınav Günü (kilitli).
+- Sürüş ekranı: sol alt direksiyon (kabinde simit sürüklenerek çevrilir), sağ alt debriyaj/fren/gaz (basılma oranı görünür), sağ üst sinyaller/dörtlü/el freni, vites şeridi 1/N/R, üst orta hız + devir + vites, hoca balonu, sol üst duraklat + manevra adı.
+- Stil: koyu lacivert zemin, amber vurgu `#FBBF24`; hata renkleri sınavdaki gibi mavi/sarı/kırmızı.
+- Otomatikte debriyaj ve devir gizli, vites D/N/R/P. Solak ayarında yerleşim aynalanır. Dokunma hedefi en az 44 px. Metinler dil dosyasında.
+- Reklam SDK'sı ve üyelik prototipe girmez (talep testinden sonra).
+
 ## Fizik modeli (özet, ayrıntı yol haritasında)
 - Araç: bisiklet modeli; dingil mesafesi, azami direksiyon açısı, boyutlar taşıt verisinden.
 - Motor: rölanti ~800 dev/dk; manuelde yük altında ~500'ün altı → stop.
 - Debriyaj: 0 (basılı) → 1 (bırakılmış), kavrama noktası bölgesi; iletilen tork = kavrama × motor torku.
 - Otomatik: D'de rölantide sürünme, stop yok; frenden gaza geçişte geri kayma.
-- Yokuş: eğim kuvveti geri çeker; geri kayma mesafesi ölçülür (eşik `rules.json`'da).
+- Yokuş: eğim kuvveti geri çeker; geri kayma mesafesi ölçülür (eşik `rules.json`'da). Yokuşta durduktan sonra **30 sn bekleme** var ve bu sırada **el freni kullanmak yasak**; araç pedallarla (manuelde fren/debriyaj, otomatikte fren) tutulur. Süre ve yasak da `rules.json`'da.
 - Bu sabitlerin hepsi veri dosyasında ayarlanabilir; koda sabit sayı gömme.
 
+## Performans ve kalibrasyon
+Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçerek Claude Code ayarlar.
+- **Hedef:** orta seviye Android telefonda sabit **30 fps**, `Application.targetFrameRate = 30`.
+- **Fizik sabit adımda:** Core 50 Hz sabit adımla çalışır (biriktirici ile, `Step(0.02f, inputs)`), çizimden bağımsız. FPS düşse de sürüş ve puanlama aynı sonucu verir.
+- **URP:** mobil profil; gölge kapalı ya da çok hafif, ışık baked, post-processing kapalı.
+- **Aynalar:** düşük çözünürlüklü RenderTexture (başlangıç **256×128**), her karede değil **20–30 Hz** yenilenir, kısa far clip; ayna kameralarında gölge ve post-processing kapalı.
+- **Sahne:** düşük poligon, ortak materyal, az doku; kabin ve sokak sade.
+- **Değerler koda gömülmez:** fps hedefi, ayna çözünürlüğü, yenileme hızı, far clip vb. bir `PerformanceSettings` ScriptableObject'te (ya da veri dosyasında) tutulur.
+
+**Kalibrasyon (Gün 5):**
+1. Önce aynasız kabini telefonda çalıştır; fps ve ısınmayı ölç (en az 10 dk sürüş).
+2. Aynaları tek tek ekle (sol, sağ, iç); her eklemeden sonra tekrar ölç.
+3. Bütçe aşılırsa sırayla düşür: ayna yenileme hızı → ayna çözünürlüğü → çizim mesafesi. Değerleri yalnız `PerformanceSettings`'te değiştir.
+4. Sonuçları `docs/performans-notlari.md`'ye yaz: telefon modeli, ayarlar, ortalama/en düşük fps, ısınma, tarih.
+5. Mümkünse düşük model bir telefonda da dene (arkadaş/aile telefonu); gerekirse "düşük" kalite profili ekle.
+
 ## Komutlar
+- Proje klasörü: `C:\Dev\direksiyon-antrenoru` (Windows, OneDrive dışında). Komutlar PowerShell.
 - Testler (Unity kapalıyken, proje kökünde):
-  `"<Unity yolu>" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml -logFile -`
+  `& "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml -logFile -`
   Unity açıkken: Window › General › Test Runner › EditMode › Run All.
 - Derleme: File › Build Profiles › Android › Build And Run (telefon USB ile bağlı, USB hata ayıklama açık).
-- Claude Code Unity editörünü göremez; sahne/inspector işleri için kullanıcıya adım yaz. (Unity MCP ilk sahne telefonda çalıştıktan sonra eklenecek.)
+- Kod Claude Code ile VS Code'da, yerelde yazılır. Claude Code Unity editörünü göremez; sahne/inspector işleri için kullanıcıya adım yaz. (Unity MCP ilk sahne telefonda çalıştıktan sonra eklenecek.)
 
 ## Çalışma şekli
 - Küçük adımlar: her adımın sonunda Unity'de derlenir, testler geçer, commit atılır.
@@ -77,5 +132,11 @@ docs/                yol haritaları, doğrulama notları
 - Sahne ve prefab dosyalarını (YAML) elle düzenleme; Unity'de yapılacak işi kullanıcıya adım adım yaz.
 
 ## Durum
-- Gün 1: kurulum, iskelet, Git/GitHub, telefonda boş sahne.
-- Sıradaki (Gün 2): paralel park — taşıt/manevra soyutlaması, bisiklet modeli, direksiyon, dubalar, çarpışma.
+- Gün 1 (4 Ara): 2D şablonla proje, VS Code, Git/GitHub, Android ayarları, telefonda ilk derleme tamam.
+- Gün 1b: proje **Universal 3D (URP)** ile yeniden açılır (`docs/gun-1-adimlar.md`, Gün 1b bölümü).
+- Hafta 1 planı:
+  - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
+  - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
+  - Gün 4: Kontroller — direksiyon, pedallar, vites, sinyal (çoklu dokunma)
+  - Gün 5: Paralel park puanlaması + kabin kamerası ve aynalar + telefonda performans testi
+  - Gün 6–7: Ses, "his" ayarı, video çekimi (talep testi)
