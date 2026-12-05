@@ -64,7 +64,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
             var l = Layout();
             Assert.That(l.Curb.Center.Y, Is.LessThan(-l.BayWidth));
             Assert.That(l.Curb.Center.Y + l.Curb.HalfWidth, Is.EqualTo(-l.BayWidth).Within(1e-4f));
-            Assert.That(l.Curb.HalfLength * 2f, Is.EqualTo(30f).Within(1e-3f));
+            Assert.That(l.Curb.HalfLength * 2f, Is.EqualTo(40f).Within(1e-3f));
         }
 
         [Test]

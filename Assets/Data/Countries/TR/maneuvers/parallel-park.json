@@ -15,7 +15,7 @@
   "curb": {
     "width":  { "value": 0.30, "unit": "m", "source": "Tipik bordür taşı genişliği (görsel)", "status": "tahmin" },
     "height": { "value": 0.15, "unit": "m", "source": "Tipik kaldırım yüksekliği (görsel)", "status": "tahmin" },
-    "length": { "value": 30,   "unit": "m", "source": "Sahne boyunca uzanan kaldırım", "status": "tahmin" }
+    "length": { "value": 40,   "unit": "m", "source": "Sahne boyunca uzanan kaldırım", "status": "tahmin" }
   },
 
   "road": {
