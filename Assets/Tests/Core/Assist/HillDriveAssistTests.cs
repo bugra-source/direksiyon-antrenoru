@@ -133,6 +133,29 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(-_lowest, Is.GreaterThan(0.5f));
         }
 
+        [TestCase(0f, 0f)]
+        [TestCase(0f, 0.5f)]
+        [TestCase(0f, 1f)]
+        [TestCase(0.3f, 1f)] // kavrama bölgesinin başı
+        public void PressedClutch_NeverDrives_AndTheCarRollsBack(float clutch, float gas)
+        {
+            _clutch = clutch;
+            _gas = gas;
+            _brake = false;
+            var highestEngagement = 0f;
+            var highestSpeed = 0f;
+            for (int i = 0; i < 150; i++)
+            {
+                Run(Dt);
+                highestEngagement = Math.Max(highestEngagement, _car.State.ClutchEngagement);
+                highestSpeed = Math.Max(highestSpeed, _car.State.Speed);
+            }
+
+            Assert.That(highestEngagement, Is.EqualTo(0f).Within(1e-4f));
+            Assert.That(highestSpeed, Is.LessThanOrEqualTo(0f));
+            Assert.That(Distance, Is.LessThan(-1f));
+        }
+
         [TestCase(2f)]
         [TestCase(3f)]
         [TestCase(5f)]

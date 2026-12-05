@@ -43,6 +43,10 @@
     "hill.clutch_pressed": "BASILI",
     "hill.bite": "KAVRAMA",
     "hill.bite_lamp": "KAVRADI",
+    "hill.diag.line": "Debriyaj pedalı %{0} basılı · kavrama %{1} · araç {2}",
+    "hill.diag.forward": "ileri gidiyor",
+    "hill.diag.back": "geri kayıyor",
+    "hill.diag.still": "duruyor",
     "control.brake_pressed": "FREN BASILI",
     "control.brake_released": "Fren bırakıldı",
 
