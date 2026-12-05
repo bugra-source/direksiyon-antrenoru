@@ -103,7 +103,7 @@ docs/                yol haritaları, doğrulama notları
     - Üstte ayrı **yönerge şeridi** (sayaç, ipucu, geri kayma, atla); altta **ibreli devir çubuğu** (stop bölgesi, kalkış devri çentiği, debriyaj tork iletince KAVRADI ışığı).
     - 30 sn bekleme ilk denemede tam (sınav kuralı); tekrarda "Beklemeyi atla". **Otomatik yokuş şimdilik yok.**
     - **Motor sesi** (yalnız yokuş sahnesi): döngü `EngineLoopSynth` ile açılışta üretilir (hazır kayıt yok); perde devre bağlı, kavramada hafif çökme, stop'ta kesilme. Ayarlar `Assets/Data/Audio/engine-sound.json`.
-    - Bilinen sınır: gaz kaydırıcısı yarıdan yukarıdayken debriyajı ani bırakmak stop ettirmez (modelde patinaj yok).
+    - Bilinen sınır: gaz kaydırıcısı yüksekken (0,8 ve üstü; 0,32 ve 0,5'te stop ediyor) debriyajı ani bırakmak stop ettirmez (modelde patinaj yok).
   - **Tam kontrol** (`pedals`: tüm pedallar, vites, marş, el freni) — **ileride**: sınava manuel hazırlanan kullanıcı için gerekli. Kod duruyor, menüler gelince ayar olacak; şimdilik yalnız `SimulationRunner.fullControl`.
 - Sürüş ekranının kalanı (ileride): sinyaller/dörtlü, üst orta hız + devir + vites, hoca balonu, sol üst duraklat + manevra adı.
 - Stil: koyu lacivert zemin, amber vurgu `#FBBF24`; hata renkleri sınavdaki gibi mavi/sarı/kırmızı.
@@ -166,7 +166,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - **Push yok:** kullanıcı söyleyene kadar yerel commit'ler (yokuş 1–6 ve sonrası) push edilmez.
 - **Yokuş gerçekçilik turu (5 Ara) — AŞAMA: tanı ve plan sunuldu, onay bekleniyor; kod değişmedi.** Telefonda "gerçeğe yeterince benzemiyor" bulundu.
   - İstenen: (1) debriyaj tam basılıyken araç tırmanmasın, geri kaysın; (2) gazsız kavramada yokuş çıkılamasın; (3) yüksek gazla ani bırakış sarsıntı/patinaj/devir düşüşü ya da stop; (4) ses: devre bağlı perde, yükte devir düşüşü ve titreme, kavrama anı, stopta sarsıntı, marş.
-  - Tanı: (1) Core'da ve editörde tam girdi yolunda **tekrarlanamadı** (duran araç 3 sn'de ~7 m geri kayıyor); olası açıklama: hareketteyken basınca momentumla ~3,5 s / ~5 m daha çıkması. Kullanıcıdan senaryo bekleniyor. (2) doğrulandı: rölanti regülatörü (60 Nm) %7'de aracı gazsız çıkarıyor; ~30–32 Nm'de çıkamıyor ama düzde gazsız sürünme de stop'a dönüyor (ayar gerekli). (3) doğrulandı: gaz kaydırıcısı ≥0,8'de ani bırakış stop etmiyor, ~8 m/s² ile fırlıyor (çekiş sınırı yok).
+  - Tanı: (1) Core'da ve editörde tam girdi yolunda **tekrarlanamadı** (duran araç 5 sn'de ~7 m geri kayıyor); olası açıklama: hareketteyken basınca momentumla ~3,5 s / ~5 m daha çıkması. Kullanıcıdan senaryo bekleniyor. (2) doğrulandı: rölanti regülatörü (60 Nm) %7'de aracı gazsız çıkarıyor; ~30–32 Nm'de çıkamıyor ama düzde gazsız sürünme de stop'a dönüyor (ayar gerekli). (3) doğrulandı: gaz kaydırıcısı ≥0,8'de ani bırakış stop etmiyor, ~8 m/s² ile fırlıyor (çekiş sınırı yok).
   - Plan (her biri ayrı commit, testli): 1) ekranda tanı satırı + tahrik testleri, 2) rölanti torku ayarı, 3) çekiş sınırı + patinaj + sarsıntı, 4) ses ve sarsıntı efektleri + marş, 5) telefonda deneme. Push yok.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
