@@ -23,7 +23,8 @@ Ana plan: `docs/yol-haritasi-4.md` · Özellik havuzu: `docs/yol-haritasi-4-ozel
 - Hata olunca önce sebebini açıkla, sonra düzelt.
 - Telefonda test geçtikten sonra commit + push (kullanıcı ister ya da onaylarsa).
 - Model: çoğu iş Sonnet 5.5; mimari, araç fiziği tasarımı ve büyük planlar Opus 5.5 ile (Plan modu).
-- Eklentiler/MCP: context7, code-review, code-simplifier. Unity MCP (CoplayDev "MCP for Unity") ilk sahne telefonda çalışınca eklenecek; ondan önce Unity editörüne erişim yok.
+- Eklentiler/MCP: context7, code-review, code-simplifier, **Unity MCP** (CoplayDev "MCP for Unity" v10.0.0, Unity'de kurulu). Sunucu HTTP: `http://127.0.0.1:8080/mcp`; Claude Code kaydı proje kökündeki `.mcp.json`'da (`UnityMCP`). Unity açık ve sunucu çalışırken Claude Code sahne/inspector işlerini MCP ile yapabilir; sahne/prefab YAML'ı yine elle düzenlenmez.
+  - Dikkat: MCP for Unity'nin "Configure" düğmesi kaydı `~/.claude.json`'da `C:/Dev/...` (büyük C) anahtarına yazıyor; VS Code oturumu projeyi `c:/Dev/...` olarak açtığı için o kayıt görünmüyor. Bu yüzden kayıt `.mcp.json`'da tutulur.
 
 Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları (sınıf, metot, değişken) İngilizce; yorumlar Türkçe olabilir.
 
@@ -128,7 +129,8 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   `& "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml -logFile -`
   Unity açıkken: Window › General › Test Runner › EditMode › Run All.
 - Derleme: File › Build Profiles › Android › Build And Run (telefon USB ile bağlı, USB hata ayıklama açık).
-- Kod Claude Code ile VS Code'da, yerelde yazılır. Claude Code Unity editörünü göremez; sahne/inspector işleri için kullanıcıya adım yaz. (Unity MCP ilk sahne telefonda çalıştıktan sonra eklenecek.)
+- Batchmode testleri yalnız Unity kapalıyken çalışır; Unity MCP ise Unity açıkken çalışır. Unity açıksa testleri MCP üzerinden ya da kullanıcı Test Runner'dan çalıştırır.
+- Kod Claude Code ile VS Code'da, yerelde yazılır. Unity açıkken editöre Unity MCP ile erişilir; MCP bağlı değilse (`claude mcp list`'te UnityMCP ✔ değilse) sahne/inspector işleri için kullanıcıya numaralı adım yaz.
 
 ## Çalışma şekli
 - Küçük adımlar: her adımın sonunda Unity'de derlenir, testler geçer, commit atılır.
