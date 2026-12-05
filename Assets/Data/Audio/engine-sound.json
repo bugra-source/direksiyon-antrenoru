@@ -1,0 +1,31 @@
+{
+  "id": "engine-sound",
+
+  "loop": {
+    "baseSpeed":     { "value": 1500, "unit": "rpm",   "source": "Üretilen döngünün temsil ettiği devir; pitch = 1 bu devirde (ayar değeri)", "status": "tahmin" },
+    "firingsPerRev": { "value": 2,    "unit": "ratio", "source": "Dört silindir, dört zaman: devir başına 2 ateşleme", "status": "tahmin" },
+    "duration":      { "value": 1,    "unit": "s",     "source": "Döngü uzunluğu (ayar değeri)", "status": "tahmin" },
+    "harmonics":     { "value": [[0.5, 0.35], [1, 0.6], [2, 1.0], [3, 0.75], [4, 0.55], [6, 0.35], [8, 0.25], [12, 0.18], [16, 0.12]], "unit": ["ratio", "ratio"], "source": "[ateşleme frekansının katı, genlik]; telefon hoparlörü için üst harmonikler güçlü (ayar değeri)", "status": "tahmin" },
+    "noise":         { "value": 0.12, "unit": "ratio", "source": "Hışırtı genliği (ayar değeri)", "status": "tahmin" },
+    "peak":          { "value": 0.8,  "unit": "ratio", "source": "Döngünün tepe genliği (ayar değeri)", "status": "tahmin" },
+    "seed":          { "value": 7,    "unit": "ratio", "source": "Hışırtı için sabit tohum: her açılışta aynı ses", "status": "tahmin" }
+  },
+
+  "play": {
+    "minPitch":    { "value": 0.3,  "unit": "ratio", "source": "En düşük perde katsayısı (ayar değeri)", "status": "tahmin" },
+    "maxPitch":    { "value": 3.0,  "unit": "ratio", "source": "En yüksek perde katsayısı (ayar değeri)", "status": "tahmin" },
+    "quietSpeed":  { "value": 800,  "unit": "rpm",   "source": "Bu devirde ses en kısık (ayar değeri)", "status": "tahmin" },
+    "loudSpeed":   { "value": 3500, "unit": "rpm",   "source": "Bu devirde ses en yüksek (ayar değeri)", "status": "tahmin" },
+    "quietVolume": { "value": 0.45, "unit": "ratio", "source": "Rölanti ses düzeyi (ayar değeri)", "status": "tahmin" },
+    "loudVolume":  { "value": 0.9,  "unit": "ratio", "source": "Yüksek devir ses düzeyi (ayar değeri)", "status": "tahmin" },
+    "startFade":   { "value": 0.2,  "unit": "s",     "source": "Motor çalışınca sesin gelme süresi (ayar değeri)", "status": "tahmin" },
+    "cutFade":     { "value": 40,   "unit": "ms",    "source": "Stop'ta sesin kesilme süresi; tıkırtı olmayacak kadar (ayar değeri)", "status": "tahmin" }
+  },
+
+  "bite": {
+    "pitchDip":       { "value": 0.10, "unit": "ratio", "source": "Debriyaj yük bindirince perde düşüşü (ayar değeri)", "status": "tahmin" },
+    "fullEngagement": { "value": 0.07, "unit": "ratio", "source": "Bu kavrama oranında çökme tam (%7 yokuşta tutma noktası)", "status": "tahmin" },
+    "fadeSpeed":      { "value": 6,    "unit": "kmh",   "source": "Araç bu hıza gelince çökme biter (ayar değeri)", "status": "tahmin" },
+    "response":       { "value": 120,  "unit": "ms",    "source": "Çökmenin yumuşama süresi (ayar değeri)", "status": "tahmin" }
+  }
+}
