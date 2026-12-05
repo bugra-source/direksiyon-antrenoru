@@ -15,6 +15,19 @@ namespace Ehliyet.Game.Settings
         [Tooltip("Tek karede işlenecek en uzun süre (s); takılmadan sonra 'sarmalı' önler.")]
         public float maxFrameDelta = 0.1f;
 
+        [Header("Aynalar")]
+        public bool leftMirrorEnabled = true;
+        public bool rightMirrorEnabled;
+        public bool interiorMirrorEnabled;
+        [Tooltip("Her aynanın en çok yenilenme sıklığı (Hz).")]
+        public float mirrorRefreshHz = 20f;
+        [Tooltip("Bir karede en çok çizilen ayna sayısı.")]
+        public int maxMirrorRendersPerFrame = 2;
+        public Vector2Int sideMirrorSize = new Vector2Int(256, 128);
+        public Vector2Int interiorMirrorSize = new Vector2Int(256, 64);
+        [Tooltip("Ayna kameralarının görüş uzaklığı (m).")]
+        public float mirrorFarClip = 40f;
+
         [Header("Telefon ölçümü (geliştirici; yayında kapalı)")]
         [Tooltip("Açıksa hoca gösterimi arka arkaya oynar, logcat'e PERF satırları yazılır, ekran kapanmaz.")]
         public bool perfLoop;

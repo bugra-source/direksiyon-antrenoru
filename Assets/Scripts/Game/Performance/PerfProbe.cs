@@ -18,6 +18,7 @@ namespace Ehliyet.Game.Performance
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private PerformanceSettings performance;
         [SerializeField] private ViewController view;
+        [SerializeField] private MirrorRenderer mirrors;
         [Tooltip("Tekrar tekrar oynatılacak girdi kaydı.")]
         [SerializeField] private TextAsset demoJson;
 
@@ -26,6 +27,7 @@ namespace Ehliyet.Game.Performance
         private float _pause;
         private float _elapsed;
         private float _reportLeft;
+        private int _mirrorRenders;
 
         private void Start()
         {
@@ -69,10 +71,13 @@ namespace Ehliyet.Game.Performance
             if (_reportLeft > 0f) return;
             _reportLeft += performance.perfReportSeconds;
 
+            var renders = mirrors.RenderCount - _mirrorRenders;
+            _mirrorRenders = mirrors.RenderCount;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "PERF t={0:F0} avg={1:F1} worst1s={2:F1} p99ms={3:F1} view={4}",
+                "PERF t={0:F0} avg={1:F1} worst1s={2:F1} p99ms={3:F1} view={4} mirrors={5} mirrorHz={6:F1}",
                 _elapsed, _stats.AverageFps, _stats.WorstSecondFps, _stats.Percentile99Ms,
-                view != null && view.IsCabin ? "cabin" : "top"));
+                view != null && view.IsCabin ? "cabin" : "top", mirrors.ActiveNames,
+                renders / performance.perfReportSeconds));
             _stats.Reset();
         }
     }
