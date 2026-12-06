@@ -101,6 +101,7 @@ Kullanıcı onayıyla ilerlendi; push bu oturumun sonunda, eşikler geçince yap
 - **Çizim yöntemi:** `RenderPipeline.SubmitRenderRequest` + `SingleCameraRequest` (URP 6000.3'te `unity_reflect` ile doğrulandı), yedeğe gerek kalmadı. Ayna zamanlayıcısı: her ayna en çok 20 Hz, karede en çok 2.
 - **Zamanlayıcı adaletsizliği:** testte yakalandı (kapasite yetmeyince eşitlikte hep ilk ayna seçiliyordu); öncelik "en uzun süredir çizilmeyen" olarak düzeltildi.
 - **Kalite seviyesi** Yüksek'te bırakıldı (bkz. performans notları).
+- **Omuza bak aç/kapa (kullanıcı isteği, sonradan):** "basılı tut" yerine dokun-aç / dokun-kapa (kullanıcı "kelebek (yan) aynalara bakmak için basılı tut yerine aç/kapa daha iyi" dedi; ben bunu omuz düğmeleri olarak yorumladım, yanlışsa söylenecek). Aktif düğme beyaz; öbür yana dokunmak doğrudan geçirir; görünüm değişince öne bakılır. Basılı tutma `shoulderLookToggle = false` ile duruyor.
 - **Baş dönünce aynalar gizlenir** (15° üstünde); `GlanceStarted/GlanceEnded` olayı bırakıldı, bakış kaydı henüz yok.
 - **Düğme yerleşimi:** "Sol omuz · Üstten bak · Sağ omuz" alt sırada, "Bitirdim / Hoca göstersin"in üstünde. Telefonda elle denenmedi.
 

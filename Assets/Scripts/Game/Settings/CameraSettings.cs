@@ -31,6 +31,9 @@ namespace Ehliyet.Game.Settings
         public Color cabinSkyColor = new Color(0.45f, 0.58f, 0.72f, 1f);
 
         [Header("Omuza bak")]
+        [Tooltip("Açıksa dokununca bakar, tekrar dokununca öne döner; kapalıysa basılı tutulduğu sürece bakar.")]
+        public bool shoulderLookToggle = true;
+
         [Tooltip("Düğmeye basılıyken başın dönüş açısı (derece).")]
         [Range(30f, 150f)] public float shoulderLookAngle = 110f;
 

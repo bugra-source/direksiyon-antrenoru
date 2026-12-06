@@ -9,7 +9,8 @@ namespace Ehliyet.Game.Cameras
     public enum ShoulderSide { Left, Right }
 
     /// <summary>
-    /// "Sol omuz" / "Sağ omuz" düğmeleri: basılı tutulunca baş o yana döner, bırakılınca öne döner.
+    /// "Sol omuz" / "Sağ omuz" düğmeleri: dokununca baş o yana döner, tekrar dokununca öne döner
+    /// (<see cref="Settings.CameraSettings.shoulderLookToggle"/> kapalıysa basılı tutulduğu sürece).
     /// Baş dönünce aynalar görüş dışıdır (çizilmez). Başlangıç ve bitiş olayları ileride bakış
     /// kaydına (ayna / omuz kontrolü) bağlanır; sürüş kodu bu sınıfı bilmez.
     /// </summary>
@@ -20,8 +21,14 @@ namespace Ehliyet.Game.Cameras
         [SerializeField] private CameraRig rig;
         [SerializeField] private HoldButton leftButton;
         [SerializeField] private HoldButton rightButton;
+        [Tooltip("Bakılan yanın düğmesi bu renge döner.")]
+        [SerializeField] private Color activeColor = Color.white;
 
+        private readonly ShoulderToggle _toggle = new ShoulderToggle();
         private HeadTurn _turn;
+        private Graphic _leftGraphic;
+        private Graphic _rightGraphic;
+        private Color _normalColor;
         private bool _leftHeld;
         private bool _rightHeld;
 
@@ -39,6 +46,9 @@ namespace Ehliyet.Game.Cameras
             leftButton.GetComponentInChildren<Text>().text = runner.Localizer.Get("view.shoulder_left");
             rightButton.GetComponentInChildren<Text>().text = runner.Localizer.Get("view.shoulder_right");
             _turn = new HeadTurn(rig.Settings.shoulderLookAngle, rig.Settings.shoulderLookSpeed);
+            _leftGraphic = leftButton.GetComponent<Graphic>();
+            _rightGraphic = rightButton.GetComponent<Graphic>();
+            _normalColor = _leftGraphic.color;
             view.Changed += ApplyView;
             ApplyView();
         }
@@ -51,6 +61,7 @@ namespace Ehliyet.Game.Cameras
         // Düğmeler yalnız kabin görünümünde; üstten bakışa geçince baş öne döner.
         private void ApplyView()
         {
+            _toggle.Clear(); // üstten bakışa geçince (ya da kabine dönünce) öne bakılır
             leftButton.gameObject.SetActive(view.IsCabin);
             rightButton.gameObject.SetActive(view.IsCabin);
         }
@@ -60,8 +71,21 @@ namespace Ehliyet.Game.Cameras
             var cabin = view.CabinMode;
             if (cabin == null) return;
 
-            var left = leftButton.IsHeld;
-            var right = rightButton.IsHeld;
+            bool left, right;
+            if (rig.Settings.shoulderLookToggle)
+            {
+                if (leftButton.TryConsumeTap()) _toggle.Tap(ShoulderSide.Left);
+                if (rightButton.TryConsumeTap()) _toggle.Tap(ShoulderSide.Right);
+                left = _toggle.Active == ShoulderSide.Left;
+                right = _toggle.Active == ShoulderSide.Right;
+            }
+            else
+            {
+                left = leftButton.IsHeld;
+                right = rightButton.IsHeld;
+            }
+            _leftGraphic.color = left ? activeColor : _normalColor;
+            _rightGraphic.color = right ? activeColor : _normalColor;
             if (left != _leftHeld) Notify(ShoulderSide.Left, left);
             if (right != _rightHeld) Notify(ShoulderSide.Right, right);
             _leftHeld = left;
