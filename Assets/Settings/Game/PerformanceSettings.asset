@@ -15,3 +15,14 @@ MonoBehaviour:
   targetFrameRate: 30
   fixedStep: 0.02
   maxFrameDelta: 0.1
+  leftMirrorEnabled: 1
+  rightMirrorEnabled: 1
+  interiorMirrorEnabled: 0
+  mirrorRefreshHz: 20
+  maxMirrorRendersPerFrame: 2
+  sideMirrorSize: {x: 256, y: 128}
+  interiorMirrorSize: {x: 256, y: 64}
+  mirrorFarClip: 40
+  perfLoop: 0
+  perfReportSeconds: 10
+  perfLoopPause: 2
