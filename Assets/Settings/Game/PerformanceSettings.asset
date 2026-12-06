@@ -17,7 +17,7 @@ MonoBehaviour:
   maxFrameDelta: 0.1
   leftMirrorEnabled: 1
   rightMirrorEnabled: 1
-  interiorMirrorEnabled: 0
+  interiorMirrorEnabled: 1
   mirrorRefreshHz: 20
   maxMirrorRendersPerFrame: 2
   sideMirrorSize: {x: 256, y: 128}
