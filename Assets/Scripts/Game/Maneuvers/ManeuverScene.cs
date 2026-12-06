@@ -35,6 +35,12 @@ namespace Ehliyet.Game.Maneuvers
 
         public virtual IRoadGrade Road => FlatRoad.Instance;
 
+        /// <summary>Deneme sonuçlandı (başarıyla ya da başarısızlıkla); sınav sonuç paneli için.</summary>
+        public virtual bool IsAttemptEnded => false;
+
+        /// <summary>Manevra tamamlandı (park: "Bitirdim", yokuş: kalkış).</summary>
+        public virtual bool IsAttemptComplete => false;
+
         /// <summary>Temas çerçevesinin zeminden yüksekliği (kaldırımın üstünde görünsün).</summary>
         public virtual float ContactFrameHeight => 0f;
 

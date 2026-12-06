@@ -33,6 +33,12 @@
 
 
     "menu.back": "Menü",
+    "result.passed": "GEÇTİ",
+    "result.failed": "KALDI",
+    "result.reason.limit_exceeded": "Hata sınırı aşıldı.",
+    "result.reason.not_completed": "Manevra tamamlanamadı.",
+    "result.no_errors": "Hata yok.",
+    "result.retry": "Tekrar",
     "menu.title": "Sınava hazır ol.",
     "menu.settings": "Ayarlar",
     "menu.progress": "İlerleme",

@@ -29,6 +29,9 @@ namespace Ehliyet.Game.Maneuvers
         public float StartFrontBumper { get; private set; }
         public float StartRearBumper { get; private set; }
 
+        public override bool IsAttemptEnded => Session.Phase == HillPhase.Passed || Session.Phase == HillPhase.Failed;
+        public override bool IsAttemptComplete => Session.Phase == HillPhase.Passed;
+
         public override TransmissionType AssistTransmission => TransmissionType.Manual;
         public override IRoadGrade Road => new ConstantGradeRoad(System.Numerics.Vector2.UnitX, Hill.Grade);
 
