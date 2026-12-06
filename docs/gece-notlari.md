@@ -112,3 +112,35 @@ Kullanıcı onayıyla ilerlendi; push bu oturumun sonunda, eşikler geçince yap
 - **Telefon denemesi (sonradan güncellendi):** kullanıcı `perfLoop` kapalı APK'yı denedi ve "oldu" dedi (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Telefona yüklü APK artık ölçüm derlemesi değil.
 - **Sebebi bilinmeyenler:** ölçüm 4'teki takılma.
 - **Test:** 349 EditMode testi yeşil (Core 331 + Game 18).
+
+---
+
+# Ana menü + modlar oturumu (6 Ara) — alınan kararlar
+
+Plan Opus ile (Plan modu) çıkarıldı ve onaylandı; uygulama Sonnet ile. Push yok.
+
+## Kullanıcının verdiği kararlar
+- **Manuel/Otomatik seçici şimdi yok** (tam kontrol menüsüyle gelecek; bugün park hep otomatik, yokuş hep manuel).
+- **"Hoca göstersin" ve yokuş ipuçları yalnız Hoca modunda.** Pratik ve Sınav'da yalnız hata uyarıları.
+- **Hoca'da park üstten açılır, kabine geçilebilir;** Pratik kabinle açılır (Üstten bak serbest); Sınav kabinle açılır (Üstten bak kilitli).
+- **Sınavda sonuç paneli:** GEÇTİ / KALDI, renkli hata listesi, "Tekrar", "Menü".
+- Rutin işlerde (gürültü dosyası geri alma, test, derleme) onay sorulmayacak (hafızaya yazıldı).
+
+## Benim kararlarım (itirazın varsa söyle)
+- **GEÇTİ tanımı:** manevra tamamlandı ve 1 kırmızı / 2 sarı / 5 mavi sınırı aşılmadı. "Tamamlandı" resmî metinde ayrıca tanımlı değil: park = "Bitirdim" (yalnız alandayken ve dururken basılabiliyor), yokuş = kalkış başarılı. Hoca uyarıları (rengi doğrulanmamış kodlar) sonucu etkilemez.
+- **Sınır aşılınca panel hemen açılır** (park'ta dubaya değince "Bitirdim" beklenmez), çünkü sınav o noktada biter. Sürüş yine durdurulmuyor.
+- **Neden metinleri:** `LimitExceeded` ("Hata sınırı aşıldı.") hata varsa öncelikli; hata yoksa ve manevra bitmediyse `NotCompleted` ("Manevra tamamlanamadı.").
+- **Sınav yokuşunda erken kalkış** (30 sn dolmadan) hoca uyarısı olarak satırda gri görünür ama denemeyi bitirir → KALDI, "Manevra tamamlanamadı". (Mevcut davranış; editörde hoca kaydının 11 sn'lik beklemesi bu yüzden Sınav'da KALDI verdi. Sınav'da hoca gösterimi zaten kapalı.)
+- **`modes.json` künyesiz:** yalnız ürün ayarı (açık/kapalı) taşıyor, resmî bilgi ya da sayısal sabit yok; `source/status` altın kural 9'a göre gerekmiyor. Yeni mod = yeni satır.
+- **Yükleyici doğrulamaları:** tekil id, tam bir varsayılan (kilitli olamaz), en fazla bir "önerilen", kilitli üstten bakış yalnız kabinle birlikte.
+- **`ModeSession` statik;** oyun başlarken sıfırlanır (editörde Domain Reload kapalı olsa da eski seçim kalmasın). Menüye dönünce de temizlenir.
+- **Menü kartlarının ızgarası** hücre boyunu alana göre hesaplar (dar ekranda sığsın); rozet ("Önerilen" / "Yakında") adın üstünde, çakışmasın.
+- **`SceneSwitchButton` silindi** (yerine `MenuButton`); `nav.park` / `nav.hill` metinleri kaldırıldı.
+- **`Assets/_Recovery/`** `.gitignore`'a eklendi (Unity çökme kurtarma sahnesi); klasörü silmedim.
+- **Android geri tuşu:** menüde Escape (Input System) açık manevra panelini kapatır; Android'de geri tuşunun Escape'e eşlendiği doğrulanmadı. Sürüş ekranında geri tuşu bağlı değil.
+
+## Dikkat edilecekler
+- Sonuç paneli bileşeni, kendi gizlediği nesnenin üzerinde olursa bir daha çalışmaz (ilk denemede yaptığım hata, düzeltildi): bileşen ayrı, hep aktif `ExamResult` nesnesinde.
+- Unity MCP sunucusu Unity yeniden açılınca kendiliğinden başlamıyor (hafızada).
+- Unity'ye bağlanamadığım sırada Core kodunu `dotnet` ile dışarıda derleyip 362 Core testini koşturdum; sonra Unity'de 384 test yeşil çıktı.
+- Telefonda denenmedi: menü, mod geçişleri, sonuç paneli, düğme boyutları.

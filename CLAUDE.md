@@ -193,6 +193,12 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Telefondaki APK `perfLoop` kapalı sürüm (6 Ara); ölçüm gerekirse `perfLoop` yine Unity içinden açılıp kapatılır.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
   - Telefonda kullanıcı denedi ve onayladı (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Henüz ayrıca denenmedi: hareket sürgüsüne basılıyken omuz düğmesi kullanımı, görsel düzeltme turu (`b29e264`).
+- **Ana menü + modlar (6 Ara) — AŞAMA: kod ve editör doğrulaması tamam, telefonda denenmedi, push yok.** Plan onaylandı (Opus, Plan modu).
+  - Ana menü `Scenes/MainMenu.unity` (build'de ilk sahne): mod kartları `Assets/Data/modes.json`'dan, manevra listesi `Countries/TR/country.json`'dan; kart → manevra paneli → sahne; sürüş ekranında "Menü". Seçim `ModeSession` (statik), sahne açılışında `ModeContext` okur; menüsüz açılırsa varsayılan mod (Hoca).
+  - Modlar: **Hoca** (üstten açılır, kabine geçilebilir, "Hoca göstersin" + yokuş ipuçları), **Pratik** (kabin, Üstten bak serbest, ipucu yok), **Sınav** (kabin, Üstten bak kilitli, yokuşta 30 sn bekleme, atla yok, sonuç paneli), **Sınav Günü** (kilitli, "Yakında").
+  - Sınav sonucu `ExamVerdict`: manevra tamamlandı ve hata sınırı aşılmadı → GEÇTİ. "Tamamlandı" yorumu bize ait (park: Bitirdim, yokuş: kalkış); hoca uyarıları sonucu etkilemez. Hata sınırı aşılınca panel hemen açılır.
+  - Kapsam dışı: Manuel/Otomatik seçici (tam kontrolle), Ayarlar ve İlerleme (pasif), Sınav Günü zinciri, Android geri tuşu (menüde Escape bakılıyor; Android'de geri tuşunun Escape'e eşlendiği **doğrulanmadı**, sürüş ekranında geri tuşu bağlanmadı).
+  - 390 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
