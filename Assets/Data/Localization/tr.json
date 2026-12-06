@@ -69,6 +69,8 @@
     "park.curb": "Kaldırıma {0:0} cm (en çok {1:0})",
     "view.top": "Üstten bak",
     "view.cabin": "Kabine dön",
+    "view.shoulder_left": "Sol omuz",
+    "view.shoulder_right": "Sağ omuz",
     "view.top_locked": "Üstten bak kilitli",
     "park.finish": "Bitirdim",
     "park.success": "Doğru park ettin! Sinyal ve ayna henüz ölçülmüyor.",

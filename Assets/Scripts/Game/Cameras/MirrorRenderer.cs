@@ -22,6 +22,8 @@ namespace Ehliyet.Game.Cameras
         [SerializeField] private ViewController view;
         [SerializeField] private CameraRig rig;
         [SerializeField] private PerformanceSettings performance;
+        [Tooltip("Omuza bakılırken aynalar gizlenir; boşsa her zaman görünür.")]
+        [SerializeField] private ShoulderLook shoulder;
 
         [Header("Ekrandaki aynalar (çerçeve nesnesi içinde RawImage)")]
         [SerializeField] private RawImage leftImage;
@@ -106,7 +108,7 @@ namespace Ehliyet.Game.Cameras
 
         private void LateUpdate()
         {
-            var visible = view.IsCabin;
+            var visible = view.IsCabin && (shoulder == null || shoulder.MirrorsVisible);
             foreach (var frame in _frames)
                 if (frame.activeSelf != visible)
                     frame.SetActive(visible);

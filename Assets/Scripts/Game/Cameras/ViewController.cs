@@ -23,6 +23,9 @@ namespace Ehliyet.Game.Cameras
 
         public bool IsCabin { get; private set; }
 
+        /// <summary>Kabin kamerası; bu sahnede kabin yoksa null (omuza bakma bunu döndürür).</summary>
+        public CabinCameraMode CabinMode => _cabin as CabinCameraMode;
+
         /// <summary>Görünüm değişince (ilk açılış dahil).</summary>
         public event Action Changed;
 

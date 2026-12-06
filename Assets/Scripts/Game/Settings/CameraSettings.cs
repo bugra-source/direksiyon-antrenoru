@@ -30,6 +30,16 @@ namespace Ehliyet.Game.Settings
         public float cabinFarClip = 80f;
         public Color cabinSkyColor = new Color(0.45f, 0.58f, 0.72f, 1f);
 
+        [Header("Omuza bak")]
+        [Tooltip("Düğmeye basılıyken başın dönüş açısı (derece).")]
+        [Range(30f, 150f)] public float shoulderLookAngle = 110f;
+
+        [Tooltip("Baş dönüş hızı (derece/sn).")]
+        public float shoulderLookSpeed = 400f;
+
+        [Tooltip("Baş bu açıdan fazla dönünce aynalar gizlenir (derece).")]
+        public float mirrorHideAngle = 15f;
+
         [Header("Yandan görünüm (yokuş)")]
         [Tooltip("Görüş alanının sağında ve solunda bırakılan pay (m).")]
         public float sideMargin = 0.6f;

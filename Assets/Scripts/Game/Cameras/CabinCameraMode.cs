@@ -17,6 +17,9 @@ namespace Ehliyet.Game.Cameras
         private float _far;
         private Color _background;
 
+        /// <summary>Başın yatay dönüşü (derece; sol negatif). Omuza bakmayı <see cref="ShoulderLook"/> sürer.</summary>
+        public float HeadYaw { get; set; }
+
         public CabinCameraMode(CameraSettings settings, CabinDefinition cabin)
         {
             _settings = settings;
@@ -54,7 +57,7 @@ namespace Ehliyet.Game.Cameras
             context.Camera.fieldOfView = 2f * Mathf.Atan(half) * Mathf.Rad2Deg;
             context.Camera.transform.SetPositionAndRotation(
                 context.Frame.ToWorld(BodyFrame.Local(_cabin.Eye)),
-                context.Frame.Rotation * Quaternion.Euler(_settings.cabinLookDown, 0f, 0f));
+                context.Frame.Rotation * Quaternion.Euler(_settings.cabinLookDown, HeadYaw, 0f));
         }
     }
 }
