@@ -130,6 +130,7 @@ Plan Opus ile (Plan modu) çıkarıldı ve onaylandı; uygulama Sonnet ile. Push
 - **GEÇTİ tanımı:** manevra tamamlandı ve 1 kırmızı / 2 sarı / 5 mavi sınırı aşılmadı. "Tamamlandı" resmî metinde ayrıca tanımlı değil: park = "Bitirdim" (yalnız alandayken ve dururken basılabiliyor), yokuş = kalkış başarılı. Hoca uyarıları (rengi doğrulanmamış kodlar) sonucu etkilemez.
 - **Sınır aşılınca panel hemen açılır** (park'ta dubaya değince "Bitirdim" beklenmez), çünkü sınav o noktada biter. Sürüş yine durdurulmuyor.
 - **Neden metinleri:** `LimitExceeded` ("Hata sınırı aşıldı.") hata varsa öncelikli; hata yoksa ve manevra bitmediyse `NotCompleted` ("Manevra tamamlanamadı.").
+- **Sınav'da 30 sn bekleme atlanabilir (kullanıcı isteği, sonradan):** "Beklemeyi atla" Sınav modunda ilk denemede de çıkar (menüden her giriş yeni deneme olduğu için aksi halde her seferinde 30 sn beklenirdi). Hoca ve Pratik'te atla yalnız tekrarda (eski kural). Bedeli: gerçek sınavdaki 30 sn kuralının provası kullanıcıya bağlı. Veri: `modes.json` → `skipWaitFromStart` (yalnız `allowSkipWait` açıksa geçerli).
 - **Sınav yokuşunda erken kalkış** (30 sn dolmadan) hoca uyarısı olarak satırda gri görünür ama denemeyi bitirir → KALDI, "Manevra tamamlanamadı". (Mevcut davranış; editörde hoca kaydının 11 sn'lik beklemesi bu yüzden Sınav'da KALDI verdi. Sınav'da hoca gösterimi zaten kapalı.)
 - **`modes.json` künyesiz:** yalnız ürün ayarı (açık/kapalı) taşıyor, resmî bilgi ya da sayısal sabit yok; `source/status` altın kural 9'a göre gerekmiyor. Yeni mod = yeni satır.
 - **Yükleyici doğrulamaları:** tekil id, tam bir varsayılan (kilitli olamaz), en fazla bir "önerilen", kilitli üstten bakış yalnız kabinle birlikte.
@@ -143,4 +144,4 @@ Plan Opus ile (Plan modu) çıkarıldı ve onaylandı; uygulama Sonnet ile. Push
 - Sonuç paneli bileşeni, kendi gizlediği nesnenin üzerinde olursa bir daha çalışmaz (ilk denemede yaptığım hata, düzeltildi): bileşen ayrı, hep aktif `ExamResult` nesnesinde.
 - Unity MCP sunucusu Unity yeniden açılınca kendiliğinden başlamıyor (hafızada).
 - Unity'ye bağlanamadığım sırada Core kodunu `dotnet` ile dışarıda derleyip 362 Core testini koşturdum; sonra Unity'de 384 test yeşil çıktı.
-- Telefonda denenmedi: menü, mod geçişleri, sonuç paneli, düğme boyutları.
+- Telefon denemesi (sonradan güncellendi): kullanıcı menü, mod geçişleri ve sonuç panelini denedi, "oldu" dedi (6 Ara).
