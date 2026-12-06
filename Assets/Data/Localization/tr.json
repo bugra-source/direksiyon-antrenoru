@@ -33,6 +33,13 @@
 
 
     "menu.back": "Menü",
+    "menu.title": "Sınava hazır ol.",
+    "menu.settings": "Ayarlar",
+    "menu.progress": "İlerleme",
+    "menu.soon": "Yakında",
+    "menu.recommended": "Önerilen",
+    "menu.choose_maneuver": "{0}: manevra seç",
+    "menu.cancel": "Geri",
     "control.skip_wait": "Beklemeyi atla",
 
     "hill.rpm_label": "Devir",
