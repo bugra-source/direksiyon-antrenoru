@@ -56,8 +56,47 @@ namespace Ehliyet.Core.Tests.Modes
             Assert.That(exam.ViewLocked, Is.True);
             Assert.That(exam.ShowCoaching, Is.False);
             Assert.That(exam.UseExamWaitTime, Is.True);
-            Assert.That(exam.AllowSkipWait, Is.False);
             Assert.That(exam.ShowExamResult, Is.True);
+        }
+
+        [Test]
+        public void Exam_KeepsThe30SecondWait_ButItCanBeSkippedFromTheStart()
+        {
+            var catalog = DrivingModeCatalogLoader.Load(Json());
+
+            Assert.That(catalog.Find("exam").UseExamWaitTime, Is.True);
+            Assert.That(catalog.Find("exam").AllowSkipWait, Is.True);
+            Assert.That(catalog.Find("exam").SkipWaitFromStart, Is.True);
+        }
+
+        [Test]
+        public void TeacherAndPractice_SkipWaitOnlyOnRetry()
+        {
+            var catalog = DrivingModeCatalogLoader.Load(Json());
+
+            foreach (var id in new[] { "teacher", "practice" })
+            {
+                Assert.That(catalog.Find(id).AllowSkipWait, Is.True, id);
+                Assert.That(catalog.Find(id).SkipWaitFromStart, Is.False, id);
+            }
+        }
+
+        [Test]
+        public void SkipFromStartWithoutAllowSkip_Throws()
+        {
+            var root = Parsed();
+            root["modes"][2]["allowSkipWait"] = false; // exam: skipWaitFromStart hâlâ açık
+
+            Assert.Throws<DataException>(() => DrivingModeCatalogLoader.Load(root.ToString()));
+        }
+
+        [Test]
+        public void MissingSkipFromStartFlag_Throws()
+        {
+            var root = Parsed();
+            ((JObject)root["modes"][0]).Remove("skipWaitFromStart");
+
+            Assert.Throws<DataException>(() => DrivingModeCatalogLoader.Load(root.ToString()));
         }
 
         [Test]

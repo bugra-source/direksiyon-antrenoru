@@ -20,6 +20,8 @@ namespace Ehliyet.Core.Modes
         /// <summary>Yokuş beklemesi alıştırma süresi yerine sınav kuralındaki süre.</summary>
         public bool UseExamWaitTime { get; init; }
         public bool AllowSkipWait { get; init; }
+        /// <summary>Bekleme ilk denemede de atlanabilir (yoksa yalnız tekrar denemelerde).</summary>
+        public bool SkipWaitFromStart { get; init; }
         /// <summary>Deneme bitince GEÇTİ / KALDI paneli.</summary>
         public bool ShowExamResult { get; init; }
         /// <summary>Menüde vurgulanan kart.</summary>

@@ -58,12 +58,16 @@ namespace Ehliyet.Core.Maneuvers
         private readonly float _waitTime;
         private float _stopPoint;
         private bool _used;
+        private readonly bool _skipWaitFromStart;
         private bool _wasSpinning;
         private readonly List<string> _log = new List<string>();
 
         /// <param name="waitTime">Bekleme süresi (s); verilmezse sınav kuralındaki süre.</param>
-        public HillStartSession(HillStartDefinition scene, HillStartRules rules, float? waitTime = null)
+        /// <param name="skipWaitFromStart">Bekleme ilk denemede de atlanabilir (Sınav modu).</param>
+        public HillStartSession(HillStartDefinition scene, HillStartRules rules, float? waitTime = null,
+            bool skipWaitFromStart = false)
         {
+            _skipWaitFromStart = skipWaitFromStart;
             _scene = scene ?? throw new ArgumentNullException(nameof(scene));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _waitTime = waitTime ?? rules.WaitTime;
@@ -86,8 +90,11 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>Bu denemedeki son patinajdan beri geçen süre (s); hiç olmadıysa sonsuz. Yalnız hoca uyarısı.</summary>
         public float TimeSinceWheelSpin { get; private set; }
 
-        /// <summary>Tekrar denemelerde bekleme atlanabilir; ilk denemede kural olduğu gibi uygulanır.</summary>
-        public bool CanSkipWait => Phase == HillPhase.Waiting && Attempt > 0;
+        /// <summary>
+        /// Tekrar denemelerde bekleme atlanabilir; ilk denemede kural olduğu gibi uygulanır
+        /// (modda <c>skipWaitFromStart</c> açıksa ilk denemede de atlanabilir).
+        /// </summary>
+        public bool CanSkipWait => Phase == HillPhase.Waiting && (Attempt > 0 || _skipWaitFromStart);
 
         public void SkipWait()
         {

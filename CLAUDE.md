@@ -101,7 +101,7 @@ docs/                yol haritaları, doğrulama notları
     - Orta altta **fren aç/kapa** (başta basılı, kırmızı; parmak değince geçer). Zor gelirse sola alınacak.
     - Sıra: fren basılı + debriyajı kavramaya → gaz → freni bırak → debriyajı yavaş bırak. `HillCoach` sıradaki adımı söyler; pedal sırasını sürücü uygular.
     - Üstte ayrı **yönerge şeridi** (sayaç, ipucu, geri kayma, atla); altta **ibreli devir çubuğu** (stop bölgesi, kalkış devri çentiği, debriyaj tork iletince KAVRADI ışığı).
-    - Alıştırmada bekleme **10 sn** (kullanıcı kararı 6 Ara; `hill-start.json` → `practiceWaitTime`). Sınav kuralı 30 sn `rules.json`'da durur, Sınav modu onu kullanacak. Tekrarda "Beklemeyi atla". **Otomatik yokuş şimdilik yok.**
+    - Alıştırmada bekleme **10 sn** (kullanıcı kararı 6 Ara; `hill-start.json` → `practiceWaitTime`). Sınav kuralı 30 sn `rules.json`'da durur, Sınav modu onu kullanır ve oradaki "Beklemeyi atla" ilk denemede de çıkar; Hoca ve Pratik'te atla yalnız tekrarda. **Otomatik yokuş şimdilik yok.**
     - **"Hoca göstersin"**: `hill-start-demo.json` komut kaydı (debriyaj/gaz/fren) oynatılır; deneme sayılmaz.
     - **Motor sesi** (yalnız yokuş sahnesi): döngü `EngineLoopSynth` ile açılışta üretilir (hazır kayıt yok); perde devre bağlı, kavramada hafif çökme, stop'ta kesilme. Ayarlar `Assets/Data/Audio/engine-sound.json`.
     - Bilinen sınır: gaz kaydırıcısı yüksekken (0,8 ve üstü; 0,32 ve 0,5'te stop ediyor) debriyajı ani bırakmak stop ettirmez (modelde patinaj yok).
@@ -193,12 +193,12 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Telefondaki APK `perfLoop` kapalı sürüm (6 Ara); ölçüm gerekirse `perfLoop` yine Unity içinden açılıp kapatılır.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
   - Telefonda kullanıcı denedi ve onayladı (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Henüz ayrıca denenmedi: hareket sürgüsüne basılıyken omuz düğmesi kullanımı, görsel düzeltme turu (`b29e264`).
-- **Ana menü + modlar (6 Ara) — AŞAMA: kod ve editör doğrulaması tamam, telefonda denenmedi, push yok.** Plan onaylandı (Opus, Plan modu).
+- **Ana menü + modlar (6 Ara) — AŞAMA: kod, editör ve telefon denemesi tamam (Buğra "oldu", 6 Ara); push yok.** Plan onaylandı (Opus, Plan modu).
   - Ana menü `Scenes/MainMenu.unity` (build'de ilk sahne): mod kartları `Assets/Data/modes.json`'dan, manevra listesi `Countries/TR/country.json`'dan; kart → manevra paneli → sahne; sürüş ekranında "Menü". Seçim `ModeSession` (statik), sahne açılışında `ModeContext` okur; menüsüz açılırsa varsayılan mod (Hoca).
-  - Modlar: **Hoca** (üstten açılır, kabine geçilebilir, "Hoca göstersin" + yokuş ipuçları), **Pratik** (kabin, Üstten bak serbest, ipucu yok), **Sınav** (kabin, Üstten bak kilitli, yokuşta 30 sn bekleme, atla yok, sonuç paneli), **Sınav Günü** (kilitli, "Yakında").
+  - Modlar: **Hoca** (üstten açılır, kabine geçilebilir, "Hoca göstersin" + yokuş ipuçları), **Pratik** (kabin, Üstten bak serbest, ipucu yok), **Sınav** (kabin, Üstten bak kilitli, yokuşta 30 sn bekleme ama "Beklemeyi atla" ilk denemede de var (kullanıcı isteği, 6 Ara; `modes.json` → `skipWaitFromStart`), sonuç paneli), **Sınav Günü** (kilitli, "Yakında").
   - Sınav sonucu `ExamVerdict`: manevra tamamlandı ve hata sınırı aşılmadı → GEÇTİ. "Tamamlandı" yorumu bize ait (park: Bitirdim, yokuş: kalkış); hoca uyarıları sonucu etkilemez. Hata sınırı aşılınca panel hemen açılır.
   - Kapsam dışı: Manuel/Otomatik seçici (tam kontrolle), Ayarlar ve İlerleme (pasif), Sınav Günü zinciri, Android geri tuşu (menüde Escape bakılıyor; Android'de geri tuşunun Escape'e eşlendiği **doğrulanmadı**, sürüş ekranında geri tuşu bağlanmadı).
-  - 390 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
+  - 398 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma

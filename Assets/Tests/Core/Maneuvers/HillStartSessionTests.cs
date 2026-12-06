@@ -192,6 +192,41 @@ namespace Ehliyet.Core.Tests.Maneuvers
         }
 
         [Test]
+        public void SkipWaitFromStart_AllowsSkippingTheFirstAttempt()
+        {
+            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+
+            Assert.That(session.Attempt, Is.EqualTo(0));
+            Assert.That(session.CanSkipWait, Is.True);
+            session.SkipWait();
+            Assert.That(session.Phase, Is.EqualTo(HillPhase.Go));
+            Assert.That(session.StartedEarly, Is.False);
+        }
+
+        [Test]
+        public void SkipWaitFromStart_StillUsesTheExamWait_WhenNotSkipped()
+        {
+            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+
+            Assert.That(session.RemainingWait, Is.EqualTo(_rules.WaitTime).Within(1e-4f));
+        }
+
+        [Test]
+        public void SkipWaitFromStart_NotOfferedOnceTheAttemptIsOver()
+        {
+            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+            session.SkipWait();
+
+            Assert.That(session.CanSkipWait, Is.False);
+        }
+
+        [Test]
+        public void DefaultSession_DoesNotOfferSkipOnTheFirstAttempt()
+        {
+            Assert.That(new HillStartSession(_scene, _rules).CanSkipWait, Is.False);
+        }
+
+        [Test]
         public void Restart_ClearsTheResult()
         {
             Feed(Dt, -1f);

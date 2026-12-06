@@ -35,6 +35,7 @@ namespace Ehliyet.Core.Modes
                     ShowCoaching = Flag(m, "showCoaching", path),
                     UseExamWaitTime = Flag(m, "useExamWaitTime", path),
                     AllowSkipWait = Flag(m, "allowSkipWait", path),
+                    SkipWaitFromStart = Flag(m, "skipWaitFromStart", path),
                     ShowExamResult = Flag(m, "showExamResult", path),
                     Recommended = Flag(m, "recommended", path),
                     Locked = Flag(m, "locked", path),
@@ -43,6 +44,8 @@ namespace Ehliyet.Core.Modes
                     throw new DataException($"{path}.id: '{mode.Id}' is used twice.");
                 if (mode.ViewLocked && mode.StartView != StartView.Cabin)
                     throw new DataException($"{path}: viewLocked needs startView 'cabin'.");
+                if (mode.SkipWaitFromStart && !mode.AllowSkipWait)
+                    throw new DataException($"{path}: skipWaitFromStart needs allowSkipWait.");
                 if (mode.Recommended) recommended++;
                 modes.Add(mode);
             }
