@@ -193,11 +193,13 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Telefondaki APK `perfLoop` kapalı sürüm (6 Ara); ölçüm gerekirse `perfLoop` yine Unity içinden açılıp kapatılır.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
   - Telefonda kullanıcı denedi ve onayladı (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Henüz ayrıca denenmedi: hareket sürgüsüne basılıyken omuz düğmesi kullanımı, görsel düzeltme turu (`b29e264`).
-- **Ana menü + modlar (6 Ara) — AŞAMA: kod, editör ve telefon denemesi tamam (Buğra "oldu", 6 Ara); push yok.** Plan onaylandı (Opus, Plan modu).
+- **Ana menü + modlar (6 Ara) — AŞAMA: tamam ve push edildi (`c3848fb`, 6 Ara); telefon denemesi onaylı (Buğra "oldu"), Sınav yokuşunda "Beklemeyi atla" dahil.** Plan onaylandı (Opus, Plan modu).
   - Ana menü `Scenes/MainMenu.unity` (build'de ilk sahne): mod kartları `Assets/Data/modes.json`'dan, manevra listesi `Countries/TR/country.json`'dan; kart → manevra paneli → sahne; sürüş ekranında "Menü". Seçim `ModeSession` (statik), sahne açılışında `ModeContext` okur; menüsüz açılırsa varsayılan mod (Hoca).
   - Modlar: **Hoca** (üstten açılır, kabine geçilebilir, "Hoca göstersin" + yokuş ipuçları), **Pratik** (kabin, Üstten bak serbest, ipucu yok), **Sınav** (kabin, Üstten bak kilitli, yokuşta 30 sn bekleme ama "Beklemeyi atla" ilk denemede de var (kullanıcı isteği, 6 Ara; `modes.json` → `skipWaitFromStart`), sonuç paneli), **Sınav Günü** (kilitli, "Yakında").
   - Sınav sonucu `ExamVerdict`: manevra tamamlandı ve hata sınırı aşılmadı → GEÇTİ. "Tamamlandı" yorumu bize ait (park: Bitirdim, yokuş: kalkış); hoca uyarıları sonucu etkilemez. Hata sınırı aşılınca panel hemen açılır.
   - Kapsam dışı: Manuel/Otomatik seçici (tam kontrolle), Ayarlar ve İlerleme (pasif), Sınav Günü zinciri, Android geri tuşu (menüde Escape bakılıyor; Android'de geri tuşunun Escape'e eşlendiği **doğrulanmadı**, sürüş ekranında geri tuşu bağlanmadı).
+  - Park'ta "Üstten bak": Hoca üstten açılır (düğme "Kabine geç"), Pratik kabinle açılır (düğme "Üstten bak"), Sınav'da "Üstten bak kilitli" ve tıklanamaz; editörde son kodla doğrulandı.
+  - Açık kalanlar: hareket sürgüsü basılıyken omuz düğmesi ve görsel düzeltme turu (`b29e264`) telefonda ayrıca denenmedi; 16:9'da üst çubuk sığmaz; yokuş sesleri yapay; Android geri tuşu doğrulanmadı.
   - 398 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
