@@ -1,4 +1,5 @@
 using System;
+using Ehliyet.Game.Modes;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,11 +16,9 @@ namespace Ehliyet.Game.Cameras
         [SerializeField] private SimulationRunner runner;
         [SerializeField] private CameraRig rig;
         [SerializeField] private Button toggleButton;
-        [Tooltip("Sınav modu: kabindeyken üstten bakılamaz. Menü gelene kadar yalnız buradan.")]
-        [SerializeField] private bool topViewLocked;
-
         private ICameraMode _cabin;
         private ICameraMode _top;
+        private bool _locked;
 
         public bool IsCabin { get; private set; }
 
@@ -39,13 +38,16 @@ namespace Ehliyet.Game.Cameras
                 return;
             }
             _top = runner.Scene.CreateCameraMode(rig.Settings);
+            // Açılış görünümü ve kilit moddan (Hoca: üstten, Pratik: kabin, Sınav: kabin + üstten kilitli).
+            var mode = ModeContext.Instance.Mode;
+            _locked = mode.ViewLocked;
             toggleButton.onClick.AddListener(Toggle);
-            Show(true);
+            Show(mode.StartView == Ehliyet.Core.Modes.StartView.Cabin);
         }
 
         public void Toggle()
         {
-            if (IsCabin && topViewLocked) return;
+            if (IsCabin && _locked) return;
             Show(!IsCabin);
         }
 
@@ -54,7 +56,7 @@ namespace Ehliyet.Game.Cameras
             IsCabin = cabin;
             rig.SetMode(cabin ? _cabin : _top);
 
-            var locked = cabin && topViewLocked;
+            var locked = cabin && _locked;
             toggleButton.interactable = !locked;
             var key = locked ? "view.top_locked" : cabin ? "view.top" : "view.cabin";
             toggleButton.GetComponentInChildren<Text>().text = runner.Localizer.Get(key);

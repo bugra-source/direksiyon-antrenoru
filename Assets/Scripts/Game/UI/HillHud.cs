@@ -3,6 +3,7 @@ using Ehliyet.Core.Common;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Game.Maneuvers;
+using Ehliyet.Game.Modes;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 using UnityEngine.UI;
@@ -72,6 +73,7 @@ namespace Ehliyet.Game.UI
             var localizer = runner.Localizer;
             var session = scene.Session;
             var assist = scene.Assist;
+            var mode = ModeContext.Instance.Mode;
 
             // Gösterimin başarısı sürücünün değil: ayrı metin, başarı rengi yok.
             var demoPassed = session.Phase == HillPhase.Passed && (runner.IsReplaying || runner.ReplayEnded);
@@ -93,16 +95,19 @@ namespace Ehliyet.Game.UI
             // Gösterimde ipucu yerine hocanın o an yaptığı anlatılır.
             if (runner.IsReplaying && runner.ReplayTextKey != null) tipText.text = localizer.Get(runner.ReplayTextKey);
             else if (runner.ReplayEnded) tipText.text = string.Empty;
+            // Pratik ve Sınav'da sıradaki-adım ipuçları yok; yalnız durum ve hata satırı kalır.
+            if (!mode.ShowCoaching) tipText.text = string.Empty;
 
             rollbackText.text = localizer.Format("hill.rollback", Units.MToCm(session.Rollback),
                 Units.MToCm(session.MaxRollback));
             rollbackText.color = session.Rollback > session.MaxRollback ? failColor : normalColor;
 
-            var canSkip = session.CanSkipWait && !runner.IsReplaying;
+            var canSkip = session.CanSkipWait && mode.AllowSkipWait && !runner.IsReplaying;
             if (skipButton.gameObject.activeSelf != canSkip)
                 skipButton.gameObject.SetActive(canSkip);
-            if (demoButton.gameObject.activeSelf == runner.IsReplaying)
-                demoButton.gameObject.SetActive(!runner.IsReplaying);
+            var showDemo = mode.ShowCoaching && !runner.IsReplaying;
+            if (demoButton.gameObject.activeSelf != showDemo)
+                demoButton.gameObject.SetActive(showDemo);
 
             brakeImage.color = controls.HillBrake ? brakeOnColor : brakeOffColor;
             brakeText.text = localizer.Get(controls.HillBrake ? "control.brake_pressed" : "control.brake_released");

@@ -32,8 +32,7 @@
     "hud.gear_rejected": "Bu vitese şu an geçilemez.",
 
 
-    "nav.park": "Park'a geç",
-    "nav.hill": "Yokuşa geç",
+    "menu.back": "Menü",
     "control.skip_wait": "Beklemeyi atla",
 
     "hill.rpm_label": "Devir",
@@ -76,7 +75,7 @@
     "mode.exam_day.name": "Sınav Günü",
     "mode.exam_day.description": "Manevraları sırayla zincirler. Yakında.",
     "view.top": "Üstten bak",
-    "view.cabin": "Kabine dön",
+    "view.cabin": "Kabine geç",
     "view.shoulder_left": "Sol omuz",
     "view.shoulder_right": "Sağ omuz",
     "view.top_locked": "Üstten bak kilitli",

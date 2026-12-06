@@ -3,6 +3,7 @@ using Ehliyet.Core.Assist;
 using Ehliyet.Core.Common;
 using Ehliyet.Core.Exam;
 using Ehliyet.Game.Maneuvers;
+using Ehliyet.Game.Modes;
 using Ehliyet.Game.Simulation;
 using UnityEngine;
 using UnityEngine.UI;
@@ -84,8 +85,10 @@ namespace Ehliyet.Game.UI
             var canFinish = session.CanFinish && !runner.IsReplaying;
             if (finishButton.gameObject.activeSelf != canFinish)
                 finishButton.gameObject.SetActive(canFinish);
-            if (demoButton.gameObject.activeSelf == runner.IsReplaying)
-                demoButton.gameObject.SetActive(!runner.IsReplaying);
+            // "Hoca göstersin" yalnız yönerge veren modda (Hoca).
+            var showDemo = ModeContext.Instance.Mode.ShowCoaching && !runner.IsReplaying;
+            if (demoButton.gameObject.activeSelf != showDemo)
+                demoButton.gameObject.SetActive(showDemo);
         }
     }
 }

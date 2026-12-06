@@ -8,6 +8,7 @@ using Ehliyet.Core.Vehicles;
 using Ehliyet.Core.World;
 using Ehliyet.Game.Cameras;
 using Ehliyet.Game.Common;
+using Ehliyet.Game.Modes;
 using Ehliyet.Game.Settings;
 using UnityEngine;
 
@@ -37,7 +38,9 @@ namespace Ehliyet.Game.Maneuvers
         public override IReadOnlyList<Obstacle> Build(BodyDefinition body)
         {
             Rules = ExamRules.HillStart;
-            Session = new HillStartSession(Hill, Rules, Hill.PracticeWaitTime);
+            // Sınav modu kuraldaki bekleme süresini (30 sn), diğerleri alıştırma süresini kullanır.
+            var examWait = ModeContext.Instance.Mode.UseExamWaitTime;
+            Session = new HillStartSession(Hill, Rules, examWait ? (float?)null : Hill.PracticeWaitTime);
 
             StartPose = new VehiclePose(System.Numerics.Vector2.Zero, 0f);
             StartRearBumper = -body.RearOverhang;
