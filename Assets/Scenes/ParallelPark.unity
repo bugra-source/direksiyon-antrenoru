@@ -4853,6 +4853,7 @@ MonoBehaviour:
   rig: {fileID: 1338718889}
   leftButton: {fileID: 903802519}
   rightButton: {fileID: 71894739}
+  activeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1367166183
 GameObject:
   m_ObjectHideFlags: 0
