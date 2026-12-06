@@ -1,0 +1,57 @@
+{
+  "default": "teacher",
+  "modes": [
+    {
+      "id": "teacher",
+      "nameKey": "mode.teacher.name",
+      "descriptionKey": "mode.teacher.description",
+      "startView": "top",
+      "viewLocked": false,
+      "showCoaching": true,
+      "useExamWaitTime": false,
+      "allowSkipWait": true,
+      "showExamResult": false,
+      "recommended": true,
+      "locked": false
+    },
+    {
+      "id": "practice",
+      "nameKey": "mode.practice.name",
+      "descriptionKey": "mode.practice.description",
+      "startView": "cabin",
+      "viewLocked": false,
+      "showCoaching": false,
+      "useExamWaitTime": false,
+      "allowSkipWait": true,
+      "showExamResult": false,
+      "recommended": false,
+      "locked": false
+    },
+    {
+      "id": "exam",
+      "nameKey": "mode.exam.name",
+      "descriptionKey": "mode.exam.description",
+      "startView": "cabin",
+      "viewLocked": true,
+      "showCoaching": false,
+      "useExamWaitTime": true,
+      "allowSkipWait": false,
+      "showExamResult": true,
+      "recommended": false,
+      "locked": false
+    },
+    {
+      "id": "exam-day",
+      "nameKey": "mode.exam_day.name",
+      "descriptionKey": "mode.exam_day.description",
+      "startView": "cabin",
+      "viewLocked": true,
+      "showCoaching": false,
+      "useExamWaitTime": true,
+      "allowSkipWait": false,
+      "showExamResult": true,
+      "recommended": false,
+      "locked": true
+    }
+  ]
+}

@@ -77,3 +77,7 @@ desktop.ini
 user.keystore
 .env
 .utmp/
+
+# Unity çökme kurtarma sahnesi (her açılışta oluşabilir)
+Assets/_Recovery/
+Assets/_Recovery.meta
