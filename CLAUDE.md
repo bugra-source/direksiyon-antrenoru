@@ -183,16 +183,16 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Ölçülmeyenler: sinyal, ayna, omuz bakışı, beceri, tehlike maddeleri. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
   - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`.
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
-  - Görsel düzeltme turu (editörde doğrulandı, **telefonda denenmedi, push yok**): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
+  - Görsel düzeltme turu (editörde doğrulandı; telefonda ayrıca onaylanmadı; push edildi): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
   - Tek geri geri kaldırım temasında 5d + 5ç sayılır (Kırmızı 2/1).
-- **Kabin + aynalar (6 Ara) — AŞAMA: kod ve ölçümler tamam (5 ölçüm geçti), push edildi; telefonda kullanıcı elle denemedi (his, yerleşim, ayna okunurluğu).** Sonuç tablosu `docs/performans-notlari.md`.
+- **Kabin + aynalar (6 Ara) — AŞAMA: kod, ölçümler (5 ölçüm geçti) ve telefon denemesi tamam (Buğra "oldu", 6 Ara); push edildi.** Sonuç tablosu `docs/performans-notlari.md`.
   - Tamam: (1) taşıt verisinde `cabin` ölçüleri (hepsi `tahmin`), (2) kabin görünümü + "Üstten bak" (sınav kilidi: `ViewController.topViewLocked`), (3) `PerfProbe` + testler (342 yeşil), (4) ölçüm 1 geçti: 29,9 fps / 10 dk, (5) ayna altyapısı + sol ayna (editörde doğrulandı).
   - Adım 6–8 tamam: üç ayna 20 Hz, "Sol omuz"/"Sağ omuz" (basılı tut, 110°, baş dönünce aynalar gizlenir). Ölçüm 4'te t=300–310'da tek takılma (en kötü 1 sn 26,7), ölçüm 5'te tekrarlanmadı; kalite seviyesi Yüksek kaldı, iç ayna yalnız takılma tekrarlanırsa 10 Hz'e inecek. Kararlar: `docs/gece-notlari.md` (Kabin + aynalar bölümü). 349 test yeşil.
-  - **Omuza bak aç/kapa (6 Ara, kullanıcı geri bildirimi):** düğmeler basılı tutma yerine dokun-aç / dokun-kapa; bakılan yanın düğmesi beyaza döner, öbür yana dokunmak doğrudan geçirir, üstten bakışa geçince öne döner. Eski davranış `CameraSettings.shoulderLookToggle = false` ile döner. 353 test yeşil; telefonda denenmedi.
+  - **Omuza bak aç/kapa (6 Ara, kullanıcı geri bildirimi):** düğmeler basılı tutma yerine dokun-aç / dokun-kapa (telefonda onaylandı); bakılan yanın düğmesi beyaza döner, öbür yana dokunmak doğrudan geçirir, üstten bakışa geçince öne döner. Eski davranış `CameraSettings.shoulderLookToggle = false` ile döner. 353 test yeşil.
   - Dikkat: ölçüm için `perfLoop` açılınca Unity'nin bellekteki ayar nesnesi diskteki geri almayı görmez; kapatmayı Unity içinden yap, commit öncesi `git diff` ile `perfLoop: 0` doğrula.
-  - Telefondaki APK ölçüm derlemesi (hoca gösterimi kendiliğinden döner); elle deneme için `perfLoop` kapalı APK gerekir.
+  - Telefondaki APK `perfLoop` kapalı sürüm (6 Ara); ölçüm gerekirse `perfLoop` yine Unity içinden açılıp kapatılır.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
-  - Telefonda kullanıcı henüz elle denemedi: kabin yerleşimi ("Üstten bak" / "Hoca göstersin" simidin önünde), görsel düzeltme turu (`b29e264`).
+  - Telefonda kullanıcı denedi ve onayladı (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Henüz ayrıca denenmedi: hareket sürgüsüne basılıyken omuz düğmesi kullanımı, görsel düzeltme turu (`b29e264`).
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma

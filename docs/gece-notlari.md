@@ -109,6 +109,6 @@ Kullanıcı onayıyla ilerlendi; push bu oturumun sonunda, eşikler geçince yap
 - **Ayar nesnesi önbelleği:** `PerformanceSettings.perfLoop` ölçüm için geçici açılıyor. Diskteki dosyayı `git restore` ile geri almak Unity'nin bellekteki kopyasını değiştirmiyor; sonraki bir `SaveAssets` onu tekrar `true` yazabilir. Ölçüm sonrası değeri **Unity içinden** `false` yapıp kaydetmek gerekiyor; her commit öncesi `git diff` ile `perfLoop: 0` doğrulandı.
 - **Sahne kazası:** bir oynatma sonrası `ParallelPark.unity` içindeki gizli düğme satırının çalışma zamanı konumları dosyaya yazılmıştı; `git restore` ile geri alındı, sahne temiz yüklendi.
 - **Ölçüm 2'de logcat arabelleği** ilk 5 dakikayı kaybetti; betik sürekli dosyaya yazacak şekilde düzeltildi (ölçüm 3–5 eksiksiz).
-- **Telefonda kullanıcı elle denemedi:** kabin yerleşimi, omuza bak hissi, ayna okunurluğu, düğme konumları (simit önünü kapatıyor). Telefondaki APK şu an ölçüm derlemesi (hoca gösterimi kendiliğinden tekrar oynar); elle denemek için `perfLoop` kapalı yeni APK gerekir.
+- **Telefon denemesi (sonradan güncellendi):** kullanıcı `perfLoop` kapalı APK'yı denedi ve "oldu" dedi (6 Ara): kabin yerleşimi, aynalar, omuza bak aç/kapa, düğme konumları. Telefona yüklü APK artık ölçüm derlemesi değil.
 - **Sebebi bilinmeyenler:** ölçüm 4'teki takılma.
 - **Test:** 349 EditMode testi yeşil (Core 331 + Game 18).
