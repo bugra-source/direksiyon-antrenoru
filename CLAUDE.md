@@ -185,9 +185,11 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
   - Görsel düzeltme turu (editörde doğrulandı, **telefonda denenmedi, push yok**): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
   - Tek geri geri kaldırım temasında 5d + 5ç sayılır (Kırmızı 2/1).
-- **Kabin + aynalar (6 Ara) — AŞAMA: 9 adımlık planın 7'si tamam; ölçümler 1–4 geçti (4'te tek takılma, bkz. not); sıradaki adım 8 (omuza bak), kullanıcıdan devam onayı bekleniyor; push yok.** Sonuç tablosu `docs/performans-notlari.md`.
+- **Kabin + aynalar (6 Ara) — AŞAMA: kod ve ölçümler tamam (5 ölçüm geçti), push edildi; telefonda kullanıcı elle denemedi (his, yerleşim, ayna okunurluğu).** Sonuç tablosu `docs/performans-notlari.md`.
   - Tamam: (1) taşıt verisinde `cabin` ölçüleri (hepsi `tahmin`), (2) kabin görünümü + "Üstten bak" (sınav kilidi: `ViewController.topViewLocked`), (3) `PerfProbe` + testler (342 yeşil), (4) ölçüm 1 geçti: 29,9 fps / 10 dk, (5) ayna altyapısı + sol ayna (editörde doğrulandı).
-  - (6) sağ ayna + ölçüm 3 ve (7) iç ayna + ölçüm 4 tamam: üç ayna 20 Hz, 29,9 fps; ölçüm 4'te t=300–310 sn'de tek takılma (en kötü 1 sn 26,7 fps, eşik 25). Sebep bilinmiyor, kalite seviyesi düşürülmedi. Sıradaki: (8) "Sol omuz"/"Sağ omuz" basılı tut → (9) durum.
+  - Adım 6–8 tamam: üç ayna 20 Hz, "Sol omuz"/"Sağ omuz" (basılı tut, 110°, baş dönünce aynalar gizlenir). Ölçüm 4'te t=300–310'da tek takılma (en kötü 1 sn 26,7), ölçüm 5'te tekrarlanmadı; kalite seviyesi Yüksek kaldı, iç ayna yalnız takılma tekrarlanırsa 10 Hz'e inecek. Kararlar: `docs/gece-notlari.md` (Kabin + aynalar bölümü). 349 test yeşil.
+  - Dikkat: ölçüm için `perfLoop` açılınca Unity'nin bellekteki ayar nesnesi diskteki geri almayı görmez; kapatmayı Unity içinden yap, commit öncesi `git diff` ile `perfLoop: 0` doğrula.
+  - Telefondaki APK ölçüm derlemesi (hoca gösterimi kendiliğinden döner); elle deneme için `perfLoop` kapalı APK gerekir.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
   - Telefonda kullanıcı henüz elle denemedi: kabin yerleşimi ("Üstten bak" / "Hoca göstersin" simidin önünde), görsel düzeltme turu (`b29e264`).
 - Hafta 1 planı:

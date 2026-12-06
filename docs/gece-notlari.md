@@ -79,3 +79,35 @@ Sayaç denemeye (tek girişime) ait; "Baştan" sıfırlar. Sınav Günü'nde sah
 2. Düğme sağdaki hareket sürgüsüne ya da "Bitirdim"e çok yakın mı.
 3. Gösterimin yolu sana mantıklı/öğretici geliyor mu; gerçek derste öğrendiğinden farkı ne.
 4. Gösterim sırasında "Baştan" kesiyor mu.
+
+---
+
+# Kabin + aynalar oturumu (6 Ara) — alınan kararlar
+
+Kullanıcı onayıyla ilerlendi; push bu oturumun sonunda, eşikler geçince yapıldı. Plan: `C:\Users\bugra\.claude\plans\` altındaki 9 adımlık plan. Ölçüm sonuçları: `docs/performans-notlari.md`.
+
+## Kullanıcının verdiği kararlar
+- **Omuza bak:** iki düğme (Sol omuz / Sağ omuz), basılı tut, baş ~110°; bırakınca öne döner.
+- **Görünüm:** park sahnesi kabinle açılır; "Üstten bak" aç/kapa; sınav kilidi şimdilik inspector kutusu (`ViewController.topViewLocked`).
+- **Ayna yeri:** iç ayna üst ortada, sol ayna sol altta (direksiyon sürgüsünün üstünde), sağ ayna sağ altta (hareket sürgüsünün solunda); kabinde hata satırları iç aynanın altında.
+- **Takılma kuralı:** ölçüm 4'teki tek takılma (t=300–310) için "devam et, sonraki ölçümlerde izle, tekrarlanırsa iç aynayı 10 Hz'e indir". Ölçüm 5'te tekrarlanmadı → iç ayna 20 Hz'de kaldı.
+- **Silme:** `Assets/_Recovery/` (Unity çökme kurtarma sahnesi), ParallelPark.unity'de git farkı olmadığı doğrulanınca silindi.
+
+## Benim kararlarım (itirazın varsa söyle)
+- **Göz ve ayna ölçüleri** hepsi `tahmin` (`b-*.json` → `cabin`): göz arka dingilden 1,10 m ileride, 0,37 m solda, 1,15 m yüksekte; yan aynalar 1,85 m ileride ±0,98 m, 1,00 m yüksekte; iç ayna 1,55 m ileride, 1,30 m yüksekte. Aynaların açıları ve görüş açıları (sol 26°, sağ 30°, iç 40°) telefonda ayarlanacak.
+- **Kamera görüş açısı** yatayda sabit (95°), dikeyi ekran oranından hesaplanır; bakış 8° aşağı.
+- **Dış gövde / kabin katmanları:** `OwnCarExterior` ve `CabinInterior`. Kabin kamerası ve iç ayna dış gövdeyi görmez; üstten kamera kabin içini görmez. Yan aynalar dış gövdeyi görür (kendi aracının yanı).
+- **Kapalı ayna maliyeti:** kapalı aynanın kamerası ve dokusu hiç oluşturulmaz; açık ama görünmeyen aynalar (üstten bakış, omuza bakış) çizilmez.
+- **Çizim yöntemi:** `RenderPipeline.SubmitRenderRequest` + `SingleCameraRequest` (URP 6000.3'te `unity_reflect` ile doğrulandı), yedeğe gerek kalmadı. Ayna zamanlayıcısı: her ayna en çok 20 Hz, karede en çok 2.
+- **Zamanlayıcı adaletsizliği:** testte yakalandı (kapasite yetmeyince eşitlikte hep ilk ayna seçiliyordu); öncelik "en uzun süredir çizilmeyen" olarak düzeltildi.
+- **Kalite seviyesi** Yüksek'te bırakıldı (bkz. performans notları).
+- **Baş dönünce aynalar gizlenir** (15° üstünde); `GlanceStarted/GlanceEnded` olayı bırakıldı, bakış kaydı henüz yok.
+- **Düğme yerleşimi:** "Sol omuz · Üstten bak · Sağ omuz" alt sırada, "Bitirdim / Hoca göstersin"in üstünde. Telefonda elle denenmedi.
+
+## Dikkat edilecekler / olan kazalar
+- **Ayar nesnesi önbelleği:** `PerformanceSettings.perfLoop` ölçüm için geçici açılıyor. Diskteki dosyayı `git restore` ile geri almak Unity'nin bellekteki kopyasını değiştirmiyor; sonraki bir `SaveAssets` onu tekrar `true` yazabilir. Ölçüm sonrası değeri **Unity içinden** `false` yapıp kaydetmek gerekiyor; her commit öncesi `git diff` ile `perfLoop: 0` doğrulandı.
+- **Sahne kazası:** bir oynatma sonrası `ParallelPark.unity` içindeki gizli düğme satırının çalışma zamanı konumları dosyaya yazılmıştı; `git restore` ile geri alındı, sahne temiz yüklendi.
+- **Ölçüm 2'de logcat arabelleği** ilk 5 dakikayı kaybetti; betik sürekli dosyaya yazacak şekilde düzeltildi (ölçüm 3–5 eksiksiz).
+- **Telefonda kullanıcı elle denemedi:** kabin yerleşimi, omuza bak hissi, ayna okunurluğu, düğme konumları (simit önünü kapatıyor). Telefondaki APK şu an ölçüm derlemesi (hoca gösterimi kendiliğinden tekrar oynar); elle denemek için `perfLoop` kapalı yeni APK gerekir.
+- **Sebebi bilinmeyenler:** ölçüm 4'teki takılma.
+- **Test:** 349 EditMode testi yeşil (Core 331 + Game 18).
