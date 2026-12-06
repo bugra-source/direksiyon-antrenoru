@@ -185,9 +185,9 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
   - Görsel düzeltme turu (editörde doğrulandı, **telefonda denenmedi, push yok**): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
   - Tek geri geri kaldırım temasında 5d + 5ç sayılır (Kırmızı 2/1).
-- **Kabin + aynalar (6 Ara) — AŞAMA: 9 adımlık planın 5'i yazıldı; ölçüm 2 bekliyor; push yok.** Sonuç tablosu `docs/performans-notlari.md`.
+- **Kabin + aynalar (6 Ara) — AŞAMA: 9 adımlık planın 7'si tamam; ölçümler 1–4 geçti (4'te tek takılma, bkz. not); sıradaki adım 8 (omuza bak), kullanıcıdan devam onayı bekleniyor; push yok.** Sonuç tablosu `docs/performans-notlari.md`.
   - Tamam: (1) taşıt verisinde `cabin` ölçüleri (hepsi `tahmin`), (2) kabin görünümü + "Üstten bak" (sınav kilidi: `ViewController.topViewLocked`), (3) `PerfProbe` + testler (342 yeşil), (4) ölçüm 1 geçti: 29,9 fps / 10 dk, (5) ayna altyapısı + sol ayna (editörde doğrulandı).
-  - Sıradaki: ölçüm 2 (sol ayna) → (6) sağ ayna + ölçüm 3 → (7) iç ayna + ölçüm 4, gerekirse kalite seviyesi → (8) "Sol omuz"/"Sağ omuz" basılı tut → (9) durum.
+  - (6) sağ ayna + ölçüm 3 ve (7) iç ayna + ölçüm 4 tamam: üç ayna 20 Hz, 29,9 fps; ölçüm 4'te t=300–310 sn'de tek takılma (en kötü 1 sn 26,7 fps, eşik 25). Sebep bilinmiyor, kalite seviyesi düşürülmedi. Sıradaki: (8) "Sol omuz"/"Sağ omuz" basılı tut → (9) durum.
   - Ölçüm için: `PerformanceSettings.perfLoop` = true ile release APK (commit'leme, derleme sonrası `git restore`), telefon kilidi açık, 10 dk dokunulmaz.
   - Telefonda kullanıcı henüz elle denemedi: kabin yerleşimi ("Üstten bak" / "Hoca göstersin" simidin önünde), görsel düzeltme turu (`b29e264`).
 - Hafta 1 planı:
