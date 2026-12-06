@@ -199,6 +199,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Sınav sonucu `ExamVerdict`: manevra tamamlandı ve hata sınırı aşılmadı → GEÇTİ. "Tamamlandı" yorumu bize ait (park: Bitirdim, yokuş: kalkış); hoca uyarıları sonucu etkilemez. Hata sınırı aşılınca panel hemen açılır.
   - Kapsam dışı: Manuel/Otomatik seçici (tam kontrolle), Ayarlar ve İlerleme (pasif), Sınav Günü zinciri, Android geri tuşu (menüde Escape bakılıyor; Android'de geri tuşunun Escape'e eşlendiği **doğrulanmadı**, sürüş ekranında geri tuşu bağlanmadı).
   - Park'ta "Üstten bak": Hoca üstten açılır (düğme "Kabine geç"), Pratik kabinle açılır (düğme "Üstten bak"), Sınav'da "Üstten bak kilitli" ve tıklanamaz; editörde son kodla doğrulandı.
+  - **Sıradaki iş: sinyal + bakış kaydı planı (Opus, Plan modu).** Ek-4'te doğrulanmış ama ölçülmeyen 8 madde: park 5a/5ğ/5h/5ı, yokuş 18a/18b/18c/18ç (sinyal, ayna, omuz bakışı). Önce plan ve ürün soruları ("ayna kontrolü" nasıl sayılacak), onaydan sonra uygulama. Sonra: yokuşta kabin, küçük temizlik turu.
   - Açık kalanlar: hareket sürgüsü basılıyken omuz düğmesi ve görsel düzeltme turu (`b29e264`) telefonda ayrıca denenmedi; 16:9'da üst çubuk sığmaz; yokuş sesleri yapay; Android geri tuşu doğrulanmadı.
   - 398 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
 - Hafta 1 planı:
