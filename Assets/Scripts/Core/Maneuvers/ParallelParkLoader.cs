@@ -1,3 +1,5 @@
+using Ehliyet.Core.Vehicles;
+using Ehliyet.Core.Exam;
 using System.Collections.Generic;
 using Ehliyet.Core.Assist;
 using Ehliyet.Core.Data;
@@ -43,12 +45,38 @@ namespace Ehliyet.Core.Maneuvers
                 ConeAnchors = ReadAnchors(root, fileLabel),
                 MinMoveDistance = r.Read(scoring, "minMoveDistance", Dimension.Length, "scoring"),
                 StationarySpeed = r.Read(scoring, "stationarySpeed", Dimension.Speed, "scoring"),
+                Checks = ReadChecks(r, r.Section(root, "checks")),
+                ExitClearance = r.Read(r.Section(root, "exit"), "clearance", Dimension.Length, "exit"),
+                ExitForwardDistance = r.Read(r.Section(root, "exit"), "forwardDistance", Dimension.Length, "exit"),
                 Params = r.Params,
             };
 
             Validate(def, fileLabel);
             return def;
         }
+
+        private static readonly string[] Sides = { "left", "right" };
+        private static readonly string[] MirrorNames = { "left", "interior", "right" };
+
+        private static ParkChecks ReadChecks(ParamReader r, JObject s)
+        {
+            const string p = "checks";
+            var mirrors = r.ReadChoiceList(s, "exitMirrors", MirrorNames, p);
+            var glances = new Glance[mirrors.Length];
+            for (var i = 0; i < mirrors.Length; i++)
+                glances[i] = mirrors[i] == "left" ? Glance.LeftMirror
+                    : mirrors[i] == "right" ? Glance.RightMirror : Glance.InteriorMirror;
+            return new ParkChecks
+            {
+                ApproachSignal = Side(r.ReadChoice(s, "approachSignal", Sides, p)),
+                ExitSignal = Side(r.ReadChoice(s, "exitSignal", Sides, p)),
+                ExitMirrors = glances,
+                ExitShoulder = r.ReadChoice(s, "exitShoulder", Sides, p) == "left"
+                    ? Glance.LeftShoulder : Glance.RightShoulder,
+            };
+        }
+
+        private static SignalSide Side(string name) => name == "left" ? SignalSide.Left : SignalSide.Right;
 
         private static ControlScheme ReadScheme(string value, string label)
         {
@@ -91,6 +119,8 @@ namespace Ehliyet.Core.Maneuvers
             Check(d.CurbWidth > 0f && d.CurbHeight > 0f && d.CurbLength > 0f, label, "curb dimensions must be > 0");
             Check(d.LaneWidth > 0f, label, "road.laneWidth must be > 0");
             Check(d.MinMoveDistance > 0f && d.StationarySpeed > 0f, label, "scoring values must be > 0");
+            Check(d.ExitClearance >= 0f && d.ExitForwardDistance > 0f, label,
+                "exit.clearance must be >= 0 and exit.forwardDistance > 0");
             Check(d.StartRearBumperAhead >= 0f && d.StartLateralGap >= 0f, label, "start offsets must be >= 0");
         }
 

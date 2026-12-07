@@ -145,3 +145,35 @@ Plan Opus ile (Plan modu) çıkarıldı ve onaylandı; uygulama Sonnet ile. Push
 - Unity MCP sunucusu Unity yeniden açılınca kendiliğinden başlamıyor (hafızada).
 - Unity'ye bağlanamadığım sırada Core kodunu `dotnet` ile dışarıda derleyip 362 Core testini koşturdum; sonra Unity'de 384 test yeşil çıktı.
 - Telefon denemesi (sonradan güncellendi): kullanıcı menü, mod geçişleri ve sonuç panelini denedi, "oldu" dedi (6 Ara).
+
+---
+
+# Sinyal + bakış kaydı (7 Ara) — alınan kararlar ve sabaha kalanlar
+
+Plan: `docs/plan-sinyal-bakis.md`. Kapsam yalnız adım 1–4 (hoca gösterimi ve APK yok, push yok).
+
+## SABAH KARAR VERİLECEK: çıkışta sıkışma
+**Şu anki davranış (hiçbir sınır eklemedim):**
+- Araç fiziksel olarak sıkışmaz: temas yalnız algılanır, aracı durdurmaz.
+- "Sıkışma" = kullanıcının alandan dokunmadan çıkamaması ya da ne yapacağını bilememesi. Çıkışta geri-ileri hamle sayısı ve süre sınırsız; "içeride 2 hamle" kuralı çıkışta sayılmaz (formda çıkış için hamle sınırı görmedim).
+- Dubaya/kaldırıma dokunmak çıkışta da sayılır (kırmızı); Sınav'da panel hemen açılır ve deneme biter.
+- Çıkış bitmezse (ör. geri geri alandan çıkılırsa) deneme açık kalır, "Alandan çık" yazısı durur; "Baştan" ile yeniden başlanır.
+
+**Seçenekler:**
+1. Böyle kalsın (önerim: telefonda gerçekten sorun çıkıyor mu görelim).
+2. Hoca modunda N saniye sonra ipucu ("Biraz geri gel, sonra sola kır"). Kural değişmez.
+3. "Vazgeç" düğmesi: deneme "tamamlanamadı" diye biter (Sınav'da KALDI).
+4. Çıkışta hamle sınırı. Resmî karşılığı yok; eklenirse yalnız hoca uyarısı olmalı.
+
+**İlgili açık nokta:** direksiyonu hiç kırmadan dümdüz ileri giden araç da alandan (dubaların arasından) çıkıp "bitti" sayılıyor. Gerçekte sola, trafiğe çıkılır; ayrıca kontrol edilmiyor.
+
+## Benim kararlarım (itirazın varsa söyle)
+- **"Done" eşikleri:** gövde alan sınırının 0,10 m dışında **ve** "Bitirdim"den beri net 1,0 m ileri (`parallel-park.json` → `exit`, `tahmin`).
+- **Bakış "beri" sorgusu** zamanla değil kayıt sırasıyla (yer imi): aynı adımda yapılan bakışın önce/sonra olduğu karışmasın.
+- **Geri giderken kaldırım hizası (5d)** çıkıştaki geri hamlede de geçerli (planda yalnız temas yazıyordu).
+- **Sinyal kapanma:** kol, teker sinyal yönüne 8° kırılınca kurulur, 2°'ye dönünce (ya da öbür yana geçince) kapanır; park sırasında direksiyon ortadan geçince kapandığı gerçek sürüş testiyle doğrulandı.
+- **Eski park testleri** "Bitirdim = bitti" varsayıyordu; çıkış aşamasına göre güncellendi (plan böyle).
+
+## Bilmen gereken (5. adım yapılmadığı için)
+- **"Hoca göstersin" (park) şu an sinyal vermiyor:** gösterim oynarken ilk geri hamlede "Park alanına yaklaşırken sinyal vermedin" satırı çıkar ve gösterim "Bitirdim"de kalır, alandan çıkmaz. Gösterim kaydı 5. adımda güncellenecek. Testteki gösterim koşusu sağ sinyali açık sayıyor.
+- **Sinyal verip geri gitmeden önce direksiyonu sağa kırıp geri ortalarsan** sinyal kapanır (gerçek araç gibi) ve 5a yazılır.

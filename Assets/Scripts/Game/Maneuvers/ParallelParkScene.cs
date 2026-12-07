@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ehliyet.Core.Assist;
+using Ehliyet.Core.Exam;
 using Ehliyet.Core.Geometry;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
@@ -16,14 +17,15 @@ namespace Ehliyet.Game.Maneuvers
         public ParallelParkLayout Layout { get; private set; }
         public ParallelParkSession Session { get; private set; }
 
+        private readonly ObservationLog _observations = new ObservationLog();
         private BodyDefinition _body;
         private OrientedRect _footprint;
 
         public override TransmissionType AssistTransmission => TransmissionType.Automatic;
         public override float ContactFrameHeight => Park.CurbHeight;
         public override bool ShowTyreMarks => true;
-        public override bool IsAttemptEnded => Session.Finished;
-        public override bool IsAttemptComplete => Session.Finished;
+        public override bool IsAttemptEnded => Session.Phase == ParkPhase.Done;
+        public override bool IsAttemptComplete => Session.Phase == ParkPhase.Done;
 
         protected override ManeuverDefinition LoadDefinition(string json, string label) =>
             ParallelParkLoader.Load(json, label);
@@ -35,12 +37,13 @@ namespace Ehliyet.Game.Maneuvers
             ViewMin = Layout.ViewMin;
             ViewMax = Layout.ViewMax;
             _body = body;
-            Session = new ParallelParkSession(Park, Layout, ExamRules.ParallelPark);
+            Session = new ParallelParkSession(Park, Layout, ExamRules.ParallelPark, _observations);
             return Layout.CreateObstacles();
         }
 
         public override void OnReset()
         {
+            _observations.Clear();
             Session.Reset();
             _footprint = VehicleGeometry.Footprint(_body, StartPose);
         }

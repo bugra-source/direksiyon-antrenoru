@@ -44,5 +44,17 @@
     "stationarySpeed": { "value": 0.2, "unit": "kmh", "source": "Bunun altı 'duruyor' sayılır (ayar değeri)", "status": "tahmin" }
   },
 
+  "checks": {
+    "approachSignal": { "value": "right", "unit": "side", "source": "MEB Ek-4 m. 5a; sinyal ilk geri hamle başlarken açık olmalı (an ve yön bizim yorumumuz)", "status": "tahmin" },
+    "exitSignal":     { "value": "left",  "unit": "side", "source": "MEB Ek-4 m. 5h; Bitirdim sonrası ilk ileri hamlede açık olmalı (an ve yön bizim yorumumuz)", "status": "tahmin" },
+    "exitMirrors":    { "value": ["left", "interior"], "unit": "mirror_list", "source": "MEB Ek-4 m. 5ğ 'aynalar'; çıkış yönündeki dış ayna + iç ayna (yorum)", "status": "tahmin" },
+    "exitShoulder":   { "value": "left",  "unit": "side", "source": "MEB Ek-4 m. 5ı; trafik sağdan akar, çıkış sola (yorum)", "status": "tahmin" }
+  },
+
+  "exit": {
+    "clearance":       { "value": 0.10, "unit": "m", "source": "Çıkış bitti sayılmak için gövde alan sınırının bu kadar dışında olmalı (ayar değeri)", "status": "tahmin" },
+    "forwardDistance": { "value": 1.0,  "unit": "m", "source": "Çıkış bitti sayılmak için Bitirdim'den beri net ileri yol (ayar değeri)", "status": "tahmin" }
+  },
+
   "coneAnchors": ["rearCurb", "rearRoad", "frontRoad", "frontCurb"]
 }

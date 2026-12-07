@@ -7,6 +7,7 @@ using Ehliyet.Core.Exam;
 using Ehliyet.Core.Geometry;
 using Ehliyet.Core.Localization;
 using Ehliyet.Core.Maneuvers;
+using Ehliyet.Core.Vehicles;
 using Ehliyet.Core.World;
 using NUnit.Framework;
 
@@ -23,6 +24,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         private ParallelParkDefinition _def;
         private ParallelParkRules _rules;
         private ParallelParkSession _session;
+        private ObservationLog _log;
         private Vector2 _position;
         private float _distance;
 
@@ -35,7 +37,10 @@ namespace Ehliyet.Core.Tests.Maneuvers
             _def = ParallelParkLoader.Load(TestData.ReadManeuverJson("parallel-park"));
             _rules = Rules().ParallelPark;
             var layout = ParallelParkLayout.Build(_def, TestData.LoadVehicle("b-automatic").Body);
-            _session = new ParallelParkSession(_def, layout, _rules);
+            _log = new ObservationLog();
+            // Sayaç testleri park kurallarıyla ilgili: sürücü yaklaşırken sağ sinyal vermiş sayılır.
+            _log.RecordSignal(SignalSide.Right);
+            _session = new ParallelParkSession(_def, layout, _rules, _log);
             _position = Lane;
             _distance = 0f;
         }
@@ -62,6 +67,27 @@ namespace Ehliyet.Core.Tests.Maneuvers
         {
             Stop();
             return _session.Finish(Body(_position));
+        }
+
+        private void CheckBeforeExit()
+        {
+            _log.RecordSignal(SignalSide.Left);
+            _log.RecordGlance(Glance.LeftMirror);
+            _log.RecordGlance(Glance.InteriorMirror);
+            _log.RecordGlance(Glance.LeftShoulder);
+        }
+
+        /// <summary>Kontrolleri yapıp şeride ileri çıkar.</summary>
+        private void Exit()
+        {
+            CheckBeforeExit();
+            Drive(1, Lane);
+        }
+
+        private void ParkAndFinish()
+        {
+            Drive(-1, Parked);
+            Assert.That(Finish(), Is.True);
         }
 
         [Test]
@@ -132,10 +158,17 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(Finish(), Is.True);
 
             Assert.That(_session.Violations, Is.Empty);
-            Assert.That(_session.Succeeded, Is.True);
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Exiting));
+            Assert.That(_session.Succeeded, Is.False, "çıkış bitmeden başarı yok");
             Assert.That(_session.EntryAttempts, Is.EqualTo(1));
             Assert.That(_session.MovesInside, Is.EqualTo(0));
             Assert.That(_session.CurbDistance, Is.EqualTo(0.1f).Within(1e-3f));
+
+            Exit();
+
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Done));
+            Assert.That(_session.Succeeded, Is.True);
+            Assert.That(_session.Violations, Is.Empty);
         }
 
         // Kaldırım hizası y = −2,3; gövde yarı genişliği 0,9.
@@ -230,6 +263,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Drive(-1, Parked);
             Assert.That(_session.EntryAttempts, Is.EqualTo(2));
             Finish();
+            Exit();
             Assert.That(_session.Succeeded, Is.True);
         }
 
@@ -278,7 +312,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         }
 
         [Test]
-        public void CannotFinishOutside_OrWhileMoving_AndNothingChangesAfterFinish()
+        public void CannotFinishOutside_OrWhileMoving_AndNothingChangesAfterDone()
         {
             Stop();
             Assert.That(Finish(), Is.False);
@@ -286,14 +320,199 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Drive(-1, Parked);
             Assert.That(_session.CanFinish, Is.False, "hâlâ hareket ediyor");
             Assert.That(Finish(), Is.True);
+            Assert.That(_session.CanFinish, Is.False, "çıkışta ikinci kez bitirilemez");
 
-            Drive(1, Lane);
+            Exit();
+            Drive(-1, Parked);
             _session.OnContact(ObstacleKind.Curb);
             Assert.That(_session.Succeeded, Is.True);
 
             _session.Reset();
             Assert.That(_session.Finished, Is.False);
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Parking));
+            Assert.That(_session.ApproachChecked, Is.False);
             Assert.That(_session.EntryAttempts, Is.EqualTo(0));
+        }
+
+        // ---- Yaklaşma sinyali (5a) ----
+
+        [TestCase(SignalSide.None)]
+        [TestCase(SignalSide.Left)]
+        public void FirstReverseWithoutRightSignal_IsReported(SignalSide signal)
+        {
+            _log.RecordSignal(signal);
+
+            Drive(-1, new Vector2(4f, 1.5f));
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ApproachSignal }));
+        }
+
+        [Test]
+        public void SignalSwitchedOnAfterMoving_IsTooLate()
+        {
+            _log.RecordSignal(SignalSide.None);
+            Drive(-1, new Vector2(4f, 1.5f));
+
+            _log.RecordSignal(SignalSide.Right);
+            Drive(-1, Parked);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ApproachSignal }));
+        }
+
+        [Test]
+        public void ApproachSignal_IsCheckedOnce()
+        {
+            Drive(-1, new Vector2(4f, 1.5f));
+            Assert.That(_session.ApproachChecked, Is.True);
+
+            _log.RecordSignal(SignalSide.None); // direksiyonla kendiliğinden kapandı
+            Drive(1, Lane);
+            Drive(-1, Parked);
+
+            Assert.That(_session.Violations, Is.Empty);
+        }
+
+        // ---- Alandan çıkış (5ğ, 5h, 5ı) ----
+
+        [Test]
+        public void ExitWithAllChecks_ReportsNothing()
+        {
+            ParkAndFinish();
+
+            Exit();
+
+            Assert.That(_session.Violations, Is.Empty);
+        }
+
+        [Test]
+        public void ExitWithoutAnyCheck_ReportsAllThree()
+        {
+            ParkAndFinish();
+            _log.RecordSignal(SignalSide.None);
+
+            Drive(1, Lane);
+
+            Assert.That(_session.Violations,
+                Is.EqualTo(new[] { ParkCodes.ExitSignal, ParkCodes.ExitMirrors, ParkCodes.ExitShoulder }));
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Done));
+            Assert.That(_session.Succeeded, Is.False);
+        }
+
+        [TestCase(Glance.LeftMirror)]
+        [TestCase(Glance.InteriorMirror)]
+        public void ExitMissingOneMirror_ReportsMirrors(Glance missing)
+        {
+            ParkAndFinish();
+            _log.RecordSignal(SignalSide.Left);
+            foreach (var glance in new[] { Glance.LeftMirror, Glance.InteriorMirror, Glance.LeftShoulder })
+                if (glance != missing)
+                    _log.RecordGlance(glance);
+
+            Drive(1, Lane);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ExitMirrors }));
+        }
+
+        [Test]
+        public void ExitWithRightShoulderOnly_ReportsShoulder()
+        {
+            ParkAndFinish();
+            _log.RecordSignal(SignalSide.Left);
+            _log.RecordGlance(Glance.LeftMirror);
+            _log.RecordGlance(Glance.InteriorMirror);
+            _log.RecordGlance(Glance.RightShoulder);
+
+            Drive(1, Lane);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ExitShoulder }));
+        }
+
+        [Test]
+        public void GlancesBeforeFinishing_DoNotCountForTheExit()
+        {
+            Drive(-1, Parked);
+            CheckBeforeExit();
+            Finish();
+
+            Drive(1, Lane); // sinyal hâlâ açık, bakışlar eski
+
+            Assert.That(_session.Violations,
+                Is.EqualTo(new[] { ParkCodes.ExitMirrors, ParkCodes.ExitShoulder }));
+        }
+
+        [Test]
+        public void ReversingBeforeTheChecks_IsAllowed()
+        {
+            ParkAndFinish();
+
+            Drive(-1, Parked - new Vector2(0.3f, 0f));
+            Assert.That(_session.Violations, Is.Empty);
+            Exit();
+
+            Assert.That(_session.Violations, Is.Empty);
+        }
+
+        [Test]
+        public void ExitChecks_AreEvaluatedOnce()
+        {
+            ParkAndFinish();
+            Drive(1, Parked + new Vector2(0.5f, 0f)); // kontrolsüz ilk ileri hamle
+            var count = _session.Log.Count;
+
+            Drive(-1, Parked);
+            Drive(1, Parked + new Vector2(0.8f, 0f));
+
+            Assert.That(_session.Log.Count, Is.EqualTo(count));
+        }
+
+        [Test]
+        public void ContactWhileExiting_IsCounted()
+        {
+            ParkAndFinish();
+
+            _session.OnContact(ObstacleKind.Cone);
+
+            Assert.That(_session.Violations, Is.EqualTo(new[] { ParkCodes.ContactCone }));
+        }
+
+        [Test]
+        public void MovesWhileExiting_AreNotCountedAsMovesInside()
+        {
+            ParkAndFinish();
+            CheckBeforeExit();
+
+            for (var i = 0; i < 3; i++)
+            {
+                Drive(1, Parked + new Vector2(0.4f, 0f));
+                Drive(-1, Parked);
+            }
+
+            Assert.That(_session.MovesInside, Is.EqualTo(0));
+            Assert.That(_session.Violations, Is.Empty);
+        }
+
+        // Alan x = +3,225; pay 0,10; gövde yarı boyu 2,15 → merkez 5,475'i geçince arka tampon dışarıda.
+        [Test]
+        public void ExitIsDone_OnlyWhenTheBodyHasClearedTheBay()
+        {
+            ParkAndFinish();
+            CheckBeforeExit();
+
+            Drive(1, new Vector2(5.4f, -1.3f));
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Exiting));
+
+            Drive(1, new Vector2(5.6f, -1.3f));
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Done));
+        }
+
+        [Test]
+        public void LeavingTheBayBackwards_DoesNotFinishTheExit()
+        {
+            ParkAndFinish();
+
+            Drive(-1, new Vector2(-9f, -1.3f));
+
+            Assert.That(_session.Phase, Is.EqualTo(ParkPhase.Exiting));
         }
     }
 }

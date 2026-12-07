@@ -25,7 +25,7 @@
 
   "errors": [
     { "code": "park.approach_signal", "color": "kirmizi", "textKey": "error.park.approach_signal",
-      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5a: Park alanına yaklaşırken sinyal vermeme (henüz ölçülmüyor)", "status": "dogrulandi" },
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5a: Park alanına yaklaşırken sinyal vermeme", "status": "dogrulandi" },
     { "code": "park.too_many_attempts", "color": "kirmizi", "textKey": "error.park.too_many_attempts",
       "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5b: Konilerin arasına tek hamlede veya ikinci hakkında girememe", "status": "dogrulandi" },
     { "code": "park.too_many_moves", "color": "kirmizi", "textKey": "error.park.too_many_moves",
@@ -43,11 +43,11 @@
     { "code": "park.weak_skill", "color": "sari", "textKey": "error.park.weak_skill",
       "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5g: Genel park etme becerisi zayıf (henüz ölçülmüyor)", "status": "dogrulandi" },
     { "code": "park.exit_mirrors", "color": "kirmizi", "textKey": "error.park.exit_mirrors",
-      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5ğ: Alandan çıkarken aynaları kontrol etmeme (henüz ölçülmüyor)", "status": "dogrulandi" },
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5ğ: Alandan çıkarken aynaları kontrol etmeme", "status": "dogrulandi" },
     { "code": "park.exit_signal", "color": "kirmizi", "textKey": "error.park.exit_signal",
-      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5h: Alandan çıkarken sinyal vermeme (henüz ölçülmüyor)", "status": "dogrulandi" },
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5h: Alandan çıkarken sinyal vermeme", "status": "dogrulandi" },
     { "code": "park.exit_shoulder", "color": "sari", "textKey": "error.park.exit_shoulder",
-      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5ı: Alandan çıkarken omuz üstü bakış yapmama (henüz ölçülmüyor)", "status": "dogrulandi" },
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5ı: Alandan çıkarken omuz üstü bakış yapmama", "status": "dogrulandi" },
     { "code": "park.hazard", "color": "sari", "textKey": "error.park.hazard",
       "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5i: Olası tehlikeleri algılayamama (henüz ölçülmüyor)", "status": "dogrulandi" },
     { "code": "park.outside_bay", "color": "bilinmiyor", "textKey": "error.park.outside_bay",

@@ -1,3 +1,5 @@
+using Ehliyet.Core.Vehicles;
+using Ehliyet.Core.Exam;
 using System;
 using System.Collections.Generic;
 using Ehliyet.Core.Assist;
@@ -11,6 +13,15 @@ namespace Ehliyet.Core.Maneuvers
         RearRoad,
         FrontRoad,
         FrontCurb
+    }
+
+    /// <summary>Park kontrollerinde aranan sinyal yönleri ve bakışlar.</summary>
+    public sealed class ParkChecks
+    {
+        public SignalSide ApproachSignal { get; init; }
+        public SignalSide ExitSignal { get; init; }
+        public IReadOnlyList<Glance> ExitMirrors { get; init; }
+        public Glance ExitShoulder { get; init; }
     }
 
     /// <summary>Paralel park (geri geri park) sahne verisi; tüm uzunluklar metre.</summary>
@@ -36,6 +47,13 @@ namespace Ehliyet.Core.Maneuvers
         public float MinMoveDistance { get; init; }
         /// <summary>Bunun altındaki hız "duruyor" sayılır (m/s).</summary>
         public float StationarySpeed { get; init; }
+
+        /// <summary>Sinyal ve bakış kontrolleri (Ek-4 5a, 5ğ, 5h, 5ı).</summary>
+        public ParkChecks Checks { get; init; }
+        /// <summary>Çıkış bitti: gövde alanın bu kadar dışında (m)…</summary>
+        public float ExitClearance { get; init; }
+        /// <summary>…ve "Bitirdim"den beri net bu kadar ileri (m).</summary>
+        public float ExitForwardDistance { get; init; }
         public IReadOnlyList<BayCorner> ConeAnchors { get; init; } = Array.Empty<BayCorner>();
     }
 }

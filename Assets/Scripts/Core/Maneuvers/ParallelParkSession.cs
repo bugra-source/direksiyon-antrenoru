@@ -18,7 +18,14 @@ namespace Ehliyet.Core.Maneuvers
         public const string TooManyMoves = "park.too_many_moves";
         public const string TooManyAttempts = "park.too_many_attempts";
         public const string ForwardEntry = "park.forward_entry";
+        public const string ApproachSignal = "park.approach_signal";
+        public const string ExitMirrors = "park.exit_mirrors";
+        public const string ExitSignal = "park.exit_signal";
+        public const string ExitShoulder = "park.exit_shoulder";
     }
+
+    /// <summary>Denemenin aşaması: park etme, alandan çıkış, bitti.</summary>
+    public enum ParkPhase { Parking, Exiting, Done }
 
     /// <summary>
     /// Bir geri geri park denemesi: giriş denemelerini ve alan içindeki hamleleri sayar, temasları
@@ -28,6 +35,9 @@ namespace Ehliyet.Core.Maneuvers
     /// • Araç "alana girdi": gövde merkezi alanın içinde.
     /// • Giriş denemesi: alan dışındayken başlayıp alana taşan her geri hamle.
     /// • Tampon: geri giderken gövdenin bir köşesi kaldırımın yol tarafı kenarını geçerse.
+    /// • Yaklaşma sinyali ilk geri hamle başlarken; çıkış sinyali, aynaları ve omuz bakışı "bitirdim"den
+    ///   sonraki ilk ileri hamle başlarken bir kez değerlendirilir.
+    /// • Çıkış biter: gövde alanın dışında (pay kadar) ve "bitirdim"den beri yeterince ileri.
     /// </summary>
     public sealed class ParallelParkSession
     {
@@ -49,13 +59,44 @@ namespace Ehliyet.Core.Maneuvers
         private bool _moveAttempted;
         private bool _wasInside;
 
-        public ParallelParkSession(ParallelParkDefinition def, ParallelParkLayout layout, ParallelParkRules rules)
+        private readonly ObservationLog _observations;
+        private readonly ObservationRequirement _approach;
+        private readonly ObservationRequirement _exit;
+        private readonly float _exitForward;
+        private readonly OrientedRect _exitArea;
+        private readonly List<string> _missing = new List<string>();
+        private int _exitMark;
+        private float _lastDistance;
+        private float _finishDistance;
+        private bool _exitChecked;
+
+        public ParallelParkSession(ParallelParkDefinition def, ParallelParkLayout layout, ParallelParkRules rules,
+            ObservationLog observations)
         {
             if (def == null) throw new ArgumentNullException(nameof(def));
             _layout = layout ?? throw new ArgumentNullException(nameof(layout));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _minMove = def.MinMoveDistance;
             _stationarySpeed = def.StationarySpeed;
+            _observations = observations ?? throw new ArgumentNullException(nameof(observations));
+            _approach = new ObservationRequirement
+            {
+                Signal = def.Checks.ApproachSignal,
+                SignalCode = ParkCodes.ApproachSignal,
+            };
+            _exit = new ObservationRequirement
+            {
+                Signal = def.Checks.ExitSignal,
+                SignalCode = ParkCodes.ExitSignal,
+                Mirrors = def.Checks.ExitMirrors,
+                MirrorsCode = ParkCodes.ExitMirrors,
+                Shoulder = def.Checks.ExitShoulder,
+                ShoulderCode = ParkCodes.ExitShoulder,
+            };
+            _exitForward = def.ExitForwardDistance;
+            var bay = layout.Bay;
+            _exitArea = new OrientedRect(bay.Center, bay.HalfLength + def.ExitClearance,
+                bay.HalfWidth + def.ExitClearance, bay.Heading);
             Reset();
         }
 
@@ -66,14 +107,18 @@ namespace Ehliyet.Core.Maneuvers
         public bool IsStationary { get; private set; }
         /// <summary>Kaldırıma en uzak kalan kaldırım tarafı köşesinin mesafesi (m).</summary>
         public float CurbDistance { get; private set; }
-        public bool Finished { get; private set; }
+        public ParkPhase Phase { get; private set; }
+        /// <summary>"Bitirdim" dendi: park ölçüldü (çıkış sürüyor ya da bitti).</summary>
+        public bool Finished => Phase != ParkPhase.Parking;
+        /// <summary>İlk geri hamle yapıldı ve yaklaşma sinyali değerlendirildi.</summary>
+        public bool ApproachChecked { get; private set; }
         /// <summary>Bitirildi ve hiçbir ihlal yok.</summary>
-        public bool Succeeded => Finished && _violations.Count == 0;
+        public bool Succeeded => Phase == ParkPhase.Done && _violations.Count == 0;
         /// <summary>Oluş sırasıyla, her kod bir kez.</summary>
         public IReadOnlyList<string> Violations => _violations;
         /// <summary>Hata sayacı için olay kaydı: her yeni temas ayrı sayılır.</summary>
         public IReadOnlyList<string> Log => _log;
-        public bool CanFinish => !Finished && IsInside && IsStationary;
+        public bool CanFinish => Phase == ParkPhase.Parking && IsInside && IsStationary;
 
         public void Reset()
         {
@@ -89,17 +134,28 @@ namespace Ehliyet.Core.Maneuvers
             IsInside = false;
             IsStationary = true;
             CurbDistance = 0f;
-            Finished = false;
+            Phase = ParkPhase.Parking;
+            ApproachChecked = false;
+            _exitChecked = false;
+            _exitMark = 0;
+            _lastDistance = 0f;
+            _finishDistance = 0f;
         }
 
         /// <param name="speed">m/s, ileri pozitif.</param>
         /// <param name="signedDistance">Aracın başlangıçtan beri işaretli yolu (m).</param>
         public void Step(in OrientedRect footprint, float speed, float signedDistance)
         {
-            if (Finished) return;
+            if (Phase == ParkPhase.Done) return;
 
+            _lastDistance = signedDistance;
             IsStationary = Math.Abs(speed) <= _stationarySpeed;
             IsInside = _layout.Bay.Contains(footprint.Center);
+            if (Phase == ParkPhase.Exiting)
+            {
+                StepExit(footprint, speed, signedDistance);
+                return;
+            }
             CurbDistance = DistanceToCurb(footprint);
 
             if (!IsStationary)
@@ -112,6 +168,12 @@ namespace Ehliyet.Core.Maneuvers
                     _moveStartedInside = _wasInside;
                     _moveCounted = false;
                     _moveAttempted = false;
+                }
+
+                if (_direction < 0 && !ApproachChecked)
+                {
+                    ApproachChecked = true;
+                    Check(_approach, 0);
                 }
 
                 if (!_moveCounted && Math.Abs(signedDistance - _moveStart) >= _minMove)
@@ -139,15 +201,40 @@ namespace Ehliyet.Core.Maneuvers
             _wasInside = IsInside;
         }
 
+        // Çıkışta giriş/hamle sayılmaz; temaslar ve geri giderken kaldırım hizası yine geçerlidir.
+        private void StepExit(in OrientedRect footprint, float speed, float signedDistance)
+        {
+            if (IsStationary) return;
+
+            if (speed > 0f && !_exitChecked)
+            {
+                _exitChecked = true;
+                Check(_exit, _exitMark);
+            }
+            if (speed < 0f && _rules.BumperOverCurbForbidden && IsPastCurbLine(footprint))
+                Add(ParkCodes.BumperOverCurb);
+
+            if (signedDistance - _finishDistance >= _exitForward && !Collision.Overlaps(_exitArea, footprint))
+                Phase = ParkPhase.Done;
+        }
+
+        private void Check(ObservationRequirement requirement, int mark)
+        {
+            _missing.Clear();
+            ObservationCheck.Missing(requirement, _observations, mark, _missing);
+            foreach (var code in _missing)
+                Add(code);
+        }
+
         public void OnContact(ObstacleKind kind)
         {
-            if (Finished || !_rules.ContactForbidden) return;
+            if (Phase == ParkPhase.Done || !_rules.ContactForbidden) return;
             var code = kind == ObstacleKind.Curb ? ParkCodes.ContactCurb : ParkCodes.ContactCone;
             if (_violations.Contains(code)) _log.Add(code);
             else Add(code);
         }
 
-        /// <summary>Sürücü "bitirdim" dedi: son konum ölçülür. Alanda ve duruyor olmalı.</summary>
+        /// <summary>Sürücü "bitirdim" dedi: son konum ölçülür, çıkış başlar. Alanda ve duruyor olmalı.</summary>
         public bool Finish(in OrientedRect footprint)
         {
             if (!CanFinish) return false;
@@ -157,7 +244,10 @@ namespace Ehliyet.Core.Maneuvers
             CurbDistance = DistanceToCurb(footprint);
             if (CurbDistance > _rules.MaxCurbDistance + EdgeTolerance)
                 Add(ParkCodes.CurbDistance);
-            Finished = true;
+            Phase = ParkPhase.Exiting;
+            _exitMark = _observations.Mark;
+            _finishDistance = _lastDistance;
+            _direction = 0;
             return true;
         }
 

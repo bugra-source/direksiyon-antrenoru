@@ -27,6 +27,9 @@ namespace Ehliyet.Core.Tests.Assist
 
         private sealed class Run
         {
+            public ObservationLog Observations;
+            public TurnSignal Signal;
+            public string SignalCancelledAt;
             public Car Car;
             public DrivingWorld World;
             public ParallelParkSession Session;
@@ -47,7 +50,12 @@ namespace Ehliyet.Core.Tests.Assist
             var run = new Run { Car = new Car(_vehicle) };
             run.World = new DrivingWorld(run.Car, _layout.CreateObstacles());
             run.World.Teleport(_layout.StartPose);
-            run.Session = new ParallelParkSession(_park, _layout, _rules.ParallelPark);
+            // Gösterim kaydında sinyal henüz yok (5. adım): sürücü geri gitmeden sağ sinyali vermiş sayılır.
+            run.Observations = new ObservationLog();
+            run.Signal = new TurnSignal(_vehicle.Signal);
+            run.Signal.Toggle(SignalSide.Right);
+            run.Observations.RecordSignal(run.Signal.Side);
+            run.Session = new ParallelParkSession(_park, _layout, _rules.ParallelPark, run.Observations);
             var assist = new CreepDriveAssist(_park.CreepAssist);
             var playback = new InputPlayback(recording);
             while (playback.TryNext(out var segment))
@@ -55,6 +63,11 @@ namespace Ehliyet.Core.Tests.Assist
                 var inputs = assist.Compute(Dt, AssistCommand.Creep(segment.Move), segment.Steer, run.Car.State);
                 run.World.Step(Dt, inputs);
                 run.Touched |= run.World.CurrentContacts.Count > 0;
+                if (run.Signal.Step(Dt, run.Car.State.WheelAngle))
+                {
+                    run.Observations.RecordSignal(run.Signal.Side);
+                    run.SignalCancelledAt = segment.TextKey;
+                }
                 run.Session.Step(run.Car.GetFootprint(), run.Car.State.Speed, run.Car.State.SignedDistance);
             }
             return run;
@@ -139,6 +152,19 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(run.Session.MovesInside, Is.EqualTo(0));
             // Gösterim sınıra dayanmasın: kaldırım payı rahat olmalı.
             Assert.That(run.Session.CurbDistance, Is.LessThan(_rules.ParallelPark.MaxCurbDistance - 0.1f));
+        }
+
+        // Park sırasında sağa kırıp direksiyon ortadan geçince sinyal kendiliğinden kapanır; sonradan
+        // tam sola kırmak onu geri açmaz ve yaklaşma sinyali hatası yazılmaz.
+        [Test]
+        public void ParkDemo_RightSignalCancelsWhenSteeringComesBackThroughCentre()
+        {
+            var run = Play(InputRecording.FromJson(File.ReadAllText(DemoPath)));
+
+            Assert.That(run.SignalCancelledAt, Is.EqualTo("demo.park.straighten"));
+            Assert.That(run.Signal.Side, Is.EqualTo(SignalSide.None));
+            Assert.That(run.Observations.Signal, Is.EqualTo(SignalSide.None));
+            Assert.That(run.Session.Violations, Is.Empty);
         }
 
         [Test]
