@@ -211,4 +211,4 @@ Hepsi doğru → GEÇTİ · sinyalsiz geri → hemen KALDI · omuz unutuldu → 
 
 **Küçük kusur:** kabinde iç ayna büyürken (1 sn) alt kenarı yönerge yazısının arkasına giriyor.
 
-**Doğrulanmayan:** telefonda denenmedi.
+**Telefon denemesi:** geçti (Buğra "oldu", 7 Ara). Deneme maddeleri tek tek raporlanmadı.

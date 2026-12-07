@@ -202,13 +202,13 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Sinyal + bakış kaydı planı yapıldı ve 1–4. adımları uygulandı (aşağıdaki madde).
   - Açık kalanlar: hareket sürgüsü basılıyken omuz düğmesi ve görsel düzeltme turu (`b29e264`) telefonda ayrıca denenmedi; 16:9'da üst çubuk sığmaz; yokuş sesleri yapay; Android geri tuşu doğrulanmadı.
   - 398 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
-- **Sinyal + bakış kaydı (7 Ara) — AŞAMA: planın 1–5. adımları tamam (editörde doğrulandı); telefon denemesi bekleniyor; push yok.** Plan: `docs/plan-sinyal-bakis.md`. Park 5a, 5ğ, 5h, 5ı artık ölçülüyor.
+- **Sinyal + bakış kaydı (7 Ara) — AŞAMA: planın 1–5. adımları tamam; telefon denemesi geçti (Buğra "oldu", 7 Ara); push edildi.** Plan: `docs/plan-sinyal-bakis.md`. Park 5a, 5ğ, 5h, 5ı artık ölçülüyor.
   - Core: `TurnSignal` (direksiyon ortaya dönünce kapanır), `ObservationLog`, `ObservationCheck`; `ParallelParkSession` aşamaları `Parking → Exiting → Done`. Eşik ve yorumlar veride (`tahmin`): taşıt `signal`, `parallel-park.json` → `checks`, `exit` (0,10 m pay, 1,0 m ileri).
   - Arayüz: üst köşelerde sinyal düğmeleri (yanıp sönme + tık), kabinde aynaya dokunma (1,5× büyür), çıkışta üstten görünümde ayna ve omuz düğmeleri, çıkış yönergesi; Hoca'da ipucu ve kontrol listesi.
   - Park "Hoca göstersin" baştan sona: sağ sinyal, park, bitirdim, sol sinyal, aynalar, sol omuz, sola çıkış; hata kodu üretmez. Çıkış yolu `tahmin`.
   - **Kullanıcı kararı (7 Ara):** çıkışta sıkışma davranışı böyle kalsın; telefonda sorun çıkarsa ele alınır.
   - 471 EditMode testi yeşil.
-  - Sıradaki: telefon denemesi (kullanıcı). Ardından (onayla) yokuşta kabin, küçük temizlik turu.
+  - Sıradaki (onayla): yokuşta kabin, küçük temizlik turu.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
