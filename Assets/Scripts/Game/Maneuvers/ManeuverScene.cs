@@ -64,6 +64,9 @@ namespace Ehliyet.Game.Maneuvers
             Observations.Clear();
         }
 
+        /// <summary>Bakışın sayıldığı aşama: üstten görünümde de omuz ve ayna düğmeleri çıkar.</summary>
+        public virtual bool NeedsGlanceButtons => false;
+
         /// <summary>Deneme sonuçlandı (başarıyla ya da başarısızlıkla); sınav sonuç paneli için.</summary>
         public virtual bool IsAttemptEnded => false;
 

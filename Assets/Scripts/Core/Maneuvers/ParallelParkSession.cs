@@ -110,6 +110,8 @@ namespace Ehliyet.Core.Maneuvers
         public ParkPhase Phase { get; private set; }
         /// <summary>"Bitirdim" dendi: park ölçüldü (çıkış sürüyor ya da bitti).</summary>
         public bool Finished => Phase != ParkPhase.Parking;
+        /// <summary>Çıkış bakışları bu yer iminden beri sayılır ("bitirdim" anı).</summary>
+        public int ExitMark => _exitMark;
         /// <summary>İlk geri hamle yapıldı ve yaklaşma sinyali değerlendirildi.</summary>
         public bool ApproachChecked { get; private set; }
         /// <summary>Bitirildi ve hiçbir ihlal yok.</summary>

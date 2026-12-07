@@ -30,6 +30,13 @@ namespace Ehliyet.Game.Settings
         public float cabinFarClip = 80f;
         public Color cabinSkyColor = new Color(0.45f, 0.58f, 0.72f, 1f);
 
+        [Header("Aynaya dokunma")]
+        [Tooltip("Dokunulan aynanın büyüme oranı.")]
+        public float mirrorZoomScale = 1.5f;
+
+        [Tooltip("Aynanın büyük kalma süresi (s).")]
+        public float mirrorZoomSeconds = 1f;
+
         [Header("Omuza bak")]
         [Tooltip("Açıksa dokununca bakar, tekrar dokununca öne döner; kapalıysa basılı tutulduğu sürece bakar.")]
         public bool shoulderLookToggle = true;

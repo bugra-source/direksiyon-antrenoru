@@ -2,6 +2,8 @@ using System.Text;
 using Ehliyet.Core.Assist;
 using Ehliyet.Core.Common;
 using Ehliyet.Core.Exam;
+using Ehliyet.Core.Maneuvers;
+using Ehliyet.Core.Vehicles;
 using Ehliyet.Game.Maneuvers;
 using Ehliyet.Game.Modes;
 using Ehliyet.Game.Simulation;
@@ -45,6 +47,34 @@ namespace Ehliyet.Game.UI
             if (runner != null) runner.ReplayFinished -= scene.Finish;
         }
 
+        // "✓ Sol sinyal · Sol ayna · ..." (yapılanlar işaretli); hangi kontroller istendiği veriden.
+        private void AppendExitChecklist()
+        {
+            var checks = scene.Park.Checks;
+            var log = scene.Observations;
+            var mark = scene.Session.ExitMark;
+
+            Item("signal_" + Side(checks.ExitSignal), log.Signal == checks.ExitSignal, true);
+            foreach (var mirror in checks.ExitMirrors)
+                Item(mirror == Glance.LeftMirror ? "mirror_left"
+                    : mirror == Glance.RightMirror ? "mirror_right" : "mirror_interior",
+                    log.GlancedSince(mirror, mark), false);
+            Item(checks.ExitShoulder == Glance.LeftShoulder ? "shoulder_left" : "shoulder_right",
+                log.GlancedSince(checks.ExitShoulder, mark), false);
+            Item("go", false, false);
+            _text.AppendLine();
+        }
+
+        private void Item(string key, bool done, bool first)
+        {
+            if (!first) _text.Append(" · ");
+            // Satır, madde adının ortasından bölünmesin (bölünmez boşluk).
+            if (done) _text.Append("✓\u00A0");
+            _text.Append(runner.Localizer.Get("park.exit.check." + key).Replace(' ', '\u00A0'));
+        }
+
+        private static string Side(SignalSide side) => side == SignalSide.Left ? "left" : "right";
+
         private static string ViolationKey(ErrorDefinition error)
         {
             if (!error.IsExamError) return "coach.warning";
@@ -70,8 +100,17 @@ namespace Ehliyet.Game.UI
             statusText.text = status;
 
             _text.Length = 0;
-            if (session.Finished)
+            var coaching = ModeContext.Instance.Mode.ShowCoaching && !runner.IsReplaying;
+            if (session.Phase == ParkPhase.Done)
                 _text.AppendLine(localizer.Get(session.Succeeded ? "park.success" : "park.finished_with_warnings"));
+            else if (session.Phase == ParkPhase.Exiting)
+            {
+                _text.AppendLine(localizer.Get("park.exit.instruction"));
+                if (coaching) AppendExitChecklist();
+            }
+            else if (coaching && !session.ApproachChecked &&
+                     scene.Signal.Side != scene.Park.Checks.ApproachSignal)
+                _text.AppendLine(localizer.Get("park.hint.signal_" + Side(scene.Park.Checks.ApproachSignal)));
             foreach (var code in session.Violations)
             {
                 var error = scene.ExamRules.FindError(code);
@@ -86,7 +125,8 @@ namespace Ehliyet.Game.UI
             if (finishButton.gameObject.activeSelf != canFinish)
                 finishButton.gameObject.SetActive(canFinish);
             // "Hoca göstersin" yalnız yönerge veren modda (Hoca).
-            var showDemo = ModeContext.Instance.Mode.ShowCoaching && !runner.IsReplaying;
+            // Çıkış sırasında alt sıra ayna düğmelerinin.
+            var showDemo = coaching && session.Phase != ParkPhase.Exiting;
             if (demoButton.gameObject.activeSelf != showDemo)
                 demoButton.gameObject.SetActive(showDemo);
         }

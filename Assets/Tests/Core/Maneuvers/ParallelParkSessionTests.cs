@@ -375,6 +375,18 @@ namespace Ehliyet.Core.Tests.Maneuvers
         // ---- Alandan çıkış (5ğ, 5h, 5ı) ----
 
         [Test]
+        public void ExitMark_SeparatesGlancesBeforeAndAfterFinishing()
+        {
+            Drive(-1, Parked);
+            _log.RecordGlance(Glance.LeftMirror);
+            Finish();
+
+            Assert.That(_log.GlancedSince(Glance.LeftMirror, _session.ExitMark), Is.False);
+            _log.RecordGlance(Glance.LeftMirror);
+            Assert.That(_log.GlancedSince(Glance.LeftMirror, _session.ExitMark), Is.True);
+        }
+
+        [Test]
         public void ExitWithAllChecks_ReportsNothing()
         {
             ParkAndFinish();

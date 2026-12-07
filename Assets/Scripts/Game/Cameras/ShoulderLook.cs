@@ -1,4 +1,5 @@
 using System;
+using Ehliyet.Core.Exam;
 using Ehliyet.Game.Simulation;
 using Ehliyet.Game.UI;
 using UnityEngine;
@@ -58,18 +59,24 @@ namespace Ehliyet.Game.Cameras
             if (view != null) view.Changed -= ApplyView;
         }
 
-        // Düğmeler yalnız kabin görünümünde; üstten bakışa geçince baş öne döner.
-        private void ApplyView()
+        // Üstten bakışa geçince (ya da kabine dönünce) öne bakılır.
+        private void ApplyView() => _toggle.Clear();
+
+        // Düğmeler kabinde her zaman; üstten görünümde yalnız bakışın sayıldığı aşamada.
+        private void ShowButtons()
         {
-            _toggle.Clear(); // üstten bakışa geçince (ya da kabine dönünce) öne bakılır
-            leftButton.gameObject.SetActive(view.IsCabin);
-            rightButton.gameObject.SetActive(view.IsCabin);
+            var visible = view.IsCabin || runner.Scene.NeedsGlanceButtons;
+            if (leftButton.gameObject.activeSelf == visible) return;
+            if (!visible) _toggle.Clear();
+            leftButton.gameObject.SetActive(visible);
+            rightButton.gameObject.SetActive(visible);
         }
 
         private void Update()
         {
             var cabin = view.CabinMode;
             if (cabin == null) return;
+            ShowButtons();
 
             bool left, right;
             if (rig.Settings.shoulderLookToggle)
@@ -97,6 +104,8 @@ namespace Ehliyet.Game.Cameras
 
         private void Notify(ShoulderSide side, bool started)
         {
+            if (started && !runner.IsReplaying)
+                runner.Scene.RecordGlance(side == ShoulderSide.Left ? Glance.LeftShoulder : Glance.RightShoulder);
             if (started) GlanceStarted?.Invoke(side);
             else GlanceEnded?.Invoke(side);
         }

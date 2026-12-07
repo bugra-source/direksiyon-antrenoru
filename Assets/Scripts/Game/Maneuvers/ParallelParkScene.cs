@@ -23,6 +23,7 @@ namespace Ehliyet.Game.Maneuvers
         public override TransmissionType AssistTransmission => TransmissionType.Automatic;
         public override float ContactFrameHeight => Park.CurbHeight;
         public override bool ShowTyreMarks => true;
+        public override bool NeedsGlanceButtons => Session.Phase == ParkPhase.Exiting;
         public override bool IsAttemptEnded => Session.Phase == ParkPhase.Done;
         public override bool IsAttemptComplete => Session.Phase == ParkPhase.Done;
 
