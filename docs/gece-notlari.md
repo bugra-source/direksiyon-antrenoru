@@ -152,7 +152,9 @@ Plan Opus ile (Plan modu) çıkarıldı ve onaylandı; uygulama Sonnet ile. Push
 
 Plan: `docs/plan-sinyal-bakis.md`. Kapsam yalnız adım 1–4 (hoca gösterimi ve APK yok, push yok).
 
-## SABAH KARAR VERİLECEK: çıkışta sıkışma
+## Çıkışta sıkışma — KARAR (Buğra, 7 Ara): böyle kalsın
+Telefonda sorun çıkarsa sonra ele alınacak. Aşağısı karar öncesi yazılan nottur.
+
 **Şu anki davranış (hiçbir sınır eklemedim):**
 - Araç fiziksel olarak sıkışmaz: temas yalnız algılanır, aracı durdurmaz.
 - "Sıkışma" = kullanıcının alandan dokunmadan çıkamaması ya da ne yapacağını bilememesi. Çıkışta geri-ileri hamle sayısı ve süre sınırsız; "içeride 2 hamle" kuralı çıkışta sayılmaz (formda çıkış için hamle sınırı görmedim).
@@ -174,8 +176,7 @@ Plan: `docs/plan-sinyal-bakis.md`. Kapsam yalnız adım 1–4 (hoca gösterimi v
 - **Sinyal kapanma:** kol, teker sinyal yönüne 8° kırılınca kurulur, 2°'ye dönünce (ya da öbür yana geçince) kapanır; park sırasında direksiyon ortadan geçince kapandığı gerçek sürüş testiyle doğrulandı.
 - **Eski park testleri** "Bitirdim = bitti" varsayıyordu; çıkış aşamasına göre güncellendi (plan böyle).
 
-## Bilmen gereken (5. adım yapılmadığı için)
-- **"Hoca göstersin" (park) şu an sinyal vermiyor:** gösterim oynarken ilk geri hamlede "Park alanına yaklaşırken sinyal vermedin" satırı çıkar ve gösterim "Bitirdim"de kalır, alandan çıkmaz. Gösterim kaydı 5. adımda güncellenecek. Testteki gösterim koşusu sağ sinyali açık sayıyor.
+## Bilmen gereken
 - **Sinyal verip geri gitmeden önce direksiyonu sağa kırıp geri ortalarsan** sinyal kapanır (gerçek araç gibi) ve 5a yazılır.
 
 ## Adım 3–4 kararları (arayüz)
@@ -192,3 +193,22 @@ Hepsi doğru → GEÇTİ · sinyalsiz geri → hemen KALDI · omuz unutuldu → 
 - **Telefonda hiçbiri denenmedi** (APK yok).
 - **Tık sesi kulakla dinlenmedi.**
 - Aynaya dokunma, sürgülere yakın olduğu için yanlışlıkla tetiklenebilir; telefonda bakılmalı.
+
+## Adım 5: hoca gösterimi (7 Ara)
+**Gösterim sırası:** sağ sinyal → geri park (eski yol) → bitirdim → sol sinyal → sol ayna → iç ayna → sol omuz → tam sola kırıp ileri → tam sağa kırıp ileri → direksiyonu düzelt. Yaklaşık 50 sn.
+
+**Çıkış yolu** simülasyonda arandı (`tahmin`, hoca doğrulamadı):
+- Geri hamle gerekmiyor. Yalnız **tam** sol kırılınca temassız çıkılıyor; 0,9 ve altında ön yol dubasına değiyor.
+- En küçük duba payı 8,3 cm (park halindeki arka duba payı; çıkışta daha da yaklaşmıyor).
+- Araç şeritte, başlangıç hizasında (y ≈ 1,51 m) ve kaldırıma paralel duruyor.
+
+**Kararlarım (itirazın varsa söyle):**
+- Gösterim izlenebilsin diye bakışlar görselde de oynuyor: kabinde ayna büyüyor ve baş sola dönüyor; üstten görünümde bakılan düğme beyaza dönüyor.
+- Çıkış kontrol listesi gösterim sırasında da görünüp işaretleniyor.
+- Kayıt alanları: `signal` (`left`/`right`/`off`), `glance`, `action: "finish"`; parçanın ilk adımında bir kez uygulanıyor. Sürücünün kendi kaydı (`InputRecorder`) bu olayları yazmıyor (planda isteğe bağlıydı).
+
+**Doğrulanan:** 471 EditMode testi yeşil (gösterim baştan sona hata kodsuz ve temassız `Done`). Editörde Hoca modunda oynatıldı: kontrol listesi işaretlendi, sonda "Doğru park ettin ve alandan çıktın!", konsol hatasız.
+
+**Küçük kusur:** kabinde iç ayna büyürken (1 sn) alt kenarı yönerge yazısının arkasına giriyor.
+
+**Doğrulanmayan:** telefonda denenmedi.
