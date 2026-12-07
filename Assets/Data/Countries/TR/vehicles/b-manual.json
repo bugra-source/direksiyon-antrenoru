@@ -51,6 +51,12 @@
     "wheelAngleRate": { "value": 40, "unit": "deg_per_s", "source": "Kilitten kilide ~1,7 s; his ayarında (Gün 6–7) düzeltilecek", "status": "tahmin" }
   },
 
+  "signal": {
+    "armWheelAngle":    { "value": 8,    "unit": "deg", "source": "Direksiyon sinyal yönüne belirgin kırılınca kol kurulur (teker açısı; ayar değeri)", "status": "tahmin" },
+    "cancelWheelAngle": { "value": 2,    "unit": "deg", "source": "Kurulu kol direksiyon ortaya dönünce kapanır (ayar değeri)", "status": "tahmin" },
+    "blinkPeriod":      { "value": 0.75, "unit": "s",   "source": "Tipik sinyal hızı dakikada ~80 yanıp sönme", "status": "tahmin" }
+  },
+
   "engine": {
     "idleSpeed":  { "value": 800,  "unit": "rpm", "source": "Yol haritası: rölanti ~800 dev/dk", "status": "tahmin" },
     "stallSpeed": { "value": 500,  "unit": "rpm", "source": "Yol haritası: yük altında ~500 dev/dk altı stop", "status": "tahmin" },

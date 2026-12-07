@@ -75,6 +75,44 @@ namespace Ehliyet.Core.Data
             return (bool)token;
         }
 
+        /// <summary>Künyeli seçim: verilen metinlerden biri (ör. yön "left" | "right").</summary>
+        public string ReadChoice(JObject parent, string name, string[] allowed, string parentPath = null)
+        {
+            var path = Join(parentPath, name);
+            var leaf = Leaf(parent, name, path);
+            var unit = UnitString(leaf, path);
+            var value = Choice(leaf["value"], allowed, path + ".value");
+            Record(leaf, path, unit);
+            return value;
+        }
+
+        /// <summary>Künyeli seçim listesi: boş olamaz, tekrar edemez.</summary>
+        public string[] ReadChoiceList(JObject parent, string name, string[] allowed, string parentPath = null)
+        {
+            var path = Join(parentPath, name);
+            var leaf = Leaf(parent, name, path);
+            var unit = UnitString(leaf, path);
+            if (!(leaf["value"] is JArray arr) || arr.Count == 0)
+                throw new DataException($"{path}.value: expected non-empty array.");
+            var result = new string[arr.Count];
+            for (int i = 0; i < arr.Count; i++)
+            {
+                result[i] = Choice(arr[i], allowed, $"{path}.value[{i}]");
+                if (System.Array.IndexOf(result, result[i]) != i)
+                    throw new DataException($"{path}.value[{i}]: '{result[i]}' is listed twice.");
+            }
+            Record(leaf, path, unit);
+            return result;
+        }
+
+        private static string Choice(JToken token, string[] allowed, string path)
+        {
+            if (token == null || token.Type != JTokenType.String ||
+                System.Array.IndexOf(allowed, (string)token) < 0)
+                throw new DataException($"{path}: must be one of {string.Join(" | ", allowed)}.");
+            return (string)token;
+        }
+
         public float[] ReadArray(JObject parent, string name, Dimension dimension, string parentPath = null)
         {
             var path = Join(parentPath, name);

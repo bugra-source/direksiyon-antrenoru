@@ -55,6 +55,15 @@ namespace Ehliyet.Core.Vehicles
                 "steering.maxWheelAngle must be in (0, 90) deg");
             Positive(d.Steering.WheelAngleRate, label, "steering.wheelAngleRate");
 
+            if (d.Signal != null)
+            {
+                var s = d.Signal;
+                Positive(s.CancelWheelAngle, label, "signal.cancelWheelAngle");
+                Check(s.CancelWheelAngle < s.ArmWheelAngle && s.ArmWheelAngle < d.Steering.MaxWheelAngle, label,
+                    "signal: cancelWheelAngle < armWheelAngle < steering.maxWheelAngle required");
+                Positive(s.BlinkPeriod, label, "signal.blinkPeriod");
+            }
+
             var e = d.Engine;
             Positive(e.StallSpeed, label, "engine.stallSpeed");
             Check(e.StallSpeed < e.IdleSpeed && e.IdleSpeed < e.MaxSpeed, label,

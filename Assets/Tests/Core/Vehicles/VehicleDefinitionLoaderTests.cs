@@ -111,6 +111,32 @@ namespace Ehliyet.Core.Tests.Vehicles
             Assert.Throws<DataException>(() => VehicleDefinitionLoader.Load(root.ToString()));
         }
 
+        [TestCase("b-manual")]
+        [TestCase("b-automatic")]
+        public void Signal_IsReadInSi_AndMarkedAsEstimate(string id)
+        {
+            var d = TestData.LoadVehicle(id);
+
+            Assert.That(d.Signal.ArmWheelAngle, Is.EqualTo(Units.DegToRad(8f)).Within(1e-5f));
+            Assert.That(d.Signal.CancelWheelAngle, Is.EqualTo(Units.DegToRad(2f)).Within(1e-5f));
+            Assert.That(d.Signal.BlinkPeriod, Is.EqualTo(0.75f).Within(1e-5f));
+            var signal = d.Params.Where(p => p.Path.StartsWith("signal.")).ToList();
+            Assert.That(signal.Count, Is.EqualTo(3));
+            Assert.That(signal.All(p => p.Status == ParamStatus.Tahmin));
+        }
+
+        [TestCase("cancelWheelAngle", 0f)]
+        [TestCase("cancelWheelAngle", 8f)]
+        [TestCase("armWheelAngle", 40f)]
+        [TestCase("blinkPeriod", 0f)]
+        public void BadSignalValue_Throws(string name, float value)
+        {
+            var root = JObject.Parse(TestData.ReadVehicleJson("b-automatic"));
+            root["signal"][name]["value"] = value;
+
+            Assert.Throws<DataException>(() => VehicleDefinitionLoader.Load(root.ToString()));
+        }
+
         [Test]
         public void ManualWithoutClutch_Throws()
         {

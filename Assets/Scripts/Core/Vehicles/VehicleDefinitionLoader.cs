@@ -26,6 +26,7 @@ namespace Ehliyet.Core.Vehicles
                 Body = ReadBody(r, r.Section(root, "body")),
                 Cabin = r.HasSection(root, "cabin") ? ReadCabin(r, r.Section(root, "cabin")) : null,
                 Steering = ReadSteering(r, r.Section(root, "steering")),
+                Signal = ReadSignal(r, r.Section(root, "signal")),
                 Engine = ReadEngine(r, r.Section(root, "engine")),
                 Clutch = transmission == TransmissionType.Manual ? ReadClutch(r, r.Section(root, "clutch")) : null,
                 ManualGearbox = transmission == TransmissionType.Manual
@@ -109,6 +110,17 @@ namespace Ehliyet.Core.Vehicles
             {
                 MaxWheelAngle = r.Read(s, "maxWheelAngle", Dimension.Angle, p),
                 WheelAngleRate = r.Read(s, "wheelAngleRate", Dimension.AngularRate, p),
+            };
+        }
+
+        private static SignalDefinition ReadSignal(ParamReader r, JObject s)
+        {
+            const string p = "signal";
+            return new SignalDefinition
+            {
+                ArmWheelAngle = r.Read(s, "armWheelAngle", Dimension.Angle, p),
+                CancelWheelAngle = r.Read(s, "cancelWheelAngle", Dimension.Angle, p),
+                BlinkPeriod = r.Read(s, "blinkPeriod", Dimension.Time, p),
             };
         }
 

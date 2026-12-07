@@ -19,6 +19,7 @@ namespace Ehliyet.Core.Vehicles
         /// <summary>Kabin ölçüleri; veride yoksa null (kabin görünümü olmayan taşıt).</summary>
         public CabinDefinition Cabin { get; init; }
         public SteeringDefinition Steering { get; init; }
+        public SignalDefinition Signal { get; init; }
         public EngineDefinition Engine { get; init; }
         /// <summary>Yalnız manuelde; otomatikte null.</summary>
         public ClutchDefinition Clutch { get; init; }
@@ -64,6 +65,16 @@ namespace Ehliyet.Core.Vehicles
         public float MaxWheelAngle { get; init; }
         /// <summary>Teker açısının azami değişim hızı (rad/s).</summary>
         public float WheelAngleRate { get; init; }
+    }
+
+    public sealed class SignalDefinition
+    {
+        /// <summary>Teker sinyal yönüne bu açıyı (rad) geçince kol kurulur.</summary>
+        public float ArmWheelAngle { get; init; }
+        /// <summary>Kurulu kolda teker bu açıya (rad) dönünce sinyal kapanır.</summary>
+        public float CancelWheelAngle { get; init; }
+        /// <summary>Bir yanıp sönme süresi (s).</summary>
+        public float BlinkPeriod { get; init; }
     }
 
     public sealed class EngineDefinition
