@@ -39,6 +39,19 @@ namespace Ehliyet.Core.Tests.Vehicles
         }
 
         [Test]
+        public void Set_DoesNotToggle_AndNoneTurnsOff()
+        {
+            var signal = Signal();
+
+            signal.Set(SignalSide.Left);
+            signal.Set(SignalSide.Left);
+            Assert.That(signal.Side, Is.EqualTo(SignalSide.Left));
+
+            signal.Set(SignalSide.None);
+            Assert.That(signal.Side, Is.EqualTo(SignalSide.None));
+        }
+
+        [Test]
         public void OtherSide_SwitchesDirectly()
         {
             var signal = Signal();

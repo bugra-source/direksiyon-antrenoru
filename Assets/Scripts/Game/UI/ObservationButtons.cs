@@ -17,9 +17,14 @@ namespace Ehliyet.Game.UI
         [SerializeField] private TapButton leftMirror;
         [SerializeField] private TapButton interiorMirror;
         [SerializeField] private TapButton rightMirror;
+        [Tooltip("Gösterimde bakılan aynanın düğmesi bu renge döner.")]
+        [SerializeField] private Color activeColor = Color.white;
+
+        private Color _normalColor;
 
         private void Start()
         {
+            _normalColor = leftMirror.GetComponent<Graphic>().color;
             Label(leftMirror, "view.mirror_left");
             Label(interiorMirror, "view.mirror_interior");
             Label(rightMirror, "view.mirror_right");
@@ -34,8 +39,15 @@ namespace Ehliyet.Game.UI
             Record(leftMirror, Glance.LeftMirror);
             Record(interiorMirror, Glance.InteriorMirror);
             Record(rightMirror, Glance.RightMirror);
-            Show(!view.IsCabin && runner.Scene.NeedsGlanceButtons && !runner.IsReplaying);
+            Show(!view.IsCabin && runner.Scene.NeedsGlanceButtons);
+            Highlight(leftMirror, Glance.LeftMirror);
+            Highlight(interiorMirror, Glance.InteriorMirror);
+            Highlight(rightMirror, Glance.RightMirror);
         }
+
+        // Hoca gösteriminin baktığı aynanın düğmesi renk değiştirir (omuz düğmeleri gibi).
+        private void Highlight(TapButton button, Glance glance) =>
+            button.GetComponent<Graphic>().color = runner.ReplayGlance == glance ? activeColor : _normalColor;
 
         private void Record(TapButton button, Glance glance)
         {

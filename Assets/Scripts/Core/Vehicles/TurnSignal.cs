@@ -24,9 +24,13 @@ namespace Ehliyet.Core.Vehicles
         /// <summary>Sinyal lambası şu an yanıyor mu (yanıp sönmenin ilk yarısı).</summary>
         public bool Lit => Side != SignalSide.None && _elapsed % _definition.BlinkPeriod < _definition.BlinkPeriod * 0.5f;
 
-        public void Toggle(SignalSide side)
+        public void Toggle(SignalSide side) => Set(Side == side ? SignalSide.None : side);
+
+        /// <summary>Kolu verilen konuma getirir (None = kapat); zaten oradaysa dokunmaz.</summary>
+        public void Set(SignalSide side)
         {
-            Side = Side == side ? SignalSide.None : side;
+            if (side == Side) return;
+            Side = side;
             _armed = false;
             _elapsed = 0f;
         }

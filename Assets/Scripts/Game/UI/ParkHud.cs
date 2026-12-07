@@ -39,12 +39,6 @@ namespace Ehliyet.Game.UI
             var demo = InputRecording.FromJson(demoJson.text, demoJson.name);
             demoButton.GetComponentInChildren<Text>().text = runner.Localizer.Get("park.demo");
             demoButton.onClick.AddListener(() => runner.StartReplay(demo));
-            runner.ReplayFinished += scene.Finish;
-        }
-
-        private void OnDestroy()
-        {
-            if (runner != null) runner.ReplayFinished -= scene.Finish;
         }
 
         // "✓ Sol sinyal · Sol ayna · ..." (yapılanlar işaretli); hangi kontroller istendiği veriden.
@@ -100,13 +94,15 @@ namespace Ehliyet.Game.UI
             statusText.text = status;
 
             _text.Length = 0;
-            var coaching = ModeContext.Instance.Mode.ShowCoaching && !runner.IsReplaying;
+            var coachMode = ModeContext.Instance.Mode.ShowCoaching;
+            var coaching = coachMode && !runner.IsReplaying;
             if (session.Phase == ParkPhase.Done)
                 _text.AppendLine(localizer.Get(session.Succeeded ? "park.success" : "park.finished_with_warnings"));
             else if (session.Phase == ParkPhase.Exiting)
             {
                 _text.AppendLine(localizer.Get("park.exit.instruction"));
-                if (coaching) AppendExitChecklist();
+                // Kontrol listesi gösterimde de işaretlenerek ilerler.
+                if (coachMode) AppendExitChecklist();
             }
             else if (coaching && !session.ApproachChecked &&
                      scene.Signal.Side != scene.Park.Checks.ApproachSignal)

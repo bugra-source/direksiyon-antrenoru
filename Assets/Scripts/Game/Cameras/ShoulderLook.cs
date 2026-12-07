@@ -79,7 +79,16 @@ namespace Ehliyet.Game.Cameras
             ShowButtons();
 
             bool left, right;
-            if (rig.Settings.shoulderLookToggle)
+            if (runner.IsReplaying)
+            {
+                // Gösterimde baş kaydı izler; dokunuşlar tüketilir ve unutulur.
+                leftButton.TryConsumeTap();
+                rightButton.TryConsumeTap();
+                _toggle.Clear();
+                left = runner.ReplayGlance == Glance.LeftShoulder;
+                right = runner.ReplayGlance == Glance.RightShoulder;
+            }
+            else if (rig.Settings.shoulderLookToggle)
             {
                 if (leftButton.TryConsumeTap()) _toggle.Tap(ShoulderSide.Left);
                 if (rightButton.TryConsumeTap()) _toggle.Tap(ShoulderSide.Right);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Ehliyet.Core.Assist;
@@ -29,7 +30,8 @@ namespace Ehliyet.Core.Tests.Assist
         {
             public ObservationLog Observations;
             public TurnSignal Signal;
-            public string SignalCancelledAt;
+            public readonly List<string> SignalCancelledAt = new List<string>();
+            public readonly List<string> Events = new List<string>();
             public Car Car;
             public DrivingWorld World;
             public ParallelParkSession Session;
@@ -50,27 +52,44 @@ namespace Ehliyet.Core.Tests.Assist
             var run = new Run { Car = new Car(_vehicle) };
             run.World = new DrivingWorld(run.Car, _layout.CreateObstacles());
             run.World.Teleport(_layout.StartPose);
-            // Gösterim kaydında sinyal henüz yok (5. adım): sürücü geri gitmeden sağ sinyali vermiş sayılır.
             run.Observations = new ObservationLog();
             run.Signal = new TurnSignal(_vehicle.Signal);
-            run.Signal.Toggle(SignalSide.Right);
-            run.Observations.RecordSignal(run.Signal.Side);
             run.Session = new ParallelParkSession(_park, _layout, _rules.ParallelPark, run.Observations);
             var assist = new CreepDriveAssist(_park.CreepAssist);
             var playback = new InputPlayback(recording);
             while (playback.TryNext(out var segment))
             {
+                // Olayların uygulanışı ve sırası SimulationRunner ile aynı.
+                if (playback.IsSegmentStart) Apply(segment, run);
                 var inputs = assist.Compute(Dt, AssistCommand.Creep(segment.Move), segment.Steer, run.Car.State);
                 run.World.Step(Dt, inputs);
                 run.Touched |= run.World.CurrentContacts.Count > 0;
+                run.Observations.Advance(Dt);
                 if (run.Signal.Step(Dt, run.Car.State.WheelAngle))
                 {
                     run.Observations.RecordSignal(run.Signal.Side);
-                    run.SignalCancelledAt = segment.TextKey;
+                    run.SignalCancelledAt.Add(segment.TextKey);
                 }
                 run.Session.Step(run.Car.GetFootprint(), run.Car.State.Speed, run.Car.State.SignedDistance);
             }
             return run;
+        }
+
+        private static void Apply(InputSegment segment, Run run)
+        {
+            if (segment.Signal != null)
+            {
+                run.Signal.Set(segment.Signal.Value);
+                run.Observations.RecordSignal(run.Signal.Side);
+                run.Events.Add("signal " + segment.Signal.Value);
+            }
+            if (segment.Glance != null)
+            {
+                run.Observations.RecordGlance(segment.Glance.Value);
+                run.Events.Add("glance " + segment.Glance.Value);
+            }
+            if (segment.Finish && run.Session.Finish(run.Car.GetFootprint()))
+                run.Events.Add("finish");
         }
 
         [Test]
@@ -136,7 +155,7 @@ namespace Ehliyet.Core.Tests.Assist
         }
 
         [Test]
-        public void ParkDemo_ParksCorrectly_InOneEntry_WithoutTouching()
+        public void ParkDemo_ParksAndLeavesTheBay_WithoutAnyErrorCode()
         {
             var demo = InputRecording.FromJson(File.ReadAllText(DemoPath));
             Assert.That(demo.VehicleId, Is.EqualTo(_vehicle.Id));
@@ -144,27 +163,81 @@ namespace Ehliyet.Core.Tests.Assist
 
             var run = Play(demo);
 
-            Assert.That(run.Touched, Is.False);
-            Assert.That(run.Session.CanFinish, Is.True);
-            Assert.That(run.Session.Finish(run.Car.GetFootprint()), Is.True);
+            Assert.That(run.Events, Is.EqualTo(new[]
+            {
+                "signal Right", "finish", "signal Left",
+                "glance LeftMirror", "glance InteriorMirror", "glance LeftShoulder",
+            }));
+            Assert.That(run.Session.Log, Is.Empty);
             Assert.That(run.Session.Violations, Is.Empty);
+            Assert.That(run.Touched, Is.False);
+            Assert.That(run.Session.Phase, Is.EqualTo(ParkPhase.Done));
+            Assert.That(run.Session.Succeeded, Is.True);
             Assert.That(run.Session.EntryAttempts, Is.EqualTo(1));
             Assert.That(run.Session.MovesInside, Is.EqualTo(0));
             // Gösterim sınıra dayanmasın: kaldırım payı rahat olmalı.
             Assert.That(run.Session.CurbDistance, Is.LessThan(_rules.ParallelPark.MaxCurbDistance - 0.1f));
         }
 
-        // Park sırasında sağa kırıp direksiyon ortadan geçince sinyal kendiliğinden kapanır; sonradan
-        // tam sola kırmak onu geri açmaz ve yaklaşma sinyali hatası yazılmaz.
+        // Çıkış yarım kalmasın: araç şeritte, yola paralel durur ve üstten görünümden taşmaz.
         [Test]
-        public void ParkDemo_RightSignalCancelsWhenSteeringComesBackThroughCentre()
+        public void ParkDemo_EndsStoppedInTheLane_ParallelAndInView()
+        {
+            var run = Play(InputRecording.FromJson(File.ReadAllText(DemoPath)));
+            var state = run.Car.State;
+
+            Assert.That(state.Speed, Is.EqualTo(0f).Within(0.05f));
+            Assert.That(state.Pose.Heading, Is.EqualTo(0f).Within(0.02f), "rad");
+            Assert.That(state.Pose.RearAxle.Y, Is.EqualTo(_layout.StartPose.RearAxle.Y).Within(0.2f));
+            foreach (var corner in run.Car.GetFootprint().GetCorners())
+            {
+                Assert.That(corner.X, Is.InRange(_layout.ViewMin.X, _layout.ViewMax.X));
+                Assert.That(corner.Y, Is.InRange(_layout.ViewMin.Y, _layout.ViewMax.Y));
+            }
+        }
+
+        // Sinyal gerçek araç gibi: parkta direksiyon ortadan geçince sağ, çıkış toparlanırken sol kapanır.
+        [Test]
+        public void ParkDemo_SignalsCancelWhenSteeringComesBackThroughCentre()
         {
             var run = Play(InputRecording.FromJson(File.ReadAllText(DemoPath)));
 
-            Assert.That(run.SignalCancelledAt, Is.EqualTo("demo.park.straighten"));
+            Assert.That(run.SignalCancelledAt,
+                Is.EqualTo(new[] { "demo.park.straighten", "demo.park.exit_steer_right" }));
             Assert.That(run.Signal.Side, Is.EqualTo(SignalSide.None));
             Assert.That(run.Observations.Signal, Is.EqualTo(SignalSide.None));
-            Assert.That(run.Session.Violations, Is.Empty);
+        }
+
+        [Test]
+        public void Events_SurviveJson_AndAreOfferedOnceAtSegmentStart()
+        {
+            var recording = InputRecording.FromJson(
+                "{\"vehicle\":\"x\",\"step\":0.02,\"segments\":[" +
+                "{\"signal\":\"off\",\"steps\":2}," +
+                "{\"glance\":\"right_shoulder\",\"rampSteps\":2,\"steps\":3}," +
+                "{\"action\":\"finish\",\"steps\":1}]}");
+            var playback = new InputPlayback(InputRecording.FromJson(recording.ToJson()));
+            var starts = new List<string>();
+            var shoulderSteps = 0;
+            while (playback.TryNext(out var segment))
+            {
+                if (segment.Glance == Glance.RightShoulder) shoulderSteps++;
+                if (playback.IsSegmentStart)
+                    starts.Add($"{segment.Signal}/{segment.Glance}/{segment.Finish}");
+            }
+
+            Assert.That(starts, Is.EqualTo(new[] { "None//False", "/RightShoulder/False", "//True" }));
+            Assert.That(shoulderSteps, Is.EqualTo(3), "bakış parça boyunca görünür (geçiş adımları dahil)");
+            Assert.That(playback.IsSegmentStart, Is.False);
+        }
+
+        [TestCase("\"signal\":\"up\"")]
+        [TestCase("\"glance\":\"rear\"")]
+        [TestCase("\"action\":\"jump\"")]
+        public void UnknownEvent_IsRejected(string field)
+        {
+            Assert.Throws<DataException>(() => InputRecording.FromJson(
+                "{\"vehicle\":\"x\",\"step\":0.02,\"segments\":[{" + field + ",\"steps\":1}]}"));
         }
 
         [Test]

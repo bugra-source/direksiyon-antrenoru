@@ -49,6 +49,13 @@ namespace Ehliyet.Game.Maneuvers
             Observations.RecordSignal(Signal.Side);
         }
 
+        /// <summary>Hoca gösterimi kolu doğrudan konuma getirir.</summary>
+        public void SetSignal(SignalSide side)
+        {
+            Signal.Set(side);
+            Observations.RecordSignal(Signal.Side);
+        }
+
         public void RecordGlance(Glance glance) => Observations.RecordGlance(glance);
 
         /// <summary>Her sabit adımda, kural takibinden önce: kayıt zamanı ve sinyalin kendiliğinden kapanması.</summary>
@@ -78,6 +85,11 @@ namespace Ehliyet.Game.Maneuvers
 
         /// <summary>Üstten görünüm: tekerler çarpışma izinde çizilir ve gövdenin üstünde izleri gösterilir.</summary>
         public virtual bool ShowTyreMarks => false;
+
+        /// <summary>"Bitirdim"; bu manevrada yoksa bir şey yapmaz.</summary>
+        public virtual void Finish()
+        {
+        }
 
         /// <summary>Manevra verisini okur; diğer her şeyden önce çağrılır.</summary>
         public ManeuverDefinition Load()

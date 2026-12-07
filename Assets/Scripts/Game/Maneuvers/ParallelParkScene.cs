@@ -60,7 +60,7 @@ namespace Ehliyet.Game.Maneuvers
         }
 
         /// <summary>"Bitirdim" düğmesi.</summary>
-        public void Finish()
+        public override void Finish()
         {
             Session.Finish(_footprint);
             SyncLedger();

@@ -6,6 +6,7 @@
   "status": "tahmin",
   "segments": [
     { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.ready" },
+    { "steer": 0, "move": 0, "steps": 100, "signal": "right", "textKey": "demo.park.signal_right" },
     { "steer": 0, "move": -0.6, "steps": 115, "textKey": "demo.park.straight_back" },
     { "steer": 1, "move": 0, "steps": 100, "textKey": "demo.park.steer_right" },
     { "steer": 1, "move": -0.6, "steps": 195, "textKey": "demo.park.back_in" },
@@ -13,6 +14,16 @@
     { "steer": 0, "move": -0.6, "steps": 167, "textKey": "demo.park.back_straight" },
     { "steer": -1, "move": 0, "steps": 100, "textKey": "demo.park.steer_left" },
     { "steer": -1, "move": -0.6, "steps": 188, "textKey": "demo.park.finish_arc" },
-    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.done" }
+    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.done" },
+    { "steer": 0, "move": 0, "steps": 100, "action": "finish", "textKey": "demo.park.finish" },
+    { "steer": 0, "move": 0, "steps": 100, "signal": "left", "textKey": "demo.park.exit_signal" },
+    { "steer": 0, "move": 0, "steps": 100, "glance": "left_mirror", "textKey": "demo.park.exit_mirror_left" },
+    { "steer": 0, "move": 0, "steps": 100, "glance": "interior_mirror", "textKey": "demo.park.exit_mirror_interior" },
+    { "steer": 0, "move": 0, "steps": 100, "glance": "left_shoulder", "textKey": "demo.park.exit_shoulder" },
+    { "steer": -1, "move": 0, "steps": 100, "textKey": "demo.park.exit_steer_left" },
+    { "steer": -1, "move": 0.6, "steps": 243, "textKey": "demo.park.exit_forward" },
+    { "steer": 1, "move": 0, "steps": 100, "textKey": "demo.park.exit_steer_right" },
+    { "steer": 1, "move": 0.6, "steps": 249, "textKey": "demo.park.exit_align" },
+    { "steer": 0, "move": 0, "steps": 100, "textKey": "demo.park.exit_done" }
   ]
 }

@@ -17,16 +17,27 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Glance glance;
 
         private float _zoomLeft;
+        private bool _shownInReplay;
 
         public void OnPointerDown(PointerEventData eventData)
         {
             if (!runner.IsReplaying) runner.Scene.RecordGlance(glance);
+            Zoom();
+        }
+
+        private void Zoom()
+        {
             _zoomLeft = rig.Settings.mirrorZoomSeconds;
             transform.localScale = Vector3.one * rig.Settings.mirrorZoomScale;
         }
 
         private void Update()
         {
+            // Hoca gösterimi bu aynaya baktığında da büyür.
+            var shown = runner.ReplayGlance == glance;
+            if (shown && !_shownInReplay) Zoom();
+            _shownInReplay = shown;
+
             if (_zoomLeft <= 0f) return;
             _zoomLeft -= Time.unscaledDeltaTime;
             if (_zoomLeft <= 0f) transform.localScale = Vector3.one;
@@ -35,6 +46,7 @@ namespace Ehliyet.Game.UI
         private void OnDisable()
         {
             _zoomLeft = 0f;
+            _shownInReplay = false;
             transform.localScale = Vector3.one;
         }
     }

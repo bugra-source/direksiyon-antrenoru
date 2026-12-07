@@ -1,5 +1,6 @@
 using System;
 using Ehliyet.Core.Assist;
+using Ehliyet.Core.Exam;
 using Ehliyet.Core.Localization;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
@@ -80,8 +81,8 @@ namespace Ehliyet.Game.Simulation
         /// <summary>Gösterim bitti, sonucu ekranda; "Baştan" ile sürücünün denemesi başlar.</summary>
         public bool ReplayEnded => _showingReplay && _playback == null;
 
-        /// <summary>Gösterim sonuna kadar oynadığında.</summary>
-        public event Action ReplayFinished;
+        /// <summary>Gösterimde şu an bakılan ayna ya da omuz (yalnız görsel); yoksa null.</summary>
+        public Glance? ReplayGlance { get; private set; }
 
         /// <summary>Çizim için ara değerlenmiş konum.</summary>
         public VehiclePose RenderPose { get; private set; }
@@ -152,6 +153,7 @@ namespace Ehliyet.Game.Simulation
             _showingReplay = false;
             _playback = null;
             ReplayTextKey = null;
+            ReplayGlance = null;
             Controls.Clear();
             _assist?.Reset();
             // Parkta araç sıfırdan kurulur (Teleport motoru, vitesi ve direksiyonu sıfırlamaz):
@@ -194,20 +196,21 @@ namespace Ehliyet.Game.Simulation
                 _accumulator -= step;
                 _previousPose = _currentPose;
                 var inputs = Controls.ConsumeForStep();
-                var finishedReplay = false;
                 if (_playback != null)
                 {
                     if (_playback.TryNext(out var segment))
                     {
                         Show(segment);
+                        if (_playback.IsSegmentStart) Apply(segment);
+                        ReplayGlance = segment.Glance;
                         ReplayTextKey = segment.TextKey;
                         inputs = _assist.Compute(step, ReplayCommand(segment), segment.Steer, Car.State);
                     }
                     else
                     {
-                        finishedReplay = true;
                         _playback = null;
                         ReplayTextKey = null;
+                        ReplayGlance = null;
                         Controls.ShownMove = null;
                         Controls.ShownGas = null;
                         inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
@@ -228,7 +231,6 @@ namespace Ehliyet.Game.Simulation
                 _stallShudder.Step(step);
                 scene.OnStep(step, Car.State, inputs);
                 scene.SyncLedger();
-                if (finishedReplay) ReplayFinished?.Invoke();
                 _currentPose = Car.State.Pose;
                 if (Car.State.Events != VehicleEvents.None)
                     VehicleEventsRaised?.Invoke(Car.State.Events);
@@ -259,6 +261,14 @@ namespace Ehliyet.Game.Simulation
             }
             Controls.Steer = segment.Steer;
             Controls.ShownMove = segment.Move;
+        }
+
+        // Gösterimin tek seferlik olayları sürücününkiyle aynı yoldan sahneye gider.
+        private void Apply(InputSegment segment)
+        {
+            if (segment.Signal != null) scene.SetSignal(segment.Signal.Value);
+            if (segment.Glance != null) scene.RecordGlance(segment.Glance.Value);
+            if (segment.Finish) scene.Finish();
         }
 
         private AssistCommand ReplayCommand(InputSegment segment) => Scheme == ControlScheme.Hill
