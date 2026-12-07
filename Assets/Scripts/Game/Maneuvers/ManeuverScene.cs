@@ -35,6 +35,35 @@ namespace Ehliyet.Game.Maneuvers
 
         public virtual IRoadGrade Road => FlatRoad.Instance;
 
+        /// <summary>Sinyal kolu; simülasyon döngüsü taşıt verisiyle kurar.</summary>
+        public TurnSignal Signal { get; private set; }
+
+        /// <summary>Bu denemenin sinyal ve bakış kaydı.</summary>
+        public ObservationLog Observations { get; } = new ObservationLog();
+
+        public void InitSignal(SignalDefinition definition) => Signal = new TurnSignal(definition);
+
+        public void ToggleSignal(SignalSide side)
+        {
+            Signal.Toggle(side);
+            Observations.RecordSignal(Signal.Side);
+        }
+
+        public void RecordGlance(Glance glance) => Observations.RecordGlance(glance);
+
+        /// <summary>Her sabit adımda, kural takibinden önce: kayıt zamanı ve sinyalin kendiliğinden kapanması.</summary>
+        public void StepSignal(float dt, float wheelAngle)
+        {
+            Observations.Advance(dt);
+            if (Signal.Step(dt, wheelAngle)) Observations.RecordSignal(Signal.Side);
+        }
+
+        public void ResetObservations()
+        {
+            Signal.Reset();
+            Observations.Clear();
+        }
+
         /// <summary>Deneme sonuçlandı (başarıyla ya da başarısızlıkla); sınav sonuç paneli için.</summary>
         public virtual bool IsAttemptEnded => false;
 

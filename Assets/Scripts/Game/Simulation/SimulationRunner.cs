@@ -112,6 +112,7 @@ namespace Ehliyet.Game.Simulation
             Vehicle = VehicleDefinitionLoader.Load(vehicleJson.text, vehicleJson.name);
             _assist = assisted ? scene.CreateAssist() : null;
             Localizer = JsonLocalizer.Load(localizationJson.text, localizationJson.name);
+            scene.InitSignal(Vehicle.Signal);
             var obstacles = scene.Build(Vehicle.Body);
             Car = new Car(Vehicle, scene.Road);
             World = new DrivingWorld(Car, obstacles);
@@ -157,6 +158,7 @@ namespace Ehliyet.Game.Simulation
             // kayıt ve gösterim hep aynı durumdan başlar, aynı sonucu verir.
             if (Scheme == ControlScheme.Creep) RebuildCar();
             else World.Teleport(scene.StartPose);
+            scene.ResetObservations();
             scene.OnReset();
             scene.Ledger.Reset();
             _bodyPitch.Reset();
@@ -219,6 +221,7 @@ namespace Ehliyet.Game.Simulation
                 }
                 var speed = Car.State.Speed;
                 World.Step(step, inputs);
+                scene.StepSignal(step, Car.State.WheelAngle);
                 if (World.ContactsBegan.Count > 0) scene.OnContacts(World.ContactsBegan);
                 _bodyPitch.Step(step, (Car.State.Speed - speed) / step);
                 if (Car.State.Has(VehicleEvents.Stalled)) _stallShudder.Start();

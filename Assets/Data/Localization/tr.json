@@ -6,6 +6,8 @@
     "maneuver.hill_start.name": "Yokuş Kalkış",
 
     "control.steer": "Direksiyon",
+    "control.signal_left": "◀ Sinyal",
+    "control.signal_right": "Sinyal ▶",
     "control.throttle": "Gaz",
     "control.brake": "Fren",
     "control.clutch": "Debriyaj",

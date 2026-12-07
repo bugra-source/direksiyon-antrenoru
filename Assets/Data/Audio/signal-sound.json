@@ -1,0 +1,11 @@
+{
+  "id": "signal-sound",
+
+  "click": {
+    "sampleRate": { "value": 22050, "unit": "ratio", "source": "Örnekleme sıklığı (Hz); motor sesiyle aynı mertebe (ayar değeri)", "status": "tahmin" },
+    "frequency":  { "value": 1600,  "unit": "ratio", "source": "Röle tıkının tonu (Hz; ayar değeri)", "status": "tahmin" },
+    "duration":   { "value": 0.04,  "unit": "s",     "source": "Tık uzunluğu (ayar değeri)", "status": "tahmin" },
+    "decay":      { "value": 0.008, "unit": "s",     "source": "Sönme süresi (ayar değeri)", "status": "tahmin" },
+    "peak":       { "value": 0.5,   "unit": "ratio", "source": "Tepe genliği (ayar değeri)", "status": "tahmin" }
+  }
+}

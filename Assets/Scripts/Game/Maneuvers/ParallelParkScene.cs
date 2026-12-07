@@ -17,7 +17,6 @@ namespace Ehliyet.Game.Maneuvers
         public ParallelParkLayout Layout { get; private set; }
         public ParallelParkSession Session { get; private set; }
 
-        private readonly ObservationLog _observations = new ObservationLog();
         private BodyDefinition _body;
         private OrientedRect _footprint;
 
@@ -37,13 +36,12 @@ namespace Ehliyet.Game.Maneuvers
             ViewMin = Layout.ViewMin;
             ViewMax = Layout.ViewMax;
             _body = body;
-            Session = new ParallelParkSession(Park, Layout, ExamRules.ParallelPark, _observations);
+            Session = new ParallelParkSession(Park, Layout, ExamRules.ParallelPark, Observations);
             return Layout.CreateObstacles();
         }
 
         public override void OnReset()
         {
-            _observations.Clear();
             Session.Reset();
             _footprint = VehicleGeometry.Footprint(_body, StartPose);
         }
