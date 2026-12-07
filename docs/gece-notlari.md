@@ -177,3 +177,18 @@ Plan: `docs/plan-sinyal-bakis.md`. Kapsam yalnız adım 1–4 (hoca gösterimi v
 ## Bilmen gereken (5. adım yapılmadığı için)
 - **"Hoca göstersin" (park) şu an sinyal vermiyor:** gösterim oynarken ilk geri hamlede "Park alanına yaklaşırken sinyal vermedin" satırı çıkar ve gösterim "Bitirdim"de kalır, alandan çıkmaz. Gösterim kaydı 5. adımda güncellenecek. Testteki gösterim koşusu sağ sinyali açık sayıyor.
 - **Sinyal verip geri gitmeden önce direksiyonu sağa kırıp geri ortalarsan** sinyal kapanır (gerçek araç gibi) ve 5a yazılır.
+
+## Adım 3–4 kararları (arayüz)
+- **Sinyal düğmeleri üst köşelerde** (sol: hız yazısının altı, sağ: "Baştan"ın altı). Plandaki aday yer (direksiyon panelinin köşeleri) 44 px dokunma hedefine sığmıyordu; direksiyonun üstü de üstten görünümde park alanını kapatıyordu. Bunun için motor mesajı sağa, park uyarı sütunu aşağı kaydı.
+- **Üstten görünümde "Sol / İç / Sağ ayna" düğmeleri yalnız çıkış aşamasında** (bakışın sayıldığı tek an). Omuz düğmeleri de çıkışta üstten görünümde çıkıyor, yoksa Hoca modunda 5ı yapılamazdı. Park sırasında üstten görünümde bu düğmeler yok.
+- **"Hoca göstersin" çıkış aşamasında gizli** (o sıra ayna düğmelerinin).
+- **Aynaya dokunma** 1,5× büyütür, 1 sn (`CameraSettings`).
+- **Gösterim oynarken** sinyal, ayna ve omuz girdileri sayılmaz.
+
+## Editörde doğrulananlar (Sınav modu)
+Hepsi doğru → GEÇTİ · sinyalsiz geri → hemen KALDI · omuz unutuldu → 1 sarı, GEÇTİ · çıkış sinyali yok → KALDI · aynalar yok → KALDI. Hoca modunda ipucu, kontrol listesi, çıkış (sola tam kırıp ileri; temassız) ve "Doğru park ettin ve alandan çıktın!". Yokuş sahnesi hatasız açılıyor.
+
+## Doğrulanmayanlar
+- **Telefonda hiçbiri denenmedi** (APK yok).
+- **Tık sesi kulakla dinlenmedi.**
+- Aynaya dokunma, sürgülere yakın olduğu için yanlışlıkla tetiklenebilir; telefonda bakılmalı.

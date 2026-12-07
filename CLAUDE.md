@@ -180,7 +180,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Kullanıcı geri bildirimi: **sesler hâlâ çok yapay**; sonraya bırakıldı (yokuş sesleri iyileştirilecek).
   - **Sıradaki büyük iş:** kabin kamerası + aynalar + telefonda performans ölçümü (önce kısa plan, onay beklenir).
 - **Güncel Ek-4 (6 Ara) — AŞAMA: telefon testi geçti (Buğra onayı + adb ile deneme), push edildi.** `rules.json`: park 5a–i ve yokuş 18a–f renkleri `dogrulandi` (liste `docs/ek-4-guncel-hata-listesi.md`; PDF'te RG tarihi yok, MEB sitesinden indirildiği varsayıldı). Renkli sayaçlar açık.
-  - Ölçülmeyenler: sinyal, ayna, omuz bakışı, beceri, tehlike maddeleri. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
+  - Ölçülmeyenler: yokuşta sinyal/ayna/omuz (18a–ç), park stop (5f), beceri ve tehlike maddeleri. Park sinyal/ayna/omuz (5a, 5ğ, 5h, 5ı) 7 Ara'dan beri ölçülüyor. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
   - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`.
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
   - Görsel düzeltme turu (editörde doğrulandı; telefonda ayrıca onaylanmadı; push edildi): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
@@ -199,9 +199,16 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Sınav sonucu `ExamVerdict`: manevra tamamlandı ve hata sınırı aşılmadı → GEÇTİ. "Tamamlandı" yorumu bize ait (park: Bitirdim, yokuş: kalkış); hoca uyarıları sonucu etkilemez. Hata sınırı aşılınca panel hemen açılır.
   - Kapsam dışı: Manuel/Otomatik seçici (tam kontrolle), Ayarlar ve İlerleme (pasif), Sınav Günü zinciri, Android geri tuşu (menüde Escape bakılıyor; Android'de geri tuşunun Escape'e eşlendiği **doğrulanmadı**, sürüş ekranında geri tuşu bağlanmadı).
   - Park'ta "Üstten bak": Hoca üstten açılır (düğme "Kabine geç"), Pratik kabinle açılır (düğme "Üstten bak"), Sınav'da "Üstten bak kilitli" ve tıklanamaz; editörde son kodla doğrulandı.
-  - **Sıradaki iş: sinyal + bakış kaydı planı (Opus, Plan modu).** Ek-4'te doğrulanmış ama ölçülmeyen 8 madde: park 5a/5ğ/5h/5ı, yokuş 18a/18b/18c/18ç (sinyal, ayna, omuz bakışı). Önce plan ve ürün soruları ("ayna kontrolü" nasıl sayılacak), onaydan sonra uygulama. Sonra: yokuşta kabin, küçük temizlik turu.
+  - Sinyal + bakış kaydı planı yapıldı ve 1–4. adımları uygulandı (aşağıdaki madde).
   - Açık kalanlar: hareket sürgüsü basılıyken omuz düğmesi ve görsel düzeltme turu (`b29e264`) telefonda ayrıca denenmedi; 16:9'da üst çubuk sığmaz; yokuş sesleri yapay; Android geri tuşu doğrulanmadı.
   - 398 EditMode testi yeşil. Ayrıntılı kararlar: `docs/gece-notlari.md` (Ana menü + modlar bölümü).
+- **Sinyal + bakış kaydı (7 Ara) — AŞAMA: planın 1–4. adımları tamam (editörde doğrulandı); hoca gösterimi (5) ve APK yok; telefonda denenmedi; push yok.** Plan: `docs/plan-sinyal-bakis.md`. Park 5a, 5ğ, 5h, 5ı artık ölçülüyor.
+  - Core: `TurnSignal` (direksiyon ortaya dönünce kapanır), `ObservationLog`, `ObservationCheck`; `ParallelParkSession` aşamaları `Parking → Exiting → Done`. Eşik ve yorumlar veride (`tahmin`): taşıt `signal`, `parallel-park.json` → `checks`, `exit` (0,10 m pay, 1,0 m ileri).
+  - Arayüz: üst köşelerde sinyal düğmeleri (yanıp sönme + tık), kabinde aynaya dokunma (1,5× büyür), çıkışta üstten görünümde ayna ve omuz düğmeleri, çıkış yönergesi; Hoca'da ipucu ve kontrol listesi.
+  - **Bilinen eksik:** park "Hoca göstersin" sinyal vermiyor → gösterimde "yaklaşırken sinyal vermedin" yazar ve alandan çıkmaz (5. adımda düzelecek).
+  - **Kullanıcı kararı bekliyor:** çıkışta sıkışma davranışı (`docs/gece-notlari.md`).
+  - 465 EditMode testi yeşil.
+  - Sıradaki (onayla): 5. adım hoca gösterimi + çıkış yolu, sonra APK ve telefon denemesi. Ardından yokuşta kabin, küçük temizlik turu.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
