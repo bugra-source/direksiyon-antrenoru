@@ -6,6 +6,10 @@
   "status": "tahmin",
   "segments": [
     { "brake": true, "steps": 560, "textKey": "demo.hill.wait" },
+    { "brake": true, "signal": "left", "steps": 60, "textKey": "demo.hill.signal" },
+    { "brake": true, "glance": "left_mirror", "steps": 60, "textKey": "demo.hill.mirror_left" },
+    { "brake": true, "glance": "interior_mirror", "steps": 60, "textKey": "demo.hill.mirror_interior" },
+    { "brake": true, "glance": "left_shoulder", "steps": 75, "textKey": "demo.hill.shoulder" },
     { "brake": true, "clutch": 0.45, "rampSteps": 75, "steps": 125, "textKey": "demo.hill.clutch" },
     { "brake": true, "clutch": 0.45, "gas": 0.4, "rampSteps": 25, "steps": 90, "textKey": "demo.hill.gas" },
     { "brake": true, "clutch": 0.56, "gas": 0.4, "rampSteps": 50, "steps": 100, "textKey": "demo.hill.hold" },

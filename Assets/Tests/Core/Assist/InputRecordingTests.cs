@@ -262,7 +262,10 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(demo.Step, Is.EqualTo(Dt));
 
             var car = new Car(vehicle, new ConstantGradeRoad(System.Numerics.Vector2.UnitX, hill.Grade));
-            var session = new HillStartSession(hill, _rules.HillStart, new ObservationLog(), hill.PracticeWaitTime);
+            var observations = new ObservationLog();
+            var signal = new TurnSignal(vehicle.Signal);
+            var session = new HillStartSession(hill, _rules.HillStart, observations, hill.PracticeWaitTime);
+            var events = new List<string>();
             var assist = new HillDriveAssist(hill.Controls);
             var playback = new InputPlayback(demo);
             var passedWhileWaiting = false;
@@ -271,8 +274,25 @@ namespace Ehliyet.Core.Tests.Assist
             var stalled = false;
             while (playback.TryNext(out var segment))
             {
+                // Olayların uygulanışı ve sırası SimulationRunner ile aynı.
+                if (playback.IsSegmentStart)
+                {
+                    if (segment.Signal != null)
+                    {
+                        signal.Set(segment.Signal.Value);
+                        observations.RecordSignal(signal.Side);
+                        events.Add($"signal {segment.Signal.Value} {session.Phase}");
+                    }
+                    if (segment.Glance != null)
+                    {
+                        observations.RecordGlance(segment.Glance.Value);
+                        events.Add($"glance {segment.Glance.Value} {session.Phase}");
+                    }
+                }
                 var command = AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake);
                 car.Step(Dt, assist.Compute(Dt, command, 0f, car.State));
+                observations.Advance(Dt);
+                if (signal.Step(Dt, car.State.WheelAngle)) observations.RecordSignal(signal.Side);
                 session.Step(Dt, car.State, false);
                 // Hoca, süre dolmadan frenden ayağını çekmemeli.
                 passedWhileWaiting |= session.Phase == HillPhase.Waiting && !segment.Brake;
@@ -281,6 +301,13 @@ namespace Ehliyet.Core.Tests.Assist
                 stalled |= car.State.Has(VehicleEvents.Stalled);
             }
 
+            // Kontroller bekleme bittikten sonra yapılır; hiçbir hata kodu çıkmaz.
+            Assert.That(events, Is.EqualTo(new[]
+            {
+                "signal Left Go", "glance LeftMirror Go", "glance InteriorMirror Go", "glance LeftShoulder Go",
+            }));
+            Assert.That(session.StartChecked, Is.True);
+            Assert.That(session.Log, Is.Empty);
             Assert.That(stalled, Is.False, "stop");
             Assert.That(spun, Is.False, "patinaj");
             Assert.That(session.Phase, Is.EqualTo(HillPhase.Passed), session.Failure.ToString());
