@@ -43,8 +43,8 @@ namespace Ehliyet.Game.Maneuvers
             Rules = ExamRules.HillStart;
             // Sınav modu kuraldaki bekleme süresini (30 sn), diğerleri alıştırma süresini kullanır.
             var mode = ModeContext.Instance.Mode;
-            Session = new HillStartSession(Hill, Rules, mode.UseExamWaitTime ? (float?)null : Hill.PracticeWaitTime,
-                mode.SkipWaitFromStart);
+            Session = new HillStartSession(Hill, Rules, Observations,
+                mode.UseExamWaitTime ? (float?)null : Hill.PracticeWaitTime, mode.SkipWaitFromStart);
 
             StartPose = new VehiclePose(System.Numerics.Vector2.Zero, 0f);
             StartRearBumper = -body.RearOverhang;

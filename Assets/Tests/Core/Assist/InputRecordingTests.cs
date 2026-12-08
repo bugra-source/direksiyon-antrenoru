@@ -262,7 +262,7 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(demo.Step, Is.EqualTo(Dt));
 
             var car = new Car(vehicle, new ConstantGradeRoad(System.Numerics.Vector2.UnitX, hill.Grade));
-            var session = new HillStartSession(hill, _rules.HillStart, hill.PracticeWaitTime);
+            var session = new HillStartSession(hill, _rules.HillStart, new ObservationLog(), hill.PracticeWaitTime);
             var assist = new HillDriveAssist(hill.Controls);
             var playback = new InputPlayback(demo);
             var passedWhileWaiting = false;

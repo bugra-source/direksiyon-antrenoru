@@ -1,5 +1,3 @@
-using Ehliyet.Core.Vehicles;
-using Ehliyet.Core.Exam;
 using System.Collections.Generic;
 using Ehliyet.Core.Assist;
 using Ehliyet.Core.Data;
@@ -55,28 +53,13 @@ namespace Ehliyet.Core.Maneuvers
             return def;
         }
 
-        private static readonly string[] Sides = { "left", "right" };
-        private static readonly string[] MirrorNames = { "left", "interior", "right" };
-
-        private static ParkChecks ReadChecks(ParamReader r, JObject s)
+        private static ParkChecks ReadChecks(ParamReader r, JObject s) => new ParkChecks
         {
-            const string p = "checks";
-            var mirrors = r.ReadChoiceList(s, "exitMirrors", MirrorNames, p);
-            var glances = new Glance[mirrors.Length];
-            for (var i = 0; i < mirrors.Length; i++)
-                glances[i] = mirrors[i] == "left" ? Glance.LeftMirror
-                    : mirrors[i] == "right" ? Glance.RightMirror : Glance.InteriorMirror;
-            return new ParkChecks
-            {
-                ApproachSignal = Side(r.ReadChoice(s, "approachSignal", Sides, p)),
-                ExitSignal = Side(r.ReadChoice(s, "exitSignal", Sides, p)),
-                ExitMirrors = glances,
-                ExitShoulder = r.ReadChoice(s, "exitShoulder", Sides, p) == "left"
-                    ? Glance.LeftShoulder : Glance.RightShoulder,
-            };
-        }
-
-        private static SignalSide Side(string name) => name == "left" ? SignalSide.Left : SignalSide.Right;
+            ApproachSignal = ObservationChecksReader.Signal(r, s, "approachSignal"),
+            ExitSignal = ObservationChecksReader.Signal(r, s, "exitSignal"),
+            ExitMirrors = ObservationChecksReader.Mirrors(r, s, "exitMirrors"),
+            ExitShoulder = ObservationChecksReader.Shoulder(r, s, "exitShoulder"),
+        };
 
         private static ControlScheme ReadScheme(string value, string label)
         {

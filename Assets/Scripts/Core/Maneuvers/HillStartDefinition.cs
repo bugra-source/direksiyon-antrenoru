@@ -1,5 +1,17 @@
+using System.Collections.Generic;
+using Ehliyet.Core.Exam;
+using Ehliyet.Core.Vehicles;
+
 namespace Ehliyet.Core.Maneuvers
 {
+    /// <summary>Kalkmadan önce aranan sinyal yönü ve bakışlar (Ek-4 18b, 18c, 18ç).</summary>
+    public sealed class HillStartChecks
+    {
+        public SignalSide StartSignal { get; init; }
+        public IReadOnlyList<Glance> StartMirrors { get; init; }
+        public Glance StartShoulder { get; init; }
+    }
+
     /// <summary>Yokuş kontrolleri: debriyaj ve gaz kaydırıcısı, fren düğmesi.</summary>
     public sealed class HillControlsDefinition
     {
@@ -41,5 +53,6 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>Alıştırmada istenen bekleme (s); sınav kuralındaki süre rules.json'da ayrıdır.</summary>
         public float PracticeWaitTime { get; init; }
         public HillControlsDefinition Controls { get; init; }
+        public HillStartChecks Checks { get; init; }
     }
 }

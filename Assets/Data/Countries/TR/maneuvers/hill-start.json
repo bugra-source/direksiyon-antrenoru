@@ -11,8 +11,14 @@
   "attempt": {
     "practiceWaitTime":   { "value": 10,  "unit": "s",   "source": "Alıştırmada bekleme süresi (kullanıcı kararı, 6 Ara); sınav kuralı rules.json → hillStart.waitTime", "status": "tahmin" },
     "finishDistance":     { "value": 5,   "unit": "m",   "source": "Bu kadar ilerleyince kalkış başarılı sayılır (ayar değeri)", "status": "tahmin" },
-    "earlyStartDistance": { "value": 20,  "unit": "cm",  "source": "Bekleme sırasında bundan fazla ilerlemek erken kalkış sayılır (ayar değeri)", "status": "tahmin" },
+    "earlyStartDistance": { "value": 20,  "unit": "cm",  "source": "Bekleme sırasında bundan fazla ilerlemek erken kalkış sayılır; bekleme bittikten sonra bu kadar ilerlemek kalkış anıdır, kontroller o an değerlendirilir (ayar değeri)", "status": "tahmin" },
     "stationarySpeed":    { "value": 0.2, "unit": "kmh", "source": "Bunun altı 'duruyor' sayılır; geri sayım yalnız dururken işler (ayar değeri)", "status": "tahmin" }
+  },
+
+  "checks": {
+    "startSignal":   { "value": "left", "unit": "side", "source": "Ek-4 m. 18b; sağ şeritte duran araç sola çıkar, an = kalkış (yorum)", "status": "tahmin" },
+    "startMirrors":  { "value": ["left", "interior"], "unit": "mirror_list", "source": "Ek-4 m. 18c 'aynalar'; çıkış yönündeki dış ayna + iç ayna, bekleme bittikten sonra (yorum)", "status": "tahmin" },
+    "startShoulder": { "value": "left", "unit": "side", "source": "Ek-4 m. 18ç; çıkış sola, bekleme bittikten sonra (yorum)", "status": "tahmin" }
   },
 
   "controls": {

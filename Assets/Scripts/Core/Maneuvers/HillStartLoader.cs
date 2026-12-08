@@ -16,6 +16,8 @@ namespace Ehliyet.Core.Maneuvers
             var scheme = r.ReadString(controls, "scheme", "controls");
             Check(scheme == "hill", fileLabel, $"controls.scheme must be 'hill', not '{scheme}'");
 
+            var checks = r.Section(root, "checks");
+
             var def = new HillStartDefinition
             {
                 Id = r.ReadString(root, "id"),
@@ -45,6 +47,12 @@ namespace Ehliyet.Core.Maneuvers
                         r.Read(controls, "throttleIntegralGain", Dimension.Dimensionless, "controls"),
                     ThrottleLimit = r.Read(controls, "throttleLimit", Dimension.Dimensionless, "controls"),
                     StarterTime = r.Read(controls, "starterTime", Dimension.Time, "controls"),
+                },
+                Checks = new HillStartChecks
+                {
+                    StartSignal = ObservationChecksReader.Signal(r, checks, "startSignal"),
+                    StartMirrors = ObservationChecksReader.Mirrors(r, checks, "startMirrors"),
+                    StartShoulder = ObservationChecksReader.Shoulder(r, checks, "startShoulder"),
                 },
                 Params = r.Params,
             };

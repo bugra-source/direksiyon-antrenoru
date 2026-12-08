@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Numerics;
 using Ehliyet.Core.Assist;
+using Ehliyet.Core.Data;
 using Ehliyet.Core.Exam;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
@@ -16,13 +17,15 @@ namespace Ehliyet.Core.Tests.Maneuvers
         private HillStartDefinition _scene;
         private HillStartRules _rules;
         private HillStartSession _session;
+        private ObservationLog _observations;
 
         [SetUp]
         public void SetUp()
         {
             _scene = HillStartLoader.Load(TestData.ReadManeuverJson("hill-start"));
             _rules = ExamRulesLoader.Load(File.ReadAllText("Assets/Data/Countries/TR/rules.json")).HillStart;
-            _session = new HillStartSession(_scene, _rules);
+            _observations = new ObservationLog();
+            _session = new HillStartSession(_scene, _rules, _observations);
         }
 
         private static VehicleState State(float distance, float speed = 0f,
@@ -153,7 +156,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         [Test]
         public void PracticeWait_ShortensTheCountdown_ButNotTheRule()
         {
-            _session = new HillStartSession(_scene, _rules, _scene.PracticeWaitTime);
+            _session = new HillStartSession(_scene, _rules, _observations, _scene.PracticeWaitTime);
 
             Assert.That(_scene.PracticeWaitTime, Is.EqualTo(10f));
             Assert.That(_rules.WaitTime, Is.EqualTo(30f));
@@ -194,7 +197,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         [Test]
         public void SkipWaitFromStart_AllowsSkippingTheFirstAttempt()
         {
-            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+            var session = new HillStartSession(_scene, _rules, _observations, null, skipWaitFromStart: true);
 
             Assert.That(session.Attempt, Is.EqualTo(0));
             Assert.That(session.CanSkipWait, Is.True);
@@ -206,7 +209,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         [Test]
         public void SkipWaitFromStart_StillUsesTheExamWait_WhenNotSkipped()
         {
-            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+            var session = new HillStartSession(_scene, _rules, _observations, null, skipWaitFromStart: true);
 
             Assert.That(session.RemainingWait, Is.EqualTo(_rules.WaitTime).Within(1e-4f));
         }
@@ -214,7 +217,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         [Test]
         public void SkipWaitFromStart_NotOfferedOnceTheAttemptIsOver()
         {
-            var session = new HillStartSession(_scene, _rules, null, skipWaitFromStart: true);
+            var session = new HillStartSession(_scene, _rules, _observations, null, skipWaitFromStart: true);
             session.SkipWait();
 
             Assert.That(session.CanSkipWait, Is.False);
@@ -223,7 +226,7 @@ namespace Ehliyet.Core.Tests.Maneuvers
         [Test]
         public void DefaultSession_DoesNotOfferSkipOnTheFirstAttempt()
         {
-            Assert.That(new HillStartSession(_scene, _rules).CanSkipWait, Is.False);
+            Assert.That(new HillStartSession(_scene, _rules, _observations).CanSkipWait, Is.False);
         }
 
         [Test]
@@ -235,6 +238,170 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(_session.Phase, Is.EqualTo(HillPhase.Waiting));
             Assert.That(_session.Failure, Is.EqualTo(HillFailure.None));
             Assert.That(_session.Rollback, Is.EqualTo(0f));
+        }
+
+        private void SignalLeft() => _observations.RecordSignal(SignalSide.Left);
+
+        private void LookAll()
+        {
+            _observations.RecordGlance(Glance.LeftMirror);
+            _observations.RecordGlance(Glance.InteriorMirror);
+            _observations.RecordGlance(Glance.LeftShoulder);
+        }
+
+        // Bekleme bitsin, sonra aracı kalkış eşiğinin ötesine götür.
+        private void MoveOff() => Feed(Dt, _scene.EarlyStartDistance + 0.01f, 0.5f);
+
+        [Test]
+        public void AllChecksDone_MovingOff_AddsNoCode()
+        {
+            Feed(31f, 0f);
+            SignalLeft();
+            LookAll();
+            MoveOff();
+
+            Assert.That(_session.StartChecked, Is.True);
+            Assert.That(_session.Log, Is.Empty);
+        }
+
+        [Test]
+        public void NoChecks_MovingOff_AddsAllThreeCodes_ButTheAttemptGoesOn()
+        {
+            Feed(31f, 0f);
+            MoveOff();
+
+            Assert.That(_session.Log,
+                Is.EqualTo(new[] { HillCodes.Signal, HillCodes.StartMirrors, HillCodes.Shoulder }));
+            Assert.That(_session.Phase, Is.EqualTo(HillPhase.Go));
+        }
+
+        [TestCase(Glance.LeftMirror, HillCodes.StartMirrors)]
+        [TestCase(Glance.InteriorMirror, HillCodes.StartMirrors)]
+        [TestCase(Glance.LeftShoulder, HillCodes.Shoulder)]
+        public void EachMissingGlance_HasItsOwnCode(Glance skipped, string code)
+        {
+            Feed(31f, 0f);
+            SignalLeft();
+            foreach (var glance in new[] { Glance.LeftMirror, Glance.InteriorMirror, Glance.LeftShoulder })
+                if (glance != skipped)
+                    _observations.RecordGlance(glance);
+            MoveOff();
+
+            Assert.That(_session.Log, Is.EqualTo(new[] { code }));
+        }
+
+        [TestCase(SignalSide.None)]
+        [TestCase(SignalSide.Right)]
+        public void MissingOrWrongSignal_IsReported(SignalSide side)
+        {
+            Feed(31f, 0f);
+            _observations.RecordSignal(side);
+            LookAll();
+            MoveOff();
+
+            Assert.That(_session.Log, Is.EqualTo(new[] { HillCodes.Signal }));
+        }
+
+        [Test]
+        public void GlancesWhileWaiting_DoNotCount_ButTheSignalMayAlreadyBeOn()
+        {
+            SignalLeft();
+            LookAll();
+            Feed(31f, 0f);
+            MoveOff();
+
+            Assert.That(_session.Log, Is.EqualTo(new[] { HillCodes.StartMirrors, HillCodes.Shoulder }));
+        }
+
+        [Test]
+        public void GlancesAfterSkippingTheWait_Count()
+        {
+            _session = new HillStartSession(_scene, _rules, _observations, null, skipWaitFromStart: true);
+            _session.SkipWait();
+            SignalLeft();
+            LookAll();
+            MoveOff();
+
+            Assert.That(_session.Log, Is.Empty);
+        }
+
+        [Test]
+        public void GlancesBeforeSkippingTheWait_DoNotCount()
+        {
+            _session = new HillStartSession(_scene, _rules, _observations, null, skipWaitFromStart: true);
+            SignalLeft();
+            LookAll();
+            _session.SkipWait();
+            MoveOff();
+
+            Assert.That(_session.Log, Is.EqualTo(new[] { HillCodes.StartMirrors, HillCodes.Shoulder }));
+        }
+
+        [Test]
+        public void Checks_AreEvaluatedOnce_AndNotWhileRollingBack()
+        {
+            Feed(31f, 0f);
+            Feed(1f, -0.3f, -0.3f);
+            Assert.That(_session.StartChecked, Is.False);
+            Assert.That(_session.Log, Is.Empty);
+
+            MoveOff();
+            Feed(1f, 1f, 0.5f);
+            Feed(Dt, _scene.FinishDistance, 1f);
+
+            Assert.That(_session.Log, Has.Count.EqualTo(3));
+            Assert.That(_session.Phase, Is.EqualTo(HillPhase.Passed));
+        }
+
+        [Test]
+        public void MovingForwardWhileWaiting_DoesNotEvaluateTheChecks()
+        {
+            Feed(1f, 0.5f, 0.5f);
+
+            Assert.That(_session.StartChecked, Is.False);
+            Assert.That(_session.Log, Is.Empty);
+        }
+
+        [Test]
+        public void PendingChecks_ListWhatIsStillMissing_OnlyWhenReadyToStart()
+        {
+            Assert.That(_session.PendingChecks, Is.Empty, "beklerken");
+            Feed(31f, 0f);
+            Assert.That(_session.PendingChecks,
+                Is.EqualTo(new[] { HillCodes.Signal, HillCodes.StartMirrors, HillCodes.Shoulder }));
+
+            SignalLeft();
+            Assert.That(_session.PendingChecks,
+                Is.EqualTo(new[] { HillCodes.StartMirrors, HillCodes.Shoulder }));
+            LookAll();
+            Assert.That(_session.PendingChecks, Is.Empty);
+        }
+
+        [Test]
+        public void Restart_ChecksAgain()
+        {
+            Feed(31f, 0f);
+            MoveOff();
+            _observations.Clear();
+            _session.Restart();
+            Assert.That(_session.StartChecked, Is.False);
+
+            Feed(31f, 0f);
+            MoveOff();
+            Assert.That(_session.Log, Has.Count.EqualTo(3));
+        }
+
+        [TestCase("\"startSignal\"", "\"left\"", "\"up\"")]
+        [TestCase("\"startMirrors\"", "[\"left\", \"interior\"]", "[]")]
+        [TestCase("\"startShoulder\"", "\"left\"", "\"rear\"")]
+        public void BrokenChecksData_IsRejected(string name, string good, string bad)
+        {
+            var json = TestData.ReadManeuverJson("hill-start");
+            var at = json.IndexOf(name, StringComparison.Ordinal);
+            var value = json.IndexOf(good, at, StringComparison.Ordinal);
+            json = json.Substring(0, value) + bad + json.Substring(value + good.Length);
+
+            Assert.Throws<DataException>(() => HillStartLoader.Load(json));
         }
 
         // Uçtan uca: gerçek araç, gerçek yardımcı, gerçek kurallar; sıra: kavrama → gaz → fren → bırak.

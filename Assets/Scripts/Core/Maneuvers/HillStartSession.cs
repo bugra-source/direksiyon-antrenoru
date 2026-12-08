@@ -33,6 +33,9 @@ namespace Ehliyet.Core.Maneuvers
         public const string EarlyStart = "hill.early_start";
         public const string Handbrake = "hill.handbrake";
         public const string WheelSpin = "hill.wheelspin";
+        public const string Signal = "hill.signal";
+        public const string StartMirrors = "hill.start_mirrors";
+        public const string Shoulder = "hill.shoulder";
 
         public static string For(HillFailure failure)
         {
@@ -50,6 +53,9 @@ namespace Ehliyet.Core.Maneuvers
     /// <summary>
     /// Bir yokuş kalkış denemesi: bekle → kalk → sonuç. Süre (alıştırmada kısaltılabilir), geri kaçırma
     /// sınırı ve el freni yasağı kurallardan; mesafe eşikleri sahne verisinden. Geri kaçırma, durulan noktadan ölçülür.
+    /// Kalkış kontrolleri (sinyal, aynalar, omuz) bekleme bittikten sonra, araç durduğu noktadan
+    /// <see cref="HillStartDefinition.EarlyStartDistance"/> kadar ilerlediği an bir kez değerlendirilir;
+    /// bakışlar bekleme bittikten sonrakiler sayılır. Eksik kontrol denemeyi bitirmez, yalnız kayda yazılır.
     /// </summary>
     public sealed class HillStartSession
     {
@@ -61,16 +67,30 @@ namespace Ehliyet.Core.Maneuvers
         private readonly bool _skipWaitFromStart;
         private bool _wasSpinning;
         private readonly List<string> _log = new List<string>();
+        private readonly ObservationLog _observations;
+        private readonly ObservationRequirement _start;
+        private readonly List<string> _pending = new List<string>();
+        private int _goMark;
 
         /// <param name="waitTime">Bekleme süresi (s); verilmezse sınav kuralındaki süre.</param>
         /// <param name="skipWaitFromStart">Bekleme ilk denemede de atlanabilir (Sınav modu).</param>
-        public HillStartSession(HillStartDefinition scene, HillStartRules rules, float? waitTime = null,
-            bool skipWaitFromStart = false)
+        public HillStartSession(HillStartDefinition scene, HillStartRules rules, ObservationLog observations,
+            float? waitTime = null, bool skipWaitFromStart = false)
         {
             _skipWaitFromStart = skipWaitFromStart;
             _scene = scene ?? throw new ArgumentNullException(nameof(scene));
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _waitTime = waitTime ?? rules.WaitTime;
+            _observations = observations ?? throw new ArgumentNullException(nameof(observations));
+            _start = new ObservationRequirement
+            {
+                Signal = scene.Checks.StartSignal,
+                SignalCode = HillCodes.Signal,
+                Mirrors = scene.Checks.StartMirrors,
+                MirrorsCode = HillCodes.StartMirrors,
+                Shoulder = scene.Checks.StartShoulder,
+                ShoulderCode = HillCodes.Shoulder,
+            };
             Clear();
         }
 
@@ -85,6 +105,22 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>0 = ilk deneme.</summary>
         public int Attempt { get; private set; }
         public float MaxRollback => _rules.MaxRollback;
+        /// <summary>Kalkış kontrolleri değerlendirildi (araç kalktı).</summary>
+        public bool StartChecked { get; private set; }
+        /// <summary>Bakışlar bu yer iminden beri sayılır (beklemenin bittiği an).</summary>
+        public int GoMark => _goMark;
+
+        /// <summary>Kalkışa hazırken henüz yapılmamış kontrollerin kodları; diğer aşamalarda boş.</summary>
+        public IReadOnlyList<string> PendingChecks
+        {
+            get
+            {
+                _pending.Clear();
+                if (Phase == HillPhase.Go && !StartChecked)
+                    ObservationCheck.Missing(_start, _observations, _goMark, _pending);
+                return _pending;
+            }
+        }
         /// <summary>Hata sayacı için olay kaydı (kural kodları).</summary>
         public IReadOnlyList<string> Log => _log;
         /// <summary>Bu denemedeki son patinajdan beri geçen süre (s); hiç olmadıysa sonsuz. Yalnız hoca uyarısı.</summary>
@@ -100,8 +136,7 @@ namespace Ehliyet.Core.Maneuvers
         {
             if (!CanSkipWait) return;
             RemainingWait = 0f;
-            StartedEarly = false;
-            Phase = HillPhase.Go;
+            BeginGo();
         }
 
         /// <summary>Süren denemeyi sayma (ör. hoca gösterimi): sonraki Restart deneme sayısını artırmaz.</summary>
@@ -148,6 +183,8 @@ namespace Ehliyet.Core.Maneuvers
             var advanced = state.SignedDistance - _stopPoint;
             if (Phase == HillPhase.Go)
             {
+                if (!StartChecked && advanced >= _scene.EarlyStartDistance)
+                    CheckStart();
                 if (advanced >= _scene.FinishDistance)
                     Phase = HillPhase.Passed;
                 return;
@@ -178,10 +215,20 @@ namespace Ehliyet.Core.Maneuvers
 
             RemainingWait = Math.Max(0f, RemainingWait - dt);
             if (RemainingWait <= 0f)
-            {
-                StartedEarly = false;
-                Phase = HillPhase.Go;
-            }
+                BeginGo();
+        }
+
+        private void BeginGo()
+        {
+            StartedEarly = false;
+            Phase = HillPhase.Go;
+            _goMark = _observations.Mark;
+        }
+
+        private void CheckStart()
+        {
+            StartChecked = true;
+            ObservationCheck.Missing(_start, _observations, _goMark, _log);
         }
 
         private void Fail(HillFailure failure)
@@ -202,6 +249,8 @@ namespace Ehliyet.Core.Maneuvers
             _stopPoint = 0f;
             _used = false;
             _wasSpinning = false;
+            StartChecked = false;
+            _goMark = 0;
             _log.Clear();
         }
     }

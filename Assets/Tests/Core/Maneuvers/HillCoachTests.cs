@@ -1,3 +1,4 @@
+using System;
 using Ehliyet.Core.Maneuvers;
 using NUnit.Framework;
 
@@ -40,6 +41,21 @@ namespace Ehliyet.Core.Tests.Maneuvers
             Assert.That(Hint(HillPhase.Go, 0f, 0.4f, false), Is.EqualTo(HillHint.ClutchToBite));
             Assert.That(Hint(HillPhase.Go, bite, 0f, false), Is.EqualTo(HillHint.AddGas));
             Assert.That(Hint(HillPhase.Go, 0f, 0f, false, -0.5f), Is.EqualTo(HillHint.RollingBack));
+        }
+
+        [Test]
+        public void Go_AsksForTheMissingChecksFirst_WhileOnTheBrake()
+        {
+            var pending = new[] { HillCodes.Signal, HillCodes.StartMirrors, HillCodes.Shoulder };
+            HillHint With(int from, bool brake) => HillCoach.Hint(_hill, HillPhase.Go, 0f, 0f, brake, 0f,
+                new ArraySegment<string>(pending, from, pending.Length - from));
+
+            Assert.That(With(0, true), Is.EqualTo(HillHint.Signal));
+            Assert.That(With(1, true), Is.EqualTo(HillHint.Mirrors));
+            Assert.That(With(2, true), Is.EqualTo(HillHint.Shoulder));
+            Assert.That(With(3, true), Is.EqualTo(HillHint.ClutchToBite));
+            // Fren bırakılmışsa araç öncelikli: kontrol istenmez.
+            Assert.That(With(0, false), Is.EqualTo(HillHint.AddGas));
         }
 
         [TestCase(HillPhase.Passed)]
