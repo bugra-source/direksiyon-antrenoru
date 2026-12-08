@@ -41,32 +41,6 @@ namespace Ehliyet.Game.UI
             demoButton.onClick.AddListener(() => runner.StartReplay(demo));
         }
 
-        // "✓ Sol sinyal · Sol ayna · ..." (yapılanlar işaretli); hangi kontroller istendiği veriden.
-        private void AppendExitChecklist()
-        {
-            var checks = scene.Park.Checks;
-            var log = scene.Observations;
-            var mark = scene.Session.ExitMark;
-
-            Item("signal_" + Side(checks.ExitSignal), log.Signal == checks.ExitSignal, true);
-            foreach (var mirror in checks.ExitMirrors)
-                Item(mirror == Glance.LeftMirror ? "mirror_left"
-                    : mirror == Glance.RightMirror ? "mirror_right" : "mirror_interior",
-                    log.GlancedSince(mirror, mark), false);
-            Item(checks.ExitShoulder == Glance.LeftShoulder ? "shoulder_left" : "shoulder_right",
-                log.GlancedSince(checks.ExitShoulder, mark), false);
-            Item("go", false, false);
-            _text.AppendLine();
-        }
-
-        private void Item(string key, bool done, bool first)
-        {
-            if (!first) _text.Append(" · ");
-            // Satır, madde adının ortasından bölünmesin (bölünmez boşluk).
-            if (done) _text.Append("✓\u00A0");
-            _text.Append(runner.Localizer.Get("park.exit.check." + key).Replace(' ', '\u00A0'));
-        }
-
         private static string Side(SignalSide side) => side == SignalSide.Left ? "left" : "right";
 
         private static string ViolationKey(ErrorDefinition error)
@@ -102,7 +76,13 @@ namespace Ehliyet.Game.UI
             {
                 _text.AppendLine(localizer.Get("park.exit.instruction"));
                 // Kontrol listesi gösterimde de işaretlenerek ilerler.
-                if (coachMode) AppendExitChecklist();
+                if (coachMode)
+                {
+                    var checks = scene.Park.Checks;
+                    ChecklistFormat.Append(_text, localizer, checks.ExitSignal, checks.ExitMirrors,
+                        checks.ExitShoulder, scene.Observations, session.ExitMark, "check.go_forward");
+                    _text.AppendLine();
+                }
             }
             else if (coaching && !session.ApproachChecked &&
                      scene.Signal.Side != scene.Park.Checks.ApproachSignal)

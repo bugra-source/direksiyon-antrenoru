@@ -16,7 +16,7 @@ namespace Ehliyet.Game.Maneuvers
 {
     /// <summary>
     /// Yokuş kalkış: +x yönünde sabit eğimli düz yol, tek kaydırıcılı yardımcı, bekleme/sonuç takibi,
-    /// yandan kamera. Direksiyon yok; araç manuel modeldir.
+    /// yandan ve kabin kamerası. Direksiyon yok; araç manuel modeldir.
     /// </summary>
     public sealed class HillStartScene : ManeuverScene
     {
@@ -33,6 +33,8 @@ namespace Ehliyet.Game.Maneuvers
         public override bool IsAttemptComplete => Session.Phase == HillPhase.Passed;
 
         public override TransmissionType AssistTransmission => TransmissionType.Manual;
+        public override string OutsideViewKey => "view.side";
+        public override bool NeedsGlanceButtons => Session.Phase == HillPhase.Go && !Session.StartChecked;
         public override IRoadGrade Road => new ConstantGradeRoad(System.Numerics.Vector2.UnitX, Hill.Grade);
 
         protected override ManeuverDefinition LoadDefinition(string json, string label) =>
@@ -62,6 +64,9 @@ namespace Ehliyet.Game.Maneuvers
         public override IDriveAssist CreateAssist() => Assist = new HillDriveAssist(Hill.Controls);
 
         public override ICameraMode CreateCameraMode(CameraSettings settings) => new SideCameraMode(settings);
+
+        public override ICameraMode CreateCabinMode(CameraSettings settings, CabinDefinition cabin) =>
+            new CabinCameraMode(settings, cabin);
 
         public override void OnReset() => Session.Restart();
 

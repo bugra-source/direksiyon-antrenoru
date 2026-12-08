@@ -1,5 +1,7 @@
+using System.Text;
 using Ehliyet.Core.Assist;
 using Ehliyet.Core.Common;
+using Ehliyet.Core.Exam;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using Ehliyet.Game.Maneuvers;
@@ -57,6 +59,8 @@ namespace Ehliyet.Game.UI
         [SerializeField] private Color lampOnColor = new Color(0.98f, 0.75f, 0.14f, 1f);
         [SerializeField] private Color lampOffColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
 
+        private readonly StringBuilder _checklist = new StringBuilder();
+
         private void Start()
         {
             var localizer = runner.Localizer;
@@ -79,6 +83,8 @@ namespace Ehliyet.Game.UI
             var demoPassed = session.Phase == HillPhase.Passed && (runner.IsReplaying || runner.ReplayEnded);
             instructionText.text = !demoPassed ? Instruction(session, assist)
                 : localizer.Get(runner.ReplayEnded ? "demo.hill.your_turn" : "demo.hill.passed");
+            // Hoca modunda kalkıştan önce yönerge satırı kontrol listesidir (gösterimde de işaretlenir).
+            if (mode.ShowCoaching && scene.NeedsGlanceButtons) instructionText.text = Checklist(session);
             instructionText.color = demoPassed ? normalColor
                 : session.Phase == HillPhase.Passed ? successColor
                 : session.Phase == HillPhase.Failed ? failColor : normalColor;
@@ -87,7 +93,7 @@ namespace Ehliyet.Game.UI
             var hint = assist == null || assist.IsPreparing
                 ? HillHint.None
                 : HillCoach.Hint(scene.Hill, session.Phase, controls.HillClutch, controls.HillGas,
-                    controls.HillBrake, runner.Car.State.Speed);
+                    controls.HillBrake, runner.Car.State.Speed, session.PendingChecks);
             tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
             // Patinaj yalnız hoca uyarısı: sınav hatası sayılmaz (resmî kural doğrulanmadı).
             if (session.TimeSinceWheelSpin < wheelSpinTipTime) tipText.text = localizer.Get("hill.tip.wheelspin");
@@ -159,10 +165,24 @@ namespace Ehliyet.Game.UI
                 Mathf.CeilToInt(session.RemainingWait));
         }
 
-        private static string TipKey(HillHint hint)
+        private string Checklist(HillStartSession session)
+        {
+            var checks = scene.Hill.Checks;
+            _checklist.Length = 0;
+            ChecklistFormat.Append(_checklist, runner.Localizer, checks.StartSignal, checks.StartMirrors,
+                checks.StartShoulder, scene.Observations, session.GoMark, "check.go_start");
+            return _checklist.ToString();
+        }
+
+        private string TipKey(HillHint hint)
         {
             switch (hint)
             {
+                case HillHint.Signal:
+                    return scene.Hill.Checks.StartSignal == SignalSide.Left ? "signal_left" : "signal_right";
+                case HillHint.Mirrors: return "mirrors";
+                case HillHint.Shoulder:
+                    return scene.Hill.Checks.StartShoulder == Glance.LeftShoulder ? "shoulder_left" : "shoulder_right";
                 case HillHint.PressBrake: return "press_brake";
                 case HillHint.WaitOnBrake: return "wait_on_brake";
                 case HillHint.ClutchToBite: return "clutch_to_bite";

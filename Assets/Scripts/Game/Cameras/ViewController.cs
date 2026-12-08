@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Ehliyet.Game.Cameras
 {
     /// <summary>
-    /// Kabin ve üstten görünüm arasında geçiş ("Üstten bak" aç/kapa). Sahne kabinle açılır.
+    /// Kabin ve dış görünüm (parkta üstten, yokuşta yandan) arasında geçiş. Sahne kabinle açılır.
     /// Sürüş kodu bu sınıfı bilmez; görünüme bağlı parçalar <see cref="Changed"/>'i dinler.
     /// </summary>
     [DefaultExecutionOrder(10)] // CameraRig başlangıç modunu kurduktan sonra
@@ -58,7 +58,8 @@ namespace Ehliyet.Game.Cameras
 
             var locked = cabin && _locked;
             toggleButton.interactable = !locked;
-            var key = locked ? "view.top_locked" : cabin ? "view.top" : "view.cabin";
+            var outside = runner.Scene.OutsideViewKey;
+            var key = locked ? outside + "_locked" : cabin ? outside : "view.cabin";
             toggleButton.GetComponentInChildren<Text>().text = runner.Localizer.Get(key);
             Changed?.Invoke();
         }

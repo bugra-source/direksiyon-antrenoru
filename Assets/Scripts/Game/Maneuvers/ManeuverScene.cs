@@ -71,6 +71,9 @@ namespace Ehliyet.Game.Maneuvers
             Observations.Clear();
         }
 
+        /// <summary>Kabin dışındaki görünümün düğme metni ("_locked" eki kilitli hâli).</summary>
+        public virtual string OutsideViewKey => "view.top";
+
         /// <summary>Bakışın sayıldığı aşama: üstten görünümde de omuz ve ayna düğmeleri çıkar.</summary>
         public virtual bool NeedsGlanceButtons => false;
 
