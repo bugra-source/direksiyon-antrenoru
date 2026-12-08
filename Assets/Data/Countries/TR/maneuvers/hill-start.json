@@ -10,7 +10,7 @@
 
   "scenery": {
     "curbWidth":   { "value": 30, "unit": "cm", "source": "Sağdaki kaldırım taşı eni (görsel)", "status": "tahmin" },
-    "curbHeight":  { "value": 10, "unit": "cm", "source": "Yandan görünümde aracı kapatmayacak kadar alçak kaldırım (görsel)", "status": "tahmin" },
+    "curbHeight":  { "value": 5,  "unit": "cm", "source": "Yandan görünümde aracı kapatmayacak kadar alçak kaldırım (görsel)", "status": "tahmin" },
     "vergeWidth":  { "value": 6,  "unit": "m",  "source": "Yolun iki yanında çizilen zemin (görsel)", "status": "tahmin" },
     "postSpacing": { "value": 10, "unit": "m",  "source": "Soldaki referans direklerinin arası; kabinde hareket ve geri kayma okunsun (görsel)", "status": "tahmin" },
     "postHeight":  { "value": 1.2, "unit": "m", "source": "Referans direği boyu (görsel)", "status": "tahmin" },

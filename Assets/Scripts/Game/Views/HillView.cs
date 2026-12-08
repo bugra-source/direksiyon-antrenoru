@@ -50,9 +50,9 @@ namespace Ehliyet.Game.Views
 
             Slab("Road", roadMaterial, length, roadThickness, -halfLane, halfLane, 0f);
             Slab("OncomingLane", roadMaterial, length, roadThickness, halfLane, oncomingEdge, 0f);
-            Slab("Curb", tickMaterial, length, roadThickness + scenery.CurbHeight, curbOuter, -halfLane,
-                -scenery.CurbHeight);
-            Slab("RightVerge", earthMaterial, length, roadThickness, rightEdge, curbOuter, 0f);
+            Slab("Curb", tickMaterial, length, scenery.CurbHeight, curbOuter, -halfLane, -scenery.CurbHeight);
+            // Sağ zemin ince: yandan görünümde yolun kesiti (koyu şerit) görünür kalsın.
+            Slab("RightVerge", earthMaterial, length, PaintThickness, rightEdge, curbOuter, 0f);
             Slab("LeftVerge", earthMaterial, length, roadThickness, oncomingEdge, leftEdge, 0f);
             Slab("Earth", earthMaterial, length, earthDepth, rightEdge, leftEdge, roadThickness);
 
