@@ -27,6 +27,25 @@ namespace Ehliyet.Core.Maneuvers
     /// </summary>
     public static class HillCoach
     {
+        /// <summary>Kalkıştaki adım sayısı: fren → kavrama → gaz → freni bırak → debriyajı bırak.</summary>
+        public const int StepCount = 5;
+
+        /// <summary>İpucunun kalkış sırasındaki adımı (1'den); uyarı ve kontrol ipuçlarında 0.</summary>
+        public static int StepOf(HillHint hint)
+        {
+            switch (hint)
+            {
+                case HillHint.PressBrake:
+                case HillHint.WaitOnBrake: return 1;
+                case HillHint.ClutchToBite:
+                case HillHint.ClutchTooFar: return 2;
+                case HillHint.AddGas: return 3;
+                case HillHint.ReleaseBrake: return 4;
+                case HillHint.ReleaseClutchSlowly: return 5;
+                default: return 0;
+            }
+        }
+
         /// <param name="pendingChecks">Henüz yapılmamış kalkış kontrolleri
         /// (<see cref="HillStartSession.PendingChecks"/>); yoksa null.</param>
         public static HillHint Hint(HillStartDefinition scene, HillPhase phase, float clutch, float gas, bool brake,

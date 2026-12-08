@@ -94,7 +94,7 @@ namespace Ehliyet.Game.UI
                 ? HillHint.None
                 : HillCoach.Hint(scene.Hill, session.Phase, controls.HillClutch, controls.HillGas,
                     controls.HillBrake, runner.Car.State.Speed, session.PendingChecks);
-            tipText.text = hint == HillHint.None ? string.Empty : localizer.Get("hill.tip." + TipKey(hint));
+            tipText.text = HillTipFormat.Format(localizer, hint, scene.Hill.Checks);
             // Patinaj yalnız hoca uyarısı: sınav hatası sayılmaz (resmî kural doğrulanmadı).
             if (session.TimeSinceWheelSpin < wheelSpinTipTime) tipText.text = localizer.Get("hill.tip.wheelspin");
             if (session.Failure == HillFailure.Stalled) tipText.text = localizer.Get("hill.tip.after_stall");
@@ -172,26 +172,6 @@ namespace Ehliyet.Game.UI
             ChecklistFormat.Append(_checklist, runner.Localizer, checks.StartSignal, checks.StartMirrors,
                 checks.StartShoulder, scene.Observations, session.GoMark, "check.go_start");
             return _checklist.ToString();
-        }
-
-        private string TipKey(HillHint hint)
-        {
-            switch (hint)
-            {
-                case HillHint.Signal:
-                    return scene.Hill.Checks.StartSignal == SignalSide.Left ? "signal_left" : "signal_right";
-                case HillHint.Mirrors: return "mirrors";
-                case HillHint.Shoulder:
-                    return scene.Hill.Checks.StartShoulder == Glance.LeftShoulder ? "shoulder_left" : "shoulder_right";
-                case HillHint.PressBrake: return "press_brake";
-                case HillHint.WaitOnBrake: return "wait_on_brake";
-                case HillHint.ClutchToBite: return "clutch_to_bite";
-                case HillHint.ClutchTooFar: return "clutch_too_far";
-                case HillHint.AddGas: return "add_gas";
-                case HillHint.ReleaseBrake: return "release_brake";
-                case HillHint.RollingBack: return "rolling_back";
-                default: return "release_slowly";
-            }
         }
 
         private static string FailureKey(HillFailure failure)
