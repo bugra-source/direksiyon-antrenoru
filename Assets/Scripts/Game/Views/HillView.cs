@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Ehliyet.Game.Views
 {
     /// <summary>
-    /// Yokuş sahnesi: eğimli yol ve altındaki zemin, mesafe çentikleri, bitiş direği ve
-    /// geri kaçırma sınırı. Ölçüler sahne verisi ve kurallardan.
+    /// Yokuş sahnesi: iki şeritli eğimli yol, kaldırım, yan zemin, referans direkleri, mesafe çentikleri,
+    /// bitiş direği ve geri kaçırma sınırı. Ölçüler sahne verisi ve kurallardan.
     /// </summary>
     public sealed class HillView : MonoBehaviour
     {
@@ -25,42 +25,85 @@ namespace Ehliyet.Game.Views
         [SerializeField] private float roadThickness = 0.15f;
         [SerializeField] private float earthDepth = 12f;
         [SerializeField] private float tickSpacing = 1f;
+        [Tooltip("Çentikler başlangıcın bu kadar ilerisine ve gerisine çizilir.")]
+        [SerializeField] private float tickRange = 30f;
         [SerializeField] private float tickHeight = 0.3f;
         [SerializeField] private float postWidth = 0.12f;
         [SerializeField] private float finishPostHeight = 2f;
         [SerializeField] private float limitPostHeight = 1f;
 
+        // Yol çizgisinin kalınlığı ve yolun üstünde kalma payı (titreme olmasın).
+        private const float PaintThickness = 0.01f;
+        private const float PaintWidth = 0.12f;
+
+        // Düzen (+z = sürücünün solu): sağ zemin, kaldırım, kendi şeridimiz (z = 0), karşı şerit, sol zemin.
         private void Start()
         {
             var hill = scene.Hill;
+            var scenery = hill.Scenery;
+            var length = hill.RoadLength;
             var halfLane = hill.LaneWidth * 0.5f;
-            var halfRoad = hill.RoadLength * 0.5f;
+            var curbOuter = -halfLane - scenery.CurbWidth;
+            var oncomingEdge = halfLane + hill.LaneWidth;
+            var rightEdge = curbOuter - scenery.VergeWidth;
+            var leftEdge = oncomingEdge + scenery.VergeWidth;
 
-            Slab("Road", roadMaterial, hill.RoadLength, roadThickness, hill.LaneWidth, 0f);
-            Slab("Earth", earthMaterial, hill.RoadLength, earthDepth, hill.LaneWidth, roadThickness);
+            Slab("Road", roadMaterial, length, roadThickness, -halfLane, halfLane, 0f);
+            Slab("OncomingLane", roadMaterial, length, roadThickness, halfLane, oncomingEdge, 0f);
+            Slab("Curb", tickMaterial, length, roadThickness + scenery.CurbHeight, curbOuter, -halfLane,
+                -scenery.CurbHeight);
+            Slab("RightVerge", earthMaterial, length, roadThickness, rightEdge, curbOuter, 0f);
+            Slab("LeftVerge", earthMaterial, length, roadThickness, oncomingEdge, leftEdge, 0f);
+            Slab("Earth", earthMaterial, length, earthDepth, rightEdge, leftEdge, roadThickness);
 
-            for (var x = -halfRoad; x <= halfRoad; x += tickSpacing)
+            // Sağ kenar çizgisi ve orta kesik çizgi.
+            Slab("EdgeLine", tickMaterial, length, PaintThickness, -halfLane + PaintWidth,
+                -halfLane + PaintWidth * 2f, -PaintThickness);
+            for (var x = -length * 0.5f; x < length * 0.5f; x += scenery.DashLength * 2f)
+                Dash(x, scenery.DashLength, halfLane);
+
+            // Yandan görünümün mesafe çentikleri toprağın kameraya bakan yüzünde.
+            for (var x = -tickRange; x <= tickRange; x += tickSpacing)
                 Mark("Tick", tickMaterial, x, -roadThickness - tickHeight, tickHeight, postWidth * 0.5f,
-                    -halfLane - 0.02f);
+                    rightEdge - 0.02f);
+
+            // Soldaki uzun nesneler: yandan kamera sağdan baktığı için aracın arkasında kalır.
+            var postZ = oncomingEdge + postWidth * 2f;
+            for (var x = -length * 0.5f; x <= length * 0.5f; x += scenery.PostSpacing)
+                Mark("RoadPost", tickMaterial, x, 0f, scenery.PostHeight, postWidth, postZ);
 
             var finishX = scene.StartFrontBumper + hill.FinishDistance;
-            Mark("FinishPost", finishMaterial, finishX, 0f, finishPostHeight, postWidth, halfLane);
+            Mark("FinishPost", finishMaterial, finishX, 0f, finishPostHeight, postWidth, postZ);
             Mark("FinishFlag", finishMaterial, finishX - postWidth * 3f, finishPostHeight - 0.45f, 0.45f,
-                postWidth * 6f, halfLane);
+                postWidth * 6f, postZ);
 
-            // Aracın arka tamponu bu direği geçerse geri kaçırma sınırı aşılmıştır.
+            // Aracın arka tamponu bu direği geçerse geri kaçırma sınırı aşılmıştır; sağ aynada görünür.
             var limitX = scene.StartRearBumper - scene.Rules.MaxRollback;
             Mark("RollbackLimit", limitMaterial, limitX, 0f, limitPostHeight, postWidth, -halfLane);
         }
 
-        /// <summary>Yola paralel, üst yüzü yol yüzeyinin <paramref name="below"/> kadar altında levha.</summary>
-        private void Slab(string slabName, Material material, float length, float thickness, float width, float below)
+        /// <summary>
+        /// Yola paralel levha: <paramref name="zMin"/>..<paramref name="zMax"/> arası, üst yüzü yol yüzeyinin
+        /// <paramref name="below"/> kadar altında (negatifse üstünde).
+        /// </summary>
+        private void Slab(string slabName, Material material, float length, float thickness, float zMin, float zMax,
+            float below)
         {
             var box = ShapeFactory.Create(cubePrefab, transform, slabName, material);
             var rotation = Quaternion.Euler(0f, 0f, scene.PitchDegrees);
-            box.transform.SetPositionAndRotation(rotation * new Vector3(0f, -below - thickness * 0.5f, 0f),
-                rotation);
-            box.transform.localScale = new Vector3(length, thickness, width);
+            box.transform.SetPositionAndRotation(
+                rotation * new Vector3(0f, -below - thickness * 0.5f, (zMin + zMax) * 0.5f), rotation);
+            box.transform.localScale = new Vector3(length, thickness, zMax - zMin);
+        }
+
+        /// <summary>Orta çizginin bir dolu parçası.</summary>
+        private void Dash(float start, float length, float z)
+        {
+            var box = ShapeFactory.Create(cubePrefab, transform, "Dash", tickMaterial);
+            var rotation = Quaternion.Euler(0f, 0f, scene.PitchDegrees);
+            box.transform.SetPositionAndRotation(
+                rotation * new Vector3(start + length * 0.5f, PaintThickness * 0.5f, z), rotation);
+            box.transform.localScale = new Vector3(length, PaintThickness, PaintWidth);
         }
 
         /// <summary>Yol üzerindeki x konumunda, tabanı yüzeyden <paramref name="bottom"/> yukarıda dikey kutu.</summary>

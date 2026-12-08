@@ -17,6 +17,7 @@ namespace Ehliyet.Core.Maneuvers
             Check(scheme == "hill", fileLabel, $"controls.scheme must be 'hill', not '{scheme}'");
 
             var checks = r.Section(root, "checks");
+            var scenery = r.Section(root, "scenery");
 
             var def = new HillStartDefinition
             {
@@ -54,6 +55,15 @@ namespace Ehliyet.Core.Maneuvers
                     StartMirrors = ObservationChecksReader.Mirrors(r, checks, "startMirrors"),
                     StartShoulder = ObservationChecksReader.Shoulder(r, checks, "startShoulder"),
                 },
+                Scenery = new HillSceneryDefinition
+                {
+                    CurbWidth = r.Read(scenery, "curbWidth", Dimension.Length, "scenery"),
+                    CurbHeight = r.Read(scenery, "curbHeight", Dimension.Length, "scenery"),
+                    VergeWidth = r.Read(scenery, "vergeWidth", Dimension.Length, "scenery"),
+                    PostSpacing = r.Read(scenery, "postSpacing", Dimension.Length, "scenery"),
+                    PostHeight = r.Read(scenery, "postHeight", Dimension.Length, "scenery"),
+                    DashLength = r.Read(scenery, "dashLength", Dimension.Length, "scenery"),
+                },
                 Params = r.Params,
             };
 
@@ -68,6 +78,10 @@ namespace Ehliyet.Core.Maneuvers
             Check(d.FinishDistance > 0f && d.EarlyStartDistance > 0f && d.StationarySpeed > 0f, label,
                 "attempt values must be > 0");
             Check(d.PracticeWaitTime > 0f, label, "attempt.practiceWaitTime must be > 0");
+            var s = d.Scenery;
+            // Aralıklar döngü adımıdır: sıfır sonsuz döngü olur.
+            Check(s.CurbWidth > 0f && s.CurbHeight > 0f && s.VergeWidth > 0f && s.PostSpacing > 0f &&
+                  s.PostHeight > 0f && s.DashLength > 0f, label, "scenery values must be > 0");
 
             var c = d.Controls;
             var n = c.ClutchSlider.Length;

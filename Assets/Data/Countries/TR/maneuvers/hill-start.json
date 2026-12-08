@@ -5,7 +5,16 @@
   "road": {
     "grade":      { "value": 0.07, "unit": "ratio", "source": "Kuraldaki en düşük çıkış eğimi (%7)", "status": "eski_metin" },
     "laneWidth":  { "value": 3.5,  "unit": "m",     "source": "Tipik şehir içi şerit genişliği (görsel)", "status": "tahmin" },
-    "length":     { "value": 60,   "unit": "m",     "source": "Sahnede çizilen yokuş boyu (görsel)", "status": "tahmin" }
+    "length":     { "value": 200,  "unit": "m",     "source": "Sahnede çizilen yokuş boyu; kabinin uzak kırpma mesafesi (80 m) iki yöne de dolsun (görsel)", "status": "tahmin" }
+  },
+
+  "scenery": {
+    "curbWidth":   { "value": 30, "unit": "cm", "source": "Sağdaki kaldırım taşı eni (görsel)", "status": "tahmin" },
+    "curbHeight":  { "value": 10, "unit": "cm", "source": "Yandan görünümde aracı kapatmayacak kadar alçak kaldırım (görsel)", "status": "tahmin" },
+    "vergeWidth":  { "value": 6,  "unit": "m",  "source": "Yolun iki yanında çizilen zemin (görsel)", "status": "tahmin" },
+    "postSpacing": { "value": 10, "unit": "m",  "source": "Soldaki referans direklerinin arası; kabinde hareket ve geri kayma okunsun (görsel)", "status": "tahmin" },
+    "postHeight":  { "value": 1.2, "unit": "m", "source": "Referans direği boyu (görsel)", "status": "tahmin" },
+    "dashLength":  { "value": 3,  "unit": "m",  "source": "Orta kesik çizginin dolu ve boş parça boyu (görsel)", "status": "tahmin" }
   },
 
   "attempt": {

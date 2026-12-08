@@ -12,6 +12,17 @@ namespace Ehliyet.Core.Maneuvers
         public Glance StartShoulder { get; init; }
     }
 
+    /// <summary>Yokuşun kabinden görünen çevresi (yalnız çizim; m).</summary>
+    public sealed class HillSceneryDefinition
+    {
+        public float CurbWidth { get; init; }
+        public float CurbHeight { get; init; }
+        public float VergeWidth { get; init; }
+        public float PostSpacing { get; init; }
+        public float PostHeight { get; init; }
+        public float DashLength { get; init; }
+    }
+
     /// <summary>Yokuş kontrolleri: debriyaj ve gaz kaydırıcısı, fren düğmesi.</summary>
     public sealed class HillControlsDefinition
     {
@@ -54,5 +65,6 @@ namespace Ehliyet.Core.Maneuvers
         public float PracticeWaitTime { get; init; }
         public HillControlsDefinition Controls { get; init; }
         public HillStartChecks Checks { get; init; }
+        public HillSceneryDefinition Scenery { get; init; }
     }
 }
