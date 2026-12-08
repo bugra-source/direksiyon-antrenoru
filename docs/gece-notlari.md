@@ -212,3 +212,47 @@ Hepsi doğru → GEÇTİ · sinyalsiz geri → hemen KALDI · omuz unutuldu → 
 **Küçük kusur:** kabinde iç ayna büyürken (1 sn) alt kenarı yönerge yazısının arkasına giriyor.
 
 **Telefon denemesi:** geçti (Buğra "oldu", 7 Ara). Deneme maddeleri tek tek raporlanmadı.
+
+---
+
+# Yokuşta kabin + kalkış kontrolleri (8 Ara)
+
+Dört maddelik gözetimsiz tur. Push yok. Plan: `~/.claude/plans/yoku-ta-kabin-i-in-plan-serialized-possum-….md`.
+
+## 1) Yokuş kabin planı — uygulandı, telefonda denenmedi
+- Pratik ve Sınav yokuşta kabinle açılıyor; Hoca yandan açılıyor, "Kabine geç" var. Sınav'da "Yandan bak" kilitli.
+- 18b (sinyal), 18c (sol + iç ayna), 18ç (sol omuz) ölçülüyor. An: bekleme bittikten sonra 20 cm ilerleyince, bir kez. Bakışlar bekleme bittikten sonra sayılır; sinyal o anda açık olmalı.
+- Editörde Sınav: hepsi tamam → GEÇTİ · sinyalsiz → KALDI · omuz yok → 1 sarı, GEÇTİ · beklerken bakıp sonra bakmadan → KALDI. Hoca gösterimi kalkışla bitti, hata kodu yok. Pratik kabinle açıldı, yandan görünümde kabin parçaları gizli.
+
+**Plandan sapmalar (itirazın varsa söyle):**
+- Kontrol listesi ayrı yazı değil, Hoca'da yönerge satırının kendisi ("Şimdi kalk!" kontroller bitmeden yanlış olurdu).
+- Yandan görünümde ayna ve omuz düğmeleri üst sırada (altta aracı kapatıyordu).
+- Kaldırım 15 cm yerine 5 cm (tekeri kapatıyordu). Bitiş direği karşı şeridin ötesine taşındı ve 2 m → 1,15 m (sinyal düğmesinin arkasında kalıyordu).
+- Yandan kameraya kabin parçalarını gizleme eklendi (planda yoktu).
+
+**Bilmen gereken:**
+- Beklerken omza bakıp düğmeyi açık bırakırsan sayılmaz; süre dolunca kapatıp yeniden dokunmak gerekir.
+- 18b'nin "durmadan önce" kısmı, 18a ve 18f hâlâ ölçülmüyor.
+- Ekran 844×390'a göre yerleşti. 16:9 ekranda kabinde yan aynalar omuz düğmeleriyle çakışır (hesapla; denenmedi).
+- ParallelPark sahnesinde kaydedilmemiş bir fark vardı (gizli düğme satırının çalışma zamanı konumları, bilinen gürültü). Test koşusu diske yazdı; `git restore` ile geri aldım.
+
+## 2) Park hoca gösterimi (sinyal planı adım 5) — zaten yapılmıştı
+`900cbbe` (7 Ara) ile tamam; telefonda da onaylanmıştı. Yeni kod ve commit yok. Bugün doğrulanan: `ParkDemo_ParksAndLeavesTheBay_WithoutAnyErrorCode` yeşil, editörde gösterim hatasız bitti.
+
+## 3) Yokuş Hoca ipuçları — tamam
+Sıradaki-adım ipuçları (`HillCoach`) zaten vardı. Eklenen: adım numarası ("2/5 · …": fren → kavrama → gaz → freni bırak → debriyajın kalanı), metinlerde küçük düzeltme, testler (adım sırası gerçek araçla 1→5, her ipucunun dil dosyasında metni var). İstediğin başka bir şeyse (ör. dört adımlık sabit liste) söyle.
+
+## 4) APK — derlendi, telefona yüklenemedi
+- `Builds/direksiyon-antrenoru.apk` (8 Ara 13:01, release, 0 hata). `perfLoop` kapalı: dosyada `perfLoop: 0`, Unity belleğinde de kapalı, `git diff`'te fark yok.
+- `adb devices` boş (sunucu yeniden başlatıldıktan sonra da); telefon bağlı değildi.
+- Derlemenin bıraktığı `Mobile_RPAsset.asset` / `ProjectSettings.asset` gürültüsü geri alındı.
+
+**Yüklemek için:** telefonu USB ile bağla, kilidi aç, "USB hata ayıklamaya izin ver"i onayla; sonra proje kökünde
+`& "C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe" install -r Builds\direksiyon-antrenoru.apk`
+
+**Telefonda dene:**
+1. Başparmaklar sürgüdeyken sinyal, aynalar ve omuz düğmelerine erişiliyor mu.
+2. Aynaya yanlışlıkla dokunuluyor mu (sürgülere yakın).
+3. Kabinde geri kayma fark ediliyor mu (sayaç + sağ aynadaki kırmızı direk).
+4. Yokuşta 30 fps ve ısınma (üç ayna artık bu sahnede de çiziliyor; ölçülmedi).
+5. Numaralı ipuçları okunuyor mu.

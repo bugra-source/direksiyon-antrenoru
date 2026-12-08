@@ -96,7 +96,7 @@ docs/                yol haritaları, doğrulama notları
 - Ana menü: solda "Sınava hazır ol.", Manuel/Otomatik seçici, Ayarlar, İlerleme; sağda 2×2 kart: Hoca (önerilen), Pratik, Sınav, Sınav Günü (kilitli).
 - **Kontrol şeması manevraya göre** (veri: manevra JSON'unda `controls.scheme`); en çok **iki başparmak**. Neden: telefonda denenen tam pedallı düzen karmaşık ve pratik bulunmadı. Her şema arkada gerçek araç modelini sürer (`IDriveAssist`); fizik değişmez.
   - **Park (`creep`)** — otomatik model (`CreepDriveAssist`). Sol alt direksiyon sürgüsü (bırakınca ortalamaz), sağ alt tek "hareket" sürgüsü (yukarı ileri, aşağı geri, en fazla ~5 km/sa). **Parmak kalkınca araç durur** (güvenli ve öğretici; sürgünün kalması kaza gibi hissettirir). Marş, vites, pedallar, el freni gizli; gösterge D/R yeterli.
-  - **Yokuş (`hill`)** — manuel model (`HillDriveAssist`), direksiyon ve el freni yok, yandan görünüm. İlk tasarım (tek kaydırıcı, pedal sırası gömülü) yerine pedallar ayrıldı:
+  - **Yokuş (`hill`)** — manuel model (`HillDriveAssist`), direksiyon ve el freni yok; Hoca yandan, Pratik ve Sınav kabinden. İlk tasarım (tek kaydırıcı, pedal sırası gömülü) yerine pedallar ayrıldı:
     - Sol başparmak **debriyaj** (96 px, kavrama bölgesi geniş boyalı + tutma noktası çizgisi; altta BASILI, üstte BIRAKIK). **Parmak kalkınca yerinde kalır** (yoksa fren düğmesine basacak el kalmaz). Sağ başparmak **gaz** (yaylı, devir ister). İkisi de göreli sürüklenir, yukarı = ilerle.
     - Orta altta **fren aç/kapa** (başta basılı, kırmızı; parmak değince geçer). Zor gelirse sola alınacak.
     - Sıra: fren basılı + debriyajı kavramaya → gaz → freni bırak → debriyajı yavaş bırak. `HillCoach` sıradaki adımı söyler; pedal sırasını sürücü uygular.
@@ -180,7 +180,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Kullanıcı geri bildirimi: **sesler hâlâ çok yapay**; sonraya bırakıldı (yokuş sesleri iyileştirilecek).
   - **Sıradaki büyük iş:** kabin kamerası + aynalar + telefonda performans ölçümü (önce kısa plan, onay beklenir).
 - **Güncel Ek-4 (6 Ara) — AŞAMA: telefon testi geçti (Buğra onayı + adb ile deneme), push edildi.** `rules.json`: park 5a–i ve yokuş 18a–f renkleri `dogrulandi` (liste `docs/ek-4-guncel-hata-listesi.md`; PDF'te RG tarihi yok, MEB sitesinden indirildiği varsayıldı). Renkli sayaçlar açık.
-  - Ölçülmeyenler: yokuşta sinyal/ayna/omuz (18a–ç), park stop (5f), beceri ve tehlike maddeleri. Park sinyal/ayna/omuz (5a, 5ğ, 5h, 5ı) 7 Ara'dan beri ölçülüyor. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
+  - Ölçülmeyenler: yokuşta durmadan önceki kontroller (18a ve 18b'nin bu kısmı), park stop (5f), beceri ve tehlike maddeleri. Yokuşta kalkış sinyali, aynalar ve omuz (18b, 18c, 18ç) 8 Ara'dan beri ölçülüyor. Park sinyal/ayna/omuz (5a, 5ğ, 5h, 5ı) 7 Ara'dan beri ölçülüyor. `outside_bay`, `forward_entry`, `early_start`, `handbrake`, `wheelspin` formda yok, hoca uyarısı.
   - 5d: geri giderken gövde köşesi kaldırımın yol tarafı kenarını geçerse (kenar = hiza, yorum). Kaldırım teması (5ç) yalnız tekerden; iz/lastik genişliği `tahmin`.
   - Yokuşta sarı hata denemeyi hemen bitirir (kullanıcı kararı); sayaç denemeye ait.
   - Görsel düzeltme turu (editörde doğrulandı; telefonda ayrıca onaylanmadı; push edildi): park tekerleri Core çarpışma izinde, gövdenin üstünde aynı ölçüde lastik izi; ihlal satırları sol sütunda; sol üstteki temas yazısı kaldırıldı; sayaçlar sağa bağlı, "Baştan"la arası boş. 16:9 ekranda üst çubuk hâlâ sığmaz (hesapla).
@@ -208,7 +208,12 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Park "Hoca göstersin" baştan sona: sağ sinyal, park, bitirdim, sol sinyal, aynalar, sol omuz, sola çıkış; hata kodu üretmez. Çıkış yolu `tahmin`.
   - **Kullanıcı kararı (7 Ara):** çıkışta sıkışma davranışı böyle kalsın; telefonda sorun çıkarsa ele alınır.
   - 471 EditMode testi yeşil.
-  - Sıradaki (onayla): yokuşta kabin, küçük temizlik turu.
+  - Sıradaki (onayla): küçük temizlik turu.
+- **Yokuşta kabin + kalkış kontrolleri (8 Ara) — AŞAMA: kod, editör doğrulaması ve APK tamam; APK telefona yüklenmedi (telefon bağlı değildi), telefon denemesi bekleniyor; push yok.** Ayrıntı ve deneme listesi: `docs/gece-notlari.md` (son bölüm).
+  - Core: `HillStartSession` kontrolleri bekleme bittikten sonraki ilk 20 cm'de bir kez değerlendirir (`hill-start.json` → `checks`, `tahmin`); `HillCoach` önce eksik kontrolleri ister, kalkış adımları "n/5" numaralı.
+  - Game: `HillStart` sahnesinde kabin, 3 ayna, omuz, sinyal; görünüm düğmesinin adı sahneden (`OutsideViewKey`); kontrol listesi ortak (`ChecklistFormat`); yokuşta iki şeritli yol, kaldırım ve direkler (`scenery`).
+  - Yokuş ve park sahnelerindeki kabin arayüzü ayrı kopyalar (prefab yok): birinde yapılan yerleşim değişikliği diğerine geçmez.
+  - 504 EditMode testi yeşil.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma
