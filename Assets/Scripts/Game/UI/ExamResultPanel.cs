@@ -64,6 +64,8 @@ namespace Ehliyet.Game.UI
             foreach (var entry in ledger.Entries)
                 _lines.AppendLine(ExamResultFormat.Line(entry, localizer.Get(entry.TextKey)));
             entriesText.text = ledger.Entries.Count == 0 ? localizer.Get("result.no_errors") : _lines.ToString();
+            var note = scene.ResultNote(localizer);
+            if (note.Length > 0) entriesText.text += "\n" + note;
             root.SetActive(true);
         }
     }

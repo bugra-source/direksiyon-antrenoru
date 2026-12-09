@@ -89,6 +89,9 @@ namespace Ehliyet.Game.Maneuvers
         /// <summary>Üstten görünüm: tekerler çarpışma izinde çizilir ve gövdenin üstünde izleri gösterilir.</summary>
         public virtual bool ShowTyreMarks => false;
 
+        /// <summary>Sonuç panelinde hata listesinin altındaki öğretici not (ölçüler); yoksa boş.</summary>
+        public virtual string ResultNote(Ehliyet.Core.Localization.ILocalizer localizer) => string.Empty;
+
         /// <summary>"Bitirdim"; bu manevrada yoksa bir şey yapmaz.</summary>
         public virtual void Finish()
         {

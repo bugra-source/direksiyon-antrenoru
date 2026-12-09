@@ -2,6 +2,7 @@
   "id": "TR",
   "maneuvers": [
     { "id": "parallel-park", "nameKey": "maneuver.parallel_park.name", "scene": "ParallelPark" },
-    { "id": "hill-start", "nameKey": "maneuver.hill_start.name", "scene": "HillStart" }
+    { "id": "hill-start", "nameKey": "maneuver.hill_start.name", "scene": "HillStart" },
+    { "id": "emergency-stop", "nameKey": "maneuver.emergency_stop.name", "scene": "EmergencyStop" }
   ]
 }

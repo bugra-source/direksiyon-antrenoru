@@ -24,6 +24,10 @@
     "finishDistance":    { "value": 5,   "unit": "m",   "source": "Kalkış bu kadar ilerleyince manevra tamamlanır (ayar değeri, yokuşla aynı)", "status": "tahmin" }
   },
 
+  "demo": {
+    "signalDistance": { "value": 25, "unit": "m", "source": "Hoca gösteriminde 'DUR!' bu yolda gelir; emergency-stop-demo.json bu değerle kaydedildi (ayar değeri)", "status": "tahmin" }
+  },
+
   "checks": {
     "startSignal":   { "value": "left", "unit": "side", "source": "Ek-4 m. 19 'sinyal'; formda an yazmıyor, duruştan sonra kalkışta aranır; şeride sola çıkış (yorum)", "status": "tahmin" },
     "startMirrors":  { "value": ["left", "interior"], "unit": "mirror_list", "source": "Ek-4 m. 19 'aynalar'; çıkış yönündeki dış ayna + iç ayna, duruştan sonra (yorum)", "status": "tahmin" },

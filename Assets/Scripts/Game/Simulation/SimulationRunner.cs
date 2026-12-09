@@ -213,6 +213,7 @@ namespace Ehliyet.Game.Simulation
                         ReplayGlance = null;
                         Controls.ShownMove = null;
                         Controls.ShownGas = null;
+                        Controls.ShownEmergencyBrake = null;
                         inputs = _assist.Compute(step, Command(), inputs.Steer, Car.State);
                     }
                 }
@@ -259,6 +260,12 @@ namespace Ehliyet.Game.Simulation
                 Controls.ShownGas = segment.Gas;
                 return;
             }
+            if (Scheme == ControlScheme.Emergency)
+            {
+                Controls.ShownGas = segment.Gas;
+                Controls.ShownEmergencyBrake = segment.Brake;
+                return;
+            }
             Controls.Steer = segment.Steer;
             Controls.ShownMove = segment.Move;
         }
@@ -271,9 +278,18 @@ namespace Ehliyet.Game.Simulation
             if (segment.Finish) scene.Finish();
         }
 
-        private AssistCommand ReplayCommand(InputSegment segment) => Scheme == ControlScheme.Hill
-            ? AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake)
-            : AssistCommand.Creep(segment.Move);
+        private AssistCommand ReplayCommand(InputSegment segment)
+        {
+            switch (Scheme)
+            {
+                case ControlScheme.Hill:
+                    return AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake);
+                case ControlScheme.Emergency:
+                    return AssistCommand.Emergency(segment.Gas, segment.Brake);
+                default:
+                    return AssistCommand.Creep(segment.Move);
+            }
+        }
 
         private AssistCommand Command()
         {

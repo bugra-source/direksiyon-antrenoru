@@ -61,12 +61,32 @@ namespace Ehliyet.Game.Maneuvers
         public override ICameraMode CreateCabinMode(CameraSettings settings, CabinDefinition cabin) =>
             new CabinCameraMode(settings, cabin);
 
-        public override void OnReset() => Session.Restart();
+        // Hoca gösterimi kayıtla aynı "DUR!" mesafesiyle başlar (kayıt o mesafeye göre alındı).
+        private bool _demoSignal;
+
+        public override void OnReset()
+        {
+            Session.Restart(_demoSignal ? Emergency.DemoSignalDistance : (float?)null);
+            _demoSignal = false;
+        }
 
         // Gösterim deneme sayılmaz; sonuçlanmamış deneme de gösterime geçince sayılmaz.
         public override void BeginReplay()
         {
             if (!IsAttemptEnded) Session.Discard();
+            _demoSignal = true;
+        }
+
+        // Tepki süresi ve durma mesafesi öğretici ölçüdür; sınav hatası değildir.
+        public override string ResultNote(Ehliyet.Core.Localization.ILocalizer localizer)
+        {
+            if (Session.Phase != EmergencyPhase.Stopped && Session.Phase != EmergencyPhase.Passed &&
+                Session.Phase != EmergencyPhase.Failed)
+                return string.Empty;
+            if (!Session.HasBraked)
+                return Session.Phase == EmergencyPhase.Failed ? string.Empty : localizer.Get("emergency.no_brake");
+            return localizer.Format("emergency.reaction", Session.ReactionTime) + "   " +
+                   localizer.Format("emergency.stop_distance", Session.StopDistance);
         }
 
         public override void DiscardReplay() => Session.Discard();

@@ -19,9 +19,10 @@ namespace Ehliyet.Core.Tests.Countries
             var catalog = ManeuverCatalogLoader.Load(Json());
 
             Assert.That(catalog.CountryId, Is.EqualTo("TR"));
-            Assert.That(catalog.Maneuvers.Select(m => m.Id), Is.EqualTo(new[] { "parallel-park", "hill-start" }));
+            Assert.That(catalog.Maneuvers.Select(m => m.Id), Is.EqualTo(new[] { "parallel-park", "hill-start", "emergency-stop" }));
             Assert.That(catalog.Find("hill-start").SceneName, Is.EqualTo("HillStart"));
             Assert.That(catalog.Find("parallel-park").SceneName, Is.EqualTo("ParallelPark"));
+            Assert.That(catalog.Find("emergency-stop").SceneName, Is.EqualTo("EmergencyStop"));
         }
 
         [Test]

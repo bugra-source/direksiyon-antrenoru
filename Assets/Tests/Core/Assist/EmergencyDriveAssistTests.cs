@@ -154,5 +154,49 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Passed));
             Assert.That(_session.Log, Is.Empty);
         }
+
+        // Hoca gösterimi: kayıt, sabit "DUR!" mesafesiyle oynatılınca hata kodu üretmeden tamamlanır.
+        [Test]
+        public void DemoRecording_PlaysThroughToPassed_WithNoCodes()
+        {
+            var recording = InputRecording.FromJson(TestData.ReadManeuverJson("emergency-stop-demo"));
+            Assert.That(recording.VehicleId, Is.EqualTo("b-automatic"));
+            Assert.That(recording.Step, Is.EqualTo(Dt).Within(1e-6f));
+
+            _session.Restart(_scene.DemoSignalDistance);
+            var playback = new InputPlayback(recording);
+            while (playback.TryNext(out var segment))
+            {
+                if (playback.IsSegmentStart)
+                {
+                    if (segment.Signal != null)
+                        _observations.RecordSignal(segment.Signal.Value);
+                    if (segment.Glance != null) _observations.RecordGlance(segment.Glance.Value);
+                }
+                var inputs = _assist.Compute(Dt, AssistCommand.Emergency(segment.Gas, segment.Brake), 0f, _car.State);
+                _car.Step(Dt, inputs);
+                _observations.Advance(Dt);
+                _session.Step(Dt, _car.State, _assist.BrakeApplied);
+            }
+
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Passed));
+            Assert.That(_session.Log, Is.Empty);
+            Assert.That(_session.HasBraked, Is.True);
+            Assert.That(_session.StopDistance, Is.LessThan(_session.MaxStopDistance));
+        }
+
+        [Test]
+        public void DemoSignalDistance_IsInsideTheRange_AndEveryDemoKeyIsInTheLanguageFile()
+        {
+            Assert.That(_scene.DemoSignalDistance, Is.InRange(_scene.SignalDistanceMin, _scene.SignalDistanceMax));
+
+            var texts = Ehliyet.Core.Localization.JsonLocalizer.Load(
+                File.ReadAllText("Assets/Data/Localization/tr.json"), "tr");
+            var recording = InputRecording.FromJson(TestData.ReadManeuverJson("emergency-stop-demo"));
+            foreach (var segment in recording.Segments)
+                Assert.That(texts.Get(segment.TextKey), Does.Not.StartWith("["), segment.TextKey);
+            foreach (var key in new[] { "emergency.demo", "demo.emergency.passed", "demo.emergency.your_turn" })
+                Assert.That(texts.Get(key), Does.Not.StartWith("["), key);
+        }
     }
 }

@@ -39,6 +39,8 @@ namespace Ehliyet.Core.Maneuvers
         public float EarlyStartDistance { get; init; }
         /// <summary>Kalkış bu kadar ilerleyince tamamlanır.</summary>
         public float FinishDistance { get; init; }
+        /// <summary>Hoca gösteriminde "DUR!"un geldiği yol (m); kayıtla aynı olmalı ki gösterim belirlenimci olsun.</summary>
+        public float DemoSignalDistance { get; init; }
         public EmergencyStopChecks Checks { get; init; }
         public EmergencyAssistDefinition Controls { get; init; }
         public EmergencySceneryDefinition Scenery { get; init; }

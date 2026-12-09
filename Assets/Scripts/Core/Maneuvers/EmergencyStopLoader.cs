@@ -31,6 +31,7 @@ namespace Ehliyet.Core.Maneuvers
                 StationarySpeed = r.Read(attempt, "stationarySpeed", Dimension.Speed, "attempt"),
                 EarlyStartDistance = r.Read(attempt, "earlyStartDistance", Dimension.Length, "attempt"),
                 FinishDistance = r.Read(attempt, "finishDistance", Dimension.Length, "attempt"),
+                DemoSignalDistance = r.Read(r.Section(root, "demo"), "signalDistance", Dimension.Length, "demo"),
                 Checks = new EmergencyStopChecks
                 {
                     StartSignal = ObservationChecksReader.Signal(r, checks, "startSignal"),
@@ -72,6 +73,9 @@ namespace Ehliyet.Core.Maneuvers
                 "attempt.signalDistanceMin/Max must satisfy 0 <= min <= max");
             Check(d.StationarySpeed > 0f && d.EarlyStartDistance > 0f && d.FinishDistance > d.EarlyStartDistance,
                 label, "attempt values must be > 0 and finishDistance > earlyStartDistance");
+
+            Check(d.DemoSignalDistance >= d.SignalDistanceMin && d.DemoSignalDistance <= d.SignalDistanceMax, label,
+                "demo.signalDistance must lie inside attempt.signalDistanceMin/Max");
 
             var sc = d.Scenery;
             // Aralıklar döngü adımıdır: sıfır sonsuz döngü olur.

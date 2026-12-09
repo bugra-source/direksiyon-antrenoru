@@ -1,0 +1,19 @@
+{
+  "id": "emergency-stop-demo",
+  "vehicle": "b-automatic",
+  "step": 0.02,
+  "source": "Gaz sürgüsü 0,75 ile 30 km/s üstüne çıkılır; 'DUR!' emergency-stop.json → demo.signalDistance (25 m) sonra gelir, 0,8 s tepki, tam fren, duruştan sonra sinyal, aynalar, omuz ve kalkış. Simülasyonda denendi, direksiyon hocası doğrulamadı",
+  "status": "tahmin",
+  "segments": [
+    { "steps": 100, "textKey": "demo.emergency.ready" },
+    { "gas": 0.75, "steps": 360, "textKey": "demo.emergency.accelerate" },
+    { "gas": 0.75, "steps": 40, "textKey": "demo.emergency.signal" },
+    { "gas": 0.75, "brake": true, "steps": 55, "textKey": "demo.emergency.brake" },
+    { "steps": 25, "textKey": "demo.emergency.stopped" },
+    { "signal": "left", "steps": 50, "textKey": "demo.emergency.signal_left" },
+    { "glance": "left_mirror", "steps": 60, "textKey": "demo.emergency.mirror_left" },
+    { "glance": "interior_mirror", "steps": 60, "textKey": "demo.emergency.mirror_interior" },
+    { "glance": "left_shoulder", "steps": 75, "textKey": "demo.emergency.shoulder" },
+    { "gas": 0.3, "steps": 130, "textKey": "demo.emergency.go" }
+  ]
+}
