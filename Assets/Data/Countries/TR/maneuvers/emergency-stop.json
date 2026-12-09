@@ -7,6 +7,15 @@
     "length":    { "value": 250, "unit": "m", "source": "Düz yol boyu: hızlanma + 'DUR!' mesafesi + frenleme sığsın; frene basmadan buraya varmak durulamamış sayılır (ayar değeri)", "status": "tahmin" }
   },
 
+  "scenery": {
+    "curbWidth":   { "value": 30,  "unit": "cm", "source": "Sağdaki kaldırım taşı eni (görsel)", "status": "tahmin" },
+    "curbHeight":  { "value": 12,  "unit": "cm", "source": "Kaldırım yüksekliği (görsel)", "status": "tahmin" },
+    "vergeWidth":  { "value": 8,   "unit": "m",  "source": "Yolun iki yanında çizilen zemin (görsel)", "status": "tahmin" },
+    "postSpacing": { "value": 10,  "unit": "m",  "source": "Yol kenarı direklerinin arası; kabinde hız hissi versin (görsel)", "status": "tahmin" },
+    "postHeight":  { "value": 1.2, "unit": "m",  "source": "Direk boyu (görsel)", "status": "tahmin" },
+    "dashLength":  { "value": 3,   "unit": "m",  "source": "Orta kesik çizginin dolu ve boş parça boyu (görsel)", "status": "tahmin" }
+  },
+
   "attempt": {
     "signalDistanceMin": { "value": 15, "unit": "m",   "source": "Tetik hızına ulaştıktan sonra 'DUR!'a kadar en kısa yol; resmî sınavda görevli rastgele an seçer, aralık ayar değeri", "status": "tahmin" },
     "signalDistanceMax": { "value": 60, "unit": "m",   "source": "Tetik hızına ulaştıktan sonra 'DUR!'a kadar en uzun yol (ayar değeri)", "status": "tahmin" },

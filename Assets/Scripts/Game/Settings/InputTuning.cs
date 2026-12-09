@@ -22,6 +22,10 @@ namespace Ehliyet.Game.Settings
         [Tooltip("W tuşunun verdiği gaz kaydırıcısı değeri.")]
         [Range(0f, 1f)] public float keyboardHillGas = 0.35f;
 
+        [Header("Ani fren (klavye)")]
+        [Tooltip("W tuşunun verdiği gaz kaydırıcısı değeri (hedef hız sürgü oranından).")]
+        [Range(0f, 1f)] public float keyboardEmergencyGas = 0.75f;
+
         [Header("Debriyaj")]
         [Tooltip("Basma hızı.")]
         public float clutchPressRate = 5f;

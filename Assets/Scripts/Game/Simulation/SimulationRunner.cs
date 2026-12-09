@@ -156,9 +156,9 @@ namespace Ehliyet.Game.Simulation
             ReplayGlance = null;
             Controls.Clear();
             _assist?.Reset();
-            // Parkta araç sıfırdan kurulur (Teleport motoru, vitesi ve direksiyonu sıfırlamaz):
+            // Parkta ve ani frende araç sıfırdan kurulur (Teleport motoru, vitesi ve direksiyonu sıfırlamaz):
             // kayıt ve gösterim hep aynı durumdan başlar, aynı sonucu verir.
-            if (Scheme == ControlScheme.Creep) RebuildCar();
+            if (Scheme == ControlScheme.Creep || Scheme == ControlScheme.Emergency) RebuildCar();
             else World.Teleport(scene.StartPose);
             scene.ResetObservations();
             scene.OnReset();
@@ -275,9 +275,18 @@ namespace Ehliyet.Game.Simulation
             ? AssistCommand.Hill(segment.Clutch, segment.Gas, segment.Brake)
             : AssistCommand.Creep(segment.Move);
 
-        private AssistCommand Command() => Scheme == ControlScheme.Hill
-            ? AssistCommand.Hill(Controls.HillClutch, Controls.HillGas, Controls.HillBrake)
-            : AssistCommand.Creep(Controls.Move);
+        private AssistCommand Command()
+        {
+            switch (Scheme)
+            {
+                case ControlScheme.Hill:
+                    return AssistCommand.Hill(Controls.HillClutch, Controls.HillGas, Controls.HillBrake);
+                case ControlScheme.Emergency:
+                    return AssistCommand.Emergency(Controls.HillGas, Controls.EmergencyBrake);
+                default:
+                    return AssistCommand.Creep(Controls.Move);
+            }
+        }
 
         private static VehiclePose Interpolate(VehiclePose a, VehiclePose b, float t)
         {

@@ -13,6 +13,17 @@ namespace Ehliyet.Core.Maneuvers
         public Glance StartShoulder { get; init; }
     }
 
+    /// <summary>Düz yolun çevresi (yalnız çizim; m).</summary>
+    public sealed class EmergencySceneryDefinition
+    {
+        public float CurbWidth { get; init; }
+        public float CurbHeight { get; init; }
+        public float VergeWidth { get; init; }
+        public float PostSpacing { get; init; }
+        public float PostHeight { get; init; }
+        public float DashLength { get; init; }
+    }
+
     /// <summary>Ani fren sahne verisi; uzunluklar metre, hız m/s. Kriterler (hız, mesafe sınırı) rules.json'dadır.</summary>
     public sealed class EmergencyStopDefinition : ManeuverDefinition
     {
@@ -30,5 +41,6 @@ namespace Ehliyet.Core.Maneuvers
         public float FinishDistance { get; init; }
         public EmergencyStopChecks Checks { get; init; }
         public EmergencyAssistDefinition Controls { get; init; }
+        public EmergencySceneryDefinition Scenery { get; init; }
     }
 }

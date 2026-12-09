@@ -34,6 +34,8 @@ namespace Ehliyet.Game.UI
         [SerializeField] private GameObject[] hiddenOnHill = new GameObject[0];
         [Tooltip("Yalnız yokuş şemasında görünenler (kaydırıcı).")]
         [SerializeField] private GameObject[] hillOnly = new GameObject[0];
+        [Tooltip("Yalnız ani fren şemasında görünenler (gaz sürgüsü, FREN).")]
+        [SerializeField] private GameObject[] emergencyOnly = new GameObject[0];
 
         [Header("Renkler")]
         [SerializeField] private Color normalColor = new Color(0.12f, 0.16f, 0.27f, 0.9f);
@@ -51,10 +53,14 @@ namespace Ehliyet.Game.UI
             foreach (var item in manualOnly)
                 item.SetActive(full && !automatic);
             var hill = runner.Scheme == ControlScheme.Hill;
+            var emergency = runner.Scheme == ControlScheme.Emergency;
+            // Yokuşta ve ani frende direksiyon yok.
             foreach (var item in hiddenOnHill)
-                item.SetActive(!hill);
+                item.SetActive(!hill && !emergency);
             foreach (var item in hillOnly)
                 item.SetActive(hill);
+            foreach (var item in emergencyOnly)
+                item.SetActive(emergency);
 
             foreach (var entry in gearButtons)
             {

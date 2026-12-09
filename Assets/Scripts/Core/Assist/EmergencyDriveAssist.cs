@@ -19,6 +19,9 @@ namespace Ehliyet.Core.Assist
             _def = def ?? throw new ArgumentNullException(nameof(def));
         }
 
+        /// <summary>Son adımda FREN düğmesi basılıydı (yumuşak ve tutma frenleri sayılmaz).</summary>
+        public bool BrakeApplied { get; private set; }
+
         /// <summary>Sürgü konumunun hedef hızı (m/s).</summary>
         public float TargetSpeed(float gas)
         {
@@ -31,11 +34,13 @@ namespace Ehliyet.Core.Assist
         {
             _integral = 0f;
             _startPressed = false;
+            BrakeApplied = false;
         }
 
         public DriverInputs Compute(float dt, in AssistCommand command, float steer, in VehicleState state)
         {
             var inputs = new DriverInputs { Steer = steer };
+            BrakeApplied = false;
             if (!state.EngineRunning)
                 return Start(inputs, state);
             _startPressed = false;
@@ -49,6 +54,7 @@ namespace Ehliyet.Core.Assist
 
             if (command.Brake)
             {
+                BrakeApplied = true;
                 _integral = 0f;
                 inputs.Brake = _def.BrakePedal;
                 return inputs;

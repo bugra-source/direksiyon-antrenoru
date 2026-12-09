@@ -46,6 +46,11 @@ namespace Ehliyet.Game.Inputs
                 PollHill(deltaTime, controls);
                 return;
             }
+            if (runner.Scheme == ControlScheme.Emergency)
+            {
+                PollEmergency(deltaTime, controls);
+                return;
+            }
 
             var steer = _steer.ReadValue<float>();
             if (steer != 0f) controls.Steer += steer * tuning.steerRate * deltaTime;
@@ -82,6 +87,14 @@ namespace Ehliyet.Game.Inputs
             controls.KeyboardGas = Ramp(controls.KeyboardGas, _throttle.IsPressed() ? tuning.keyboardHillGas : 0f,
                 tuning.pedalRiseRate, tuning.pedalFallRate, deltaTime);
             if (_brake.WasPressedThisFrame()) controls.HillBrake = !controls.HillBrake;
+        }
+
+        // Ani fren: W gaz sürgüsü (yaylı), S FREN (basılı tutulunca).
+        private void PollEmergency(float deltaTime, DriverControls controls)
+        {
+            controls.KeyboardGas = Ramp(controls.KeyboardGas, _throttle.IsPressed() ? tuning.keyboardEmergencyGas : 0f,
+                tuning.pedalRiseRate, tuning.pedalFallRate, deltaTime);
+            controls.KeyboardEmergencyBrake = _brake.IsPressed();
         }
 
         private static float Ramp(float current, float target, float riseRate, float fallRate, float deltaTime)

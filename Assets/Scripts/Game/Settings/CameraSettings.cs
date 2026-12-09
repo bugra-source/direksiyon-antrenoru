@@ -19,6 +19,13 @@ namespace Ehliyet.Game.Settings
         [Tooltip("Ortografik kameranın yerden yüksekliği (m).")]
         public float topDownHeight = 30f;
 
+        [Header("Araç izleyen üstten görünüm (ani fren)")]
+        [Tooltip("Ortografik kameranın dikey yarı boyu (m).")]
+        public float followHalfHeight = 9f;
+
+        [Tooltip("Aracın önünde gösterilen pay: yarı genişliğin bu oranı kadar ileri bakar (0..1).")]
+        [Range(0f, 0.9f)] public float followLookAhead = 0.45f;
+
         [Header("Kabin (sürücü gözü)")]
         [Tooltip("Yatay görüş açısı (derece).")]
         [Range(60f, 120f)] public float cabinHorizontalFov = 95f;

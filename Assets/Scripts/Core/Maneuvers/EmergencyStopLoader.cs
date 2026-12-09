@@ -14,6 +14,7 @@ namespace Ehliyet.Core.Maneuvers
             var attempt = r.Section(root, "attempt");
             var checks = r.Section(root, "checks");
             var controls = r.Section(root, "controls");
+            var scenery = r.Section(root, "scenery");
 
             var scheme = r.ReadString(controls, "scheme", "controls");
             Check(scheme == "emergency", fileLabel, $"controls.scheme must be 'emergency', not '{scheme}'");
@@ -48,6 +49,15 @@ namespace Ehliyet.Core.Maneuvers
                     SpeedIntegralGain = r.Read(controls, "speedIntegralGain", Dimension.Dimensionless, "controls"),
                     StopSpeed = r.Read(controls, "stopSpeed", Dimension.Speed, "controls"),
                 },
+                Scenery = new EmergencySceneryDefinition
+                {
+                    CurbWidth = r.Read(scenery, "curbWidth", Dimension.Length, "scenery"),
+                    CurbHeight = r.Read(scenery, "curbHeight", Dimension.Length, "scenery"),
+                    VergeWidth = r.Read(scenery, "vergeWidth", Dimension.Length, "scenery"),
+                    PostSpacing = r.Read(scenery, "postSpacing", Dimension.Length, "scenery"),
+                    PostHeight = r.Read(scenery, "postHeight", Dimension.Length, "scenery"),
+                    DashLength = r.Read(scenery, "dashLength", Dimension.Length, "scenery"),
+                },
                 Params = r.Params,
             };
 
@@ -62,6 +72,11 @@ namespace Ehliyet.Core.Maneuvers
                 "attempt.signalDistanceMin/Max must satisfy 0 <= min <= max");
             Check(d.StationarySpeed > 0f && d.EarlyStartDistance > 0f && d.FinishDistance > d.EarlyStartDistance,
                 label, "attempt values must be > 0 and finishDistance > earlyStartDistance");
+
+            var sc = d.Scenery;
+            // Aralıklar döngü adımıdır: sıfır sonsuz döngü olur.
+            Check(sc.CurbWidth > 0f && sc.CurbHeight > 0f && sc.VergeWidth > 0f && sc.PostSpacing > 0f &&
+                  sc.PostHeight > 0f && sc.DashLength > 0f, label, "scenery values must be > 0");
 
             var c = d.Controls;
             Check(c.MaxSpeed > 0f && c.StopSpeed > 0f, label, "controls speeds must be > 0");

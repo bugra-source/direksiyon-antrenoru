@@ -16,6 +16,9 @@ namespace Ehliyet.Game.Inputs
         [SerializeField] private HillSlider hillClutch;
         [SerializeField] private HillSlider hillGas;
         [SerializeField] private TapButton hillBrake;
+        [Header("Yalnız ani fren sahnesinde")]
+        [SerializeField] private HillSlider emergencyGas;
+        [SerializeField] private HoldButton emergencyBrake;
         [SerializeField] private InputTuning tuning;
 
         public void Poll(float deltaTime, DriverControls controls)
@@ -34,6 +37,7 @@ namespace Ehliyet.Game.Inputs
             };
             controls.TouchMove = move.isActiveAndEnabled ? move.Value : 0f;
             PollHill(controls);
+            PollEmergency(controls);
             move.Draw(controls.ShownMove ?? move.Value);
             steer.Display(controls.Steer);
         }
@@ -48,6 +52,14 @@ namespace Ehliyet.Game.Inputs
             hillGas.Display(controls.ShownGas ?? controls.HillGas);
         }
 
+        private void PollEmergency(DriverControls controls)
+        {
+            if (emergencyGas == null) return;
+            controls.TouchGas = emergencyGas.isActiveAndEnabled ? emergencyGas.Value : 0f;
+            controls.TouchEmergencyBrake = emergencyBrake.isActiveAndEnabled && emergencyBrake.IsHeld;
+            emergencyGas.Display(controls.ShownGas ?? controls.HillGas);
+        }
+
         public void ResetPedals()
         {
             throttle.ResetValue();
@@ -56,6 +68,7 @@ namespace Ehliyet.Game.Inputs
             move.ResetValue();
             if (hillClutch != null) hillClutch.ResetValue();
             if (hillGas != null) hillGas.ResetValue();
+            if (emergencyGas != null) emergencyGas.ResetValue();
         }
     }
 }

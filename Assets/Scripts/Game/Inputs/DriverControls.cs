@@ -55,6 +55,11 @@ namespace Ehliyet.Game.Inputs
         public float HillGas => Mathf.Clamp01(Mathf.Max(KeyboardGas, TouchGas));
         public bool HillBrake { get; set; } = true;
 
+        // Ani fren şeması: gaz sürgüsü yokuştakiyle ortak (HillGas); FREN düğmesi basılı tutulunca etkin.
+        public bool KeyboardEmergencyBrake;
+        public bool TouchEmergencyBrake;
+        public bool EmergencyBrake => TouchEmergencyBrake || KeyboardEmergencyBrake;
+
         public float Throttle => Mathf.Clamp01(Mathf.Max(Keyboard.Throttle, Touch.Throttle));
         public float Brake => Mathf.Clamp01(Mathf.Max(Keyboard.Brake, Touch.Brake));
         public float Clutch => Mathf.Clamp01(Mathf.Max(Keyboard.Clutch, Touch.Clutch));
@@ -102,6 +107,8 @@ namespace Ehliyet.Game.Inputs
             KeyboardGas = 0f;
             TouchGas = 0f;
             HillBrake = true;
+            KeyboardEmergencyBrake = false;
+            TouchEmergencyBrake = false;
             Handbrake = false;
             _pendingGear = null;
             _pendingStart = false;
