@@ -17,6 +17,8 @@ namespace Ehliyet.Core.Exam
             var limits = r.Section(root, limitsPath);
             const string parkPath = "parallelPark";
             var park = r.Section(root, parkPath);
+            const string emergencyPath = "emergencyStop";
+            var emergency = r.Section(root, emergencyPath);
             var errorParams = new List<SourcedParam>();
             var errors = ReadErrors(root, fileLabel, errorParams);
 
@@ -40,6 +42,11 @@ namespace Ehliyet.Core.Exam
                     ReverseEntryRequired = r.ReadBool(park, "reverseEntryRequired", parkPath),
                     MustBeFullyInside = r.ReadBool(park, "mustBeFullyInside", parkPath),
                 },
+                EmergencyStop = new EmergencyStopRules
+                {
+                    TriggerSpeed = r.Read(emergency, "triggerSpeed", Dimension.Speed, emergencyPath),
+                    MaxStopDistance = r.Read(emergency, "maxStopDistance", Dimension.Length, emergencyPath),
+                },
                 Limits = new ExamLimits
                 {
                     Red = (int)r.Read(limits, "red", Dimension.Dimensionless, limitsPath),
@@ -55,6 +62,10 @@ namespace Ehliyet.Core.Exam
             var p = rules.ParallelPark;
             if (p.MaxCurbDistance <= 0f || p.MaxMovesInside < 0 || p.MaxEntryAttempts < 1)
                 throw new DataException($"{fileLabel}: parallelPark values are out of range.");
+
+            var e = rules.EmergencyStop;
+            if (e.TriggerSpeed <= 0f || e.MaxStopDistance <= 0f)
+                throw new DataException($"{fileLabel}: emergencyStop values must be > 0.");
 
             var h = rules.HillStart;
             if (h.MinGrade <= 0f || h.WaitTime <= 0f || h.MaxRollback <= 0f)

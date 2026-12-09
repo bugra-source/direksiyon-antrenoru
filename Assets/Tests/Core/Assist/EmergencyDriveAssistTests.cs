@@ -1,0 +1,158 @@
+using System;
+using System.IO;
+using Ehliyet.Core.Assist;
+using Ehliyet.Core.Common;
+using Ehliyet.Core.Exam;
+using Ehliyet.Core.Maneuvers;
+using Ehliyet.Core.Vehicles;
+using NUnit.Framework;
+
+namespace Ehliyet.Core.Tests.Assist
+{
+    /// <summary>Gerçek otomatik taşıt ve gerçek ani fren ayarlarıyla senaryolar.</summary>
+    public class EmergencyDriveAssistTests
+    {
+        private const float Dt = 0.02f;
+
+        private Car _car;
+        private EmergencyDriveAssist _assist;
+        private EmergencyStopDefinition _scene;
+        private ExamRules _rules;
+        private EmergencyStopSession _session;
+        private ObservationLog _observations;
+        private VehicleEvents _seen;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _scene = EmergencyStopLoader.Load(TestData.ReadManeuverJson("emergency-stop"));
+            _rules = ExamRulesLoader.Load(File.ReadAllText("Assets/Data/Countries/TR/rules.json"));
+            _car = new Car(TestData.LoadVehicle("b-automatic"));
+            _assist = new EmergencyDriveAssist(_scene.Controls);
+            _observations = new ObservationLog();
+            _session = new EmergencyStopSession(_scene, _rules.EmergencyStop, _observations, 3);
+            _seen = VehicleEvents.None;
+        }
+
+        private float Kmh => Units.MpsToKmh(_car.State.Speed);
+
+        private void Run(float seconds, float gas, bool brake = false)
+        {
+            var steps = (int)Math.Round(seconds / Dt);
+            for (int i = 0; i < steps; i++) Step(gas, brake);
+        }
+
+        private void Step(float gas, bool brake)
+        {
+            var inputs = _assist.Compute(Dt, AssistCommand.Emergency(gas, brake), 0f, _car.State);
+            _car.Step(Dt, inputs);
+            _seen |= _car.State.Events;
+            _observations.Advance(Dt);
+            _session.Step(Dt, _car.State, brake);
+        }
+
+        // Sürgüyü sabit tutup "DUR!"a kadar sür.
+        private void DriveUntilSignal(float gas)
+        {
+            var guard = 0;
+            while (_session.Phase == EmergencyPhase.Approach && guard++ < 50 * 120) Step(gas, false);
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Signaled), "signal never came");
+        }
+
+        [Test]
+        public void NoCommand_StartsEngine_SelectsDrive_AndStaysStill()
+        {
+            Run(4f, 0f);
+
+            Assert.That(_car.State.EngineRunning, Is.True);
+            Assert.That(_car.State.Gear, Is.EqualTo(GearPosition.Drive));
+            Assert.That(_car.State.SignedDistance, Is.EqualTo(0f).Within(0.05f));
+            Assert.That(_seen & VehicleEvents.EngineStartRejected, Is.EqualTo(VehicleEvents.None));
+        }
+
+        [Test]
+        public void SliderMapsToTargetSpeed()
+        {
+            Assert.That(_assist.TargetSpeed(0f), Is.EqualTo(0f));
+            Assert.That(_assist.TargetSpeed(_scene.Controls.GasDeadZone * 0.9f), Is.EqualTo(0f));
+            Assert.That(_assist.TargetSpeed(1f), Is.EqualTo(_scene.Controls.MaxSpeed).Within(1e-4f));
+            Assert.That(_assist.TargetSpeed(0.5f), Is.InRange(0.3f * _scene.Controls.MaxSpeed,
+                0.7f * _scene.Controls.MaxSpeed));
+        }
+
+        [Test]
+        public void FullSlider_ReachesThirtyKmhQuickly_AndSettlesNearMaxSpeed()
+        {
+            Run(5f, 1f);
+            Assert.That(Kmh, Is.GreaterThan(30f));
+            Assert.That(_car.State.SignedDistance, Is.LessThan(_scene.RoadLength * 0.2f));
+
+            Run(20f, 1f);
+            Assert.That(Kmh, Is.EqualTo(Units.MpsToKmh(_scene.Controls.MaxSpeed)).Within(2f));
+        }
+
+        [Test]
+        public void EmergencyBrake_FromThirtyKmh_StopsFarInsideTheLimit()
+        {
+            DriveUntilSignal(0.75f);
+            Assert.That(Kmh, Is.GreaterThanOrEqualTo(30f - 0.5f));
+
+            Run(0.8f, 0.75f);
+            Run(10f, 0.75f, brake: true);
+
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Stopped));
+            Assert.That(_session.StopDistance, Is.LessThan(_session.MaxStopDistance * 0.7f));
+            Assert.That(_session.ReactionTime, Is.EqualTo(0.8f).Within(0.1f));
+        }
+
+        [Test]
+        public void SliderHeldWithoutBraking_FailsAtTheEndOfTheRoad()
+        {
+            DriveUntilSignal(0.75f);
+            Run(40f, 0.75f);
+
+            Assert.That(_session.Failure, Is.EqualTo(EmergencyFailure.NotStopped));
+        }
+
+        [Test]
+        public void ReleasingTheSlider_StopsSoftly_AndHolds()
+        {
+            Run(8f, 0.6f);
+            Assert.That(Kmh, Is.GreaterThan(15f));
+
+            Run(15f, 0f);
+
+            Assert.That(Math.Abs(_car.State.Speed), Is.LessThan(0.05f));
+            var rest = _car.State.SignedDistance;
+            Run(5f, 0f);
+            Assert.That(_car.State.SignedDistance, Is.EqualTo(rest).Within(0.05f), "car must not creep");
+        }
+
+        [Test]
+        public void BrakeButton_WinsOverTheSlider_AndNeverGivesThrottle()
+        {
+            Run(6f, 1f);
+
+            Run(1f, 1f, brake: true);
+
+            Assert.That(Kmh, Is.LessThan(Units.MpsToKmh(_scene.Controls.MaxSpeed) - 10f));
+        }
+
+        [Test]
+        public void StopThenMoveOff_AfterTheChecks_CompletesTheManeuver()
+        {
+            DriveUntilSignal(0.75f);
+            Run(0.8f, 0.75f);
+            Run(10f, 0.75f, brake: true);
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Stopped));
+
+            _observations.RecordSignal(_scene.Checks.StartSignal);
+            foreach (var m in _scene.Checks.StartMirrors) _observations.RecordGlance(m);
+            _observations.RecordGlance(_scene.Checks.StartShoulder);
+            Run(8f, 0.4f);
+
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Passed));
+            Assert.That(_session.Log, Is.Empty);
+        }
+    }
+}

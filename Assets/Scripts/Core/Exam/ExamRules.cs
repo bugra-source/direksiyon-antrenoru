@@ -32,6 +32,15 @@ namespace Ehliyet.Core.Exam
         public bool MustBeFullyInside { get; init; }
     }
 
+    /// <summary>Ani fren kriterleri (rules.json). Sahne ayarları manevra verisindedir.</summary>
+    public sealed class EmergencyStopRules
+    {
+        /// <summary>Ani frenin başladığı hız (m/s); "DUR!" bu hıza ulaşıldıktan sonra verilir.</summary>
+        public float TriggerSpeed { get; init; }
+        /// <summary>Frene basılan yerden durulması gereken en uzun mesafe (m).</summary>
+        public float MaxStopDistance { get; init; }
+    }
+
     /// <summary>Sınavı bitiren hata sayıları.</summary>
     public sealed class ExamLimits
     {
@@ -73,6 +82,7 @@ namespace Ehliyet.Core.Exam
         public string Id { get; init; }
         public HillStartRules HillStart { get; init; }
         public ParallelParkRules ParallelPark { get; init; }
+        public EmergencyStopRules EmergencyStop { get; init; }
         public ExamLimits Limits { get; init; }
         public IReadOnlyList<ErrorDefinition> Errors { get; init; } = Array.Empty<ErrorDefinition>();
 

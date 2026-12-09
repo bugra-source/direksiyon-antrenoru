@@ -188,6 +188,11 @@
     "error.hill.stalled": "Stop ettirdin.",
     "error.hill.early_start": "Süre dolmadan kalktın.",
     "error.hill.handbrake": "El freni kullandın.",
-    "error.hill.wheelspin": "Patinajlı sert kalkış."
+    "error.hill.wheelspin": "Patinajlı sert kalkış.",
+    "error.emergency.not_stopped": "Aracı durduramadın.",
+    "error.emergency.stalled": "Stop ettirdin.",
+    "error.emergency.start_signal": "Kalkmadan önce sinyal vermedin.",
+    "error.emergency.start_mirrors": "Kalkmadan önce aynaları kontrol etmedin.",
+    "error.emergency.shoulder": "Kalkmadan önce omzunun üstünden bakmadın."
   }
 }

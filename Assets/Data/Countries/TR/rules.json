@@ -23,6 +23,11 @@
     "mustBeFullyInside":    { "value": true, "unit": "bool",  "source": "Aracın tamamen alanda bitmesi: resmî ifadesi görülmedi", "status": "dogrulanamadi" }
   },
 
+  "emergencyStop": {
+    "triggerSpeed":    { "value": 30, "unit": "kmh", "source": "Ani frende çıkış hızı 30 km/s (MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19; Yönerge 2017 md. 8/9)", "status": "dogrulandi" },
+    "maxStopDistance": { "value": 20,  "unit": "m",   "source": "Formda 20 m yalnız BE, C1E, CE, D1E, DE için yazılı; B için sayı görülmedi, aynı sınır frene basılan yerden ölçülerek ihtiyatla kullanılıyor (m. 19)", "status": "dogrulanamadi" }
+  },
+
   "errors": [
     { "code": "park.approach_signal", "color": "kirmizi", "textKey": "error.park.approach_signal",
       "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 5a: Park alanına yaklaşırken sinyal vermeme", "status": "dogrulandi" },
@@ -73,6 +78,16 @@
     { "code": "hill.handbrake", "color": "bilinmiyor", "textKey": "error.hill.handbrake",
       "source": "El freni kullanma: formda madde yok (Yönerge 2017 md. 4/1-d)", "status": "dogrulanamadi" },
     { "code": "hill.wheelspin", "color": "bilinmiyor", "textKey": "error.hill.wheelspin",
-      "source": "Sert kalkış ve patinaj: formda yokuş maddesi yok, yalnız hoca uyarısı", "status": "dogrulanamadi" }
+      "source": "Sert kalkış ve patinaj: formda yokuş maddesi yok, yalnız hoca uyarısı", "status": "dogrulanamadi" },
+    { "code": "emergency.not_stopped", "color": "kirmizi", "textKey": "error.emergency.not_stopped",
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19: 30 km/s hızdan aracı durduramama (B için mesafe sınırı doğrulanamadı)", "status": "dogrulandi" },
+    { "code": "emergency.stalled", "color": "sari", "textKey": "error.emergency.stalled",
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19: Motoru stop ettirme (otomatik araçta ölçülmez)", "status": "dogrulandi" },
+    { "code": "emergency.start_signal", "color": "kirmizi", "textKey": "error.emergency.start_signal",
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19: Sinyal vermeme; formda an yazmıyor, duruştan sonra kalkışta sayılır (yorum)", "status": "dogrulandi" },
+    { "code": "emergency.start_mirrors", "color": "kirmizi", "textKey": "error.emergency.start_mirrors",
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19: Aynalarla kontrol etmeme; formda an yazmıyor, duruştan sonra kalkışta sayılır (yorum)", "status": "dogrulandi" },
+    { "code": "emergency.shoulder", "color": "sari", "textKey": "error.emergency.shoulder",
+      "source": "MEB Ek-4 değerlendirme formu (güncel, RG tarihsiz kopya) m. 19: Omuz üstü bakış yapmama; formda an yazmıyor, duruştan sonra kalkışta sayılır (yorum)", "status": "dogrulandi" }
   ]
 }

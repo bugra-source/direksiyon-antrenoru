@@ -1,0 +1,36 @@
+{
+  "id": "emergency-stop",
+  "nameKey": "maneuver.emergency_stop.name",
+
+  "road": {
+    "laneWidth": { "value": 3.5, "unit": "m", "source": "Tipik şehir içi şerit genişliği (görsel)", "status": "tahmin" },
+    "length":    { "value": 250, "unit": "m", "source": "Düz yol boyu: hızlanma + 'DUR!' mesafesi + frenleme sığsın; frene basmadan buraya varmak durulamamış sayılır (ayar değeri)", "status": "tahmin" }
+  },
+
+  "attempt": {
+    "signalDistanceMin": { "value": 15, "unit": "m",   "source": "Tetik hızına ulaştıktan sonra 'DUR!'a kadar en kısa yol; resmî sınavda görevli rastgele an seçer, aralık ayar değeri", "status": "tahmin" },
+    "signalDistanceMax": { "value": 60, "unit": "m",   "source": "Tetik hızına ulaştıktan sonra 'DUR!'a kadar en uzun yol (ayar değeri)", "status": "tahmin" },
+    "stationarySpeed":   { "value": 0.2, "unit": "kmh", "source": "Bunun altı 'durdu' sayılır (ayar değeri)", "status": "tahmin" },
+    "earlyStartDistance": { "value": 20, "unit": "cm",  "source": "Durduktan sonra bu kadar ilerlemek kalkış anıdır; kontroller o an değerlendirilir (ayar değeri, yokuşla aynı)", "status": "tahmin" },
+    "finishDistance":    { "value": 5,   "unit": "m",   "source": "Kalkış bu kadar ilerleyince manevra tamamlanır (ayar değeri, yokuşla aynı)", "status": "tahmin" }
+  },
+
+  "checks": {
+    "startSignal":   { "value": "left", "unit": "side", "source": "Ek-4 m. 19 'sinyal'; formda an yazmıyor, duruştan sonra kalkışta aranır; şeride sola çıkış (yorum)", "status": "tahmin" },
+    "startMirrors":  { "value": ["left", "interior"], "unit": "mirror_list", "source": "Ek-4 m. 19 'aynalar'; çıkış yönündeki dış ayna + iç ayna, duruştan sonra (yorum)", "status": "tahmin" },
+    "startShoulder": { "value": "left", "unit": "side", "source": "Ek-4 m. 19 'omuz'; çıkış sola, duruştan sonra (yorum)", "status": "tahmin" }
+  },
+
+  "controls": {
+    "scheme": "emergency",
+    "maxSpeed":          { "value": 45,   "unit": "kmh",   "source": "Gaz sürgüsü sonundaki hedef hız; 30 km/s'nin rahat üstü (ayar değeri)", "status": "tahmin" },
+    "gasDeadZone":       { "value": 0.05, "unit": "ratio", "source": "Sürgünün altında gaz yok sayılan pay (ayar değeri)", "status": "tahmin" },
+    "throttleLimit":     { "value": 0.8,  "unit": "ratio", "source": "Yardımcının en yüksek gazı (ayar değeri)", "status": "tahmin" },
+    "brakePedal":        { "value": 1.0,  "unit": "ratio", "source": "FREN düğmesi basılıyken pedal: ani fren, tam basış (ayar değeri)", "status": "tahmin" },
+    "softBrakeLimit":    { "value": 0.3,  "unit": "ratio", "source": "Sürgü geri çekilince yardımcının yumuşak freni, ~3 m/s² (ayar değeri)", "status": "tahmin" },
+    "holdBrake":         { "value": 0.4,  "unit": "ratio", "source": "Dururken sürünmeyi tutan fren (ayar değeri)", "status": "tahmin" },
+    "speedGain":         { "value": 0.3,  "unit": "ratio", "source": "1 m/s hız hatası başına pedal (ayar değeri)", "status": "tahmin" },
+    "speedIntegralGain": { "value": 0.3,  "unit": "ratio", "source": "1 m birikmiş hata başına pedal (ayar değeri)", "status": "tahmin" },
+    "stopSpeed":         { "value": 0.2,  "unit": "kmh",   "source": "Bunun altı 'duruyor' sayılır (ayar değeri)", "status": "tahmin" }
+  }
+}

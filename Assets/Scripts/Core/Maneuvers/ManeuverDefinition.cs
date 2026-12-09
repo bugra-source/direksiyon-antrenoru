@@ -12,7 +12,9 @@ namespace Ehliyet.Core.Maneuvers
         /// <summary>Direksiyon + tek hareket sürgüsü (park).</summary>
         Creep,
         /// <summary>Tek yokuş kaydırıcısı (debriyaj, gaz, fren birlikte).</summary>
-        Hill
+        Hill,
+        /// <summary>Gaz sürgüsü + FREN düğmesi, direksiyon yok (ani fren).</summary>
+        Emergency
     }
 
     /// <summary>Her manevra sahnesinin ortak verisi.</summary>

@@ -2,7 +2,8 @@ namespace Ehliyet.Core.Assist
 {
     /// <summary>
     /// Kolay şemaların sürücü komutu. Her yardımcı yalnız kendi alanlarını okur:
-    /// park <see cref="Move"/>; yokuş <see cref="Clutch"/>, <see cref="Gas"/>, <see cref="Brake"/>.
+    /// park <see cref="Move"/>; yokuş <see cref="Clutch"/>, <see cref="Gas"/>, <see cref="Brake"/>;
+    /// ani fren <see cref="Gas"/> (hız sürgüsü) ve <see cref="Brake"/> (FREN düğmesi).
     /// </summary>
     public readonly struct AssistCommand
     {
@@ -24,6 +25,8 @@ namespace Ehliyet.Core.Assist
         }
 
         public static AssistCommand Creep(float move) => new AssistCommand(move, 0f, 0f, false);
+
+        public static AssistCommand Emergency(float gas, bool brake) => new AssistCommand(0f, 0f, gas, brake);
 
         public static AssistCommand Hill(float clutch, float gas, bool brake) =>
             new AssistCommand(0f, clutch, gas, brake);
