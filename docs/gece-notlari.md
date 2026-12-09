@@ -261,3 +261,30 @@ Sıradaki-adım ipuçları (`HillCoach`) zaten vardı. Eklenen: adım numarası 
 - APK (`Builds/direksiyon-antrenoru.apk`, 8 Ara 13:01) telefona yüklenmedi; yukarıdaki 5 maddelik telefon denemesi yapılmadı. Sonuç: **bekliyor**, onay yok.
 - Kullanıcı kararı: sıradaki aşamaya yüklemeden ve telefon testlerinden önce geçilir; deneme kablo bulununca yapılır. Kodda bu yüzden telefona özgü riskler (16:9 yerleşim, sürgü basılıyken omuz/ayna erişimi, yokuşta 3 ayna ile fps/ısınma) açık kalıyor.
 - Bu sürede yapılan işler de telefonda denenmemiş sayılır; her birinin notuna "telefonda denenmedi" yazılır.
+
+# Ani fren (9 Ara)
+
+Plan Buğra'nın onayıyla: Core → veri/dil → sahne → mod entegrasyonu → derleme ve testler. Her adım ayrı commit (`019bec1`, `5d0a026`, `51ccb1e`, `cdde5d0`). **Telefonda denenmedi (kablo yok); push yok.**
+
+## Kararlar (kullanıcı)
+- Kontrol: tek parmak gaz sürgüsü + altta geniş "FREN" düğmesi, direksiyon yok.
+- "DUR!" ekranda yazı olarak, tohumlu rastgele mesafede çıkar.
+- Çıkış hızı (30 km/sa, Ek-4 m.19) dışında uydurma sabit yok; doğrulanamayanlar `dogrulanamadi`/`tahmin`.
+
+## Benim yorumlarım (itirazın varsa söyle)
+- Ek-4 m.19'daki ayna, sinyal ve omuz maddelerinin zamanını **durduktan sonra kalkış kontrolü** olarak yorumladım (sol sinyal, sol + iç ayna, sol omuz; araç 20 cm ilerleyince bir kez değerlendirilir; 5 m sonra Passed). `emergency-stop.json` → `checks`, `tahmin`.
+- `maxStopDistance` = 20 m, **frene basıştan** ölçülür; değer BE/C1E/CE gibi sınıflardan ödünç, `dogrulanamadi`. Fren hiç basılmadan yolun sonuna (250 m) varılırsa da durduramama sayılır.
+- Tepki süresi ve durma mesafesi yalnız bilgi: ekranda ve sonuç panelinde (`ResultNote`) görünür, puana girmez.
+- Araç otomatik (stop ölçülmüyor); stop olayı gelirse yine de sarı hata (`emergency.stalled`) tanımlı.
+- Hoca göstersin: sabit sinyal mesafesi 25 m (veride), rastgelelik kapalı → oynatma belirlenimci.
+- "DUR!" mesafesi yalnız hız ≥ 30 km/sa iken ilerler (yavaşlarsa sayaç durur, sıfırlanmaz).
+
+## Editörde doğrulananlar
+Marş + D, ivmelenme, işaretin tohumlu mesafede çıkması, fren (tepki ~0,82 sn, durma ~5 m), kalkış kontrolleri → Passed (hata yok), fren yok → NotStopped kırmızı + "Sınav biterdi!", kabin görünümü, Hoca göstersin baştan sona, Sınav modu (KALDI + renkli liste, üstten bak kilitli), menüde üç manevra. Yokuş ve park sahneleri ortak kod değişikliğinden sonra play modda hatasız.
+
+## Doğrulanmayanlar / açık
+- Telefonda his: sürgü + FREN erişimi, FREN düğmesi kabinde sol aynayla çakışmıyor mu (yüksekliği 118'e indirildi), 30 fps.
+- 16:9 yerleşim.
+- Başarısızlıktan sonra araç yolun sonuna yuvarlanıyor (otomatik durdurma yok).
+- Bu sahnede motor sesi yok.
+- Kabin görünümünde ayna kamera maliyeti bu sahnede ölçülmedi.
