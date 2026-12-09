@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Ehliyet.Core.Data;
 using Ehliyet.Core.Exam;
+using Ehliyet.Core.Localization;
 using Ehliyet.Core.Maneuvers;
 using Ehliyet.Core.Vehicles;
 using NUnit.Framework;
@@ -362,6 +363,24 @@ namespace Ehliyet.Core.Tests.Maneuvers
                 EmergencyStopLoader.Load(json.Replace("\"scheme\": \"emergency\"", "\"scheme\": \"creep\"")));
             Assert.Throws<DataException>(() =>
                 EmergencyStopLoader.Load(json.Replace("\"value\": 15,", "\"value\": 90,")));
+        }
+
+        [Test]
+        public void NameKey_HasAText_AndEveryEmergencyKeyIsInTheLanguageFile()
+        {
+            var texts = JsonLocalizer.Load(File.ReadAllText("Assets/Data/Localization/tr.json"), "tr");
+
+            Assert.That(texts.Get(_scene.NameKey), Does.Not.StartWith("["));
+            foreach (var key in new[]
+            {
+                "emergency.brake", "emergency.preparing", "emergency.accelerate", "emergency.hold_speed",
+                "emergency.signal", "emergency.stopped", "emergency.passed", "emergency.failed.not_stopped",
+                "emergency.failed.stalled", "emergency.reaction", "emergency.stop_distance", "emergency.no_brake",
+                "emergency.tip.accelerate", "emergency.tip.hold_speed", "emergency.tip.brake_now",
+                "emergency.tip.stopped", "emergency.tip.signal_left", "emergency.tip.mirrors",
+                "emergency.tip.shoulder_left", "emergency.tip.go",
+            })
+                Assert.That(texts.Get(key), Does.Not.StartWith("["), key);
         }
 
         [Test]
