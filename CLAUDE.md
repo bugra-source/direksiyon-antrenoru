@@ -209,7 +209,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - **Kullanıcı kararı (7 Ara):** çıkışta sıkışma davranışı böyle kalsın; telefonda sorun çıkarsa ele alınır.
   - 471 EditMode testi yeşil.
   - Sıradaki (onayla): küçük temizlik turu.
-- **Yokuşta kabin + kalkış kontrolleri (8 Ara) — AŞAMA: kod, editör doğrulaması ve APK tamam; APK telefona yüklenmedi (telefon bağlı değildi), telefon denemesi bekleniyor; push yok.** Ayrıntı ve deneme listesi: `docs/gece-notlari.md` (son bölüm).
+- **Yokuşta kabin + kalkış kontrolleri (8 Ara) — AŞAMA: kod, editör doğrulaması ve APK tamam; APK telefona yüklenmedi (kablo yok), telefon denemesi bekliyor (9 Ara: Buğra sıradaki aşamaya yüklemeden geçmeyi seçti; deneme kablo bulununca, onay yok); push yok.** Ayrıntı ve deneme listesi: `docs/gece-notlari.md` (5. madde ve son bölüm).
   - Core: `HillStartSession` kontrolleri bekleme bittikten sonraki ilk 20 cm'de bir kez değerlendirir (`hill-start.json` → `checks`, `tahmin`); `HillCoach` önce eksik kontrolleri ister, kalkış adımları "n/5" numaralı.
   - Game: `HillStart` sahnesinde kabin, 3 ayna, omuz, sinyal; görünüm düğmesinin adı sahneden (`OutsideViewKey`); kontrol listesi ortak (`ChecklistFormat`); yokuşta iki şeritli yol, kaldırım ve direkler (`scenery`).
   - Yokuş ve park sahnelerindeki kabin arayüzü ayrı kopyalar (prefab yok): birinde yapılan yerleşim değişikliği diğerine geçmez.

@@ -256,3 +256,8 @@ Sıradaki-adım ipuçları (`HillCoach`) zaten vardı. Eklenen: adım numarası 
 3. Kabinde geri kayma fark ediliyor mu (sayaç + sağ aynadaki kırmızı direk).
 4. Yokuşta 30 fps ve ısınma (üç ayna artık bu sahnede de çiziliyor; ölçülmedi).
 5. Numaralı ipuçları okunuyor mu.
+
+## 5) Telefon yükleme ve deneme — ERTELENDİ (9 Ara, Buğra: kablo yok)
+- APK (`Builds/direksiyon-antrenoru.apk`, 8 Ara 13:01) telefona yüklenmedi; yukarıdaki 5 maddelik telefon denemesi yapılmadı. Sonuç: **bekliyor**, onay yok.
+- Kullanıcı kararı: sıradaki aşamaya yüklemeden ve telefon testlerinden önce geçilir; deneme kablo bulununca yapılır. Kodda bu yüzden telefona özgü riskler (16:9 yerleşim, sürgü basılıyken omuz/ayna erişimi, yokuşta 3 ayna ile fps/ısınma) açık kalıyor.
+- Bu sürede yapılan işler de telefonda denenmemiş sayılır; her birinin notuna "telefonda denenmedi" yazılır.
