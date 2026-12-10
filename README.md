@@ -90,7 +90,7 @@ Bağımsız bir proje; MEB ile bağlantısı yoktur. Değerlendirme kriterleri r
 
 ## Geliştirici
 
-Hasan Buğra Kıbık — Unity / C# · [GitHub](https://github.com/bugra-source) · [LinkedIn](https://www.linkedin.com/in/hasan-bugra-kibik-eng)
+Hasan Buğra Kıbık — Unity / C# · [GitHub](https://github.com/bugra-source) · [LinkedIn](https://www.linkedin.com/in/hasan-bu%C4%9Fra-k%C4%B1b%C4%B1k-eng/)
 
 ## Telif / Copyright
 
