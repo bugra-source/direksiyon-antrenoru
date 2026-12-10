@@ -78,3 +78,9 @@ Bağımsız bir proje; MEB ile bağlantısı yoktur. Değerlendirme kriterleri r
 ## Geliştirici
 
 Buğra — Unity / C#
+
+## Telif / Copyright
+
+© 2026 Buğra. Tüm hakları saklıdır. Bu repo açık kaynak değildir; kod yalnızca inceleme amacıyla gösterilmektedir. İzinsiz kopyalanamaz, dağıtılamaz, değiştirilerek yayımlanamaz ve ticari amaçla kullanılamaz.
+
+© 2026 Buğra. All rights reserved. This repository is not open source; the code is shown for review purposes only. No permission is granted to copy, distribute, modify or use it commercially.
