@@ -221,7 +221,7 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - Bilinen sınırlar: başarısızlıktan sonra araç "Baştan"a kadar yolun sonuna yuvarlanır; bu sahnede motor sesi yok; otomatik araçta stop oluşmaz; 16:9 yerleşim ve telefon hissi denenmedi.
   - 545 EditMode testi yeşil. Yokuş ve park sahneleri paylaşılan kod değişikliğinden sonra play modda hatasız açılıyor (konsolda yalnız Unity iç `JobTempAlloc` iletileri, `EditorApplication.Step` kaynaklı).
 - **Temizlik turu (11 Ara) — AŞAMA: 4 adım tamam, editörde doğrulandı; telefon denemesi bekliyor (onay yok); push yok.** Ayrıntı: `docs/gece-notlari.md` (Temizlik turu bölümü).
-  - Ani frende başarısız denemeden sonra araç durur. Android geri tuşu: sahnede menü, menüde çıkış onayı (`BackKey`; Android eşlemesi telefonda **doğrulanmadı**).
+  - Ani frende başarısız denemeden sonra araç durur. Android geri tuşu: sahnede menü, menüde çıkış onayı (`BackKey`; telefonda `adb` geri tuşuyla doğrulandı, elle geri hareketi denenmedi). `Keyboard.current` yoklaması kullanma: Android'de birden çok klavye var, ilk basış kaçıyor.
   - Arayüz güvenli alana ölçeklenir (`SafeAreaCanvasScaler`): her ekranda en az 844×390 mantıksal birim; 16:9'da taşma yok, yaklaşık %18 küçük.
   - Kabin arayüzü iki ortak prefab: `Assets/Prefabs/UI/CabinMirrors` ve `CabinControls`. Yerleşim değişikliği prefab'da yapılırsa üç sahneye geçer; Park'ın kendi konumları override.
   - 555 EditMode testi yeşil.

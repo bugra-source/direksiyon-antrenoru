@@ -306,5 +306,6 @@ Dört adım, dört commit (A–D). 555 EditMode testi yeşil; editörde play mod
 
 ## Dikkat
 - 16:9 ekranda arayüz eskisine göre yaklaşık %18 küçük görünür.
-- Geri tuşu editörde Escape ile doğrulandı; Android'deki eşleme telefonda doğrulanacak.
+- Geri tuşu: telefonda açılıştan sonraki ilk basış yutuluyordu (dokuz klavye aygıtı; `Keyboard.current` yoklaması kaçırıyor). `BackKey` artık `<Keyboard>/escape` eylemi kullanıyor; `adb` geri tuşuyla menüde, üç sahnede ve "Çık" ile doğrulandı. Elle geri hareketi denenmedi.
+- Açık: panel karartması güvenli alanın içinde kalıyor, çentik şeridi kararmıyor (görsel).
 - Tam kontrol şemasında (yardımcı yok) başarısız ani fren denemesinde araç yine yuvarlanır.
