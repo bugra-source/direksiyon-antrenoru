@@ -12,6 +12,19 @@ Arayüz tasarımı (hedef görünüm; oyun içi ekran görüntüleri eklenecek):
 |---|---|---|
 | ![Ana menü](docs/img/ana-menu.png) | ![Hoca modu](docs/img/surus-ustten-hoca.png) | ![Kabin](docs/img/surus-kabin-aynali.png) |
 
+## English summary
+
+A mobile trainer for the maneuver sections of the Turkish B-class driving test, built solo in Unity 6.3 (URP) and C# for Android.
+
+- **Custom vehicle physics in pure C#** (`Ehliyet.Core`, no `UnityEngine` reference): bicycle-model steering, engine with idle and stalling, clutch bite zone, manual and automatic gearbox, hill grade, traction limit and wheelspin. Unity's WheelCollider / Rigidbody are not used.
+- **Own collision detection:** oriented bounding boxes and the separating axis test in a 2D plane.
+- **Deterministic simulation:** fixed 50 Hz step independent of frame rate, so the "instructor demo" simply replays recorded inputs.
+- **Exam-style grading:** mistakes grouped red / yellow / blue as on the official form (1 red, 2 yellow or 5 blue fails); turn signals and mirror / shoulder checks are logged. All rules and thresholds live in `rules.json` with a source and verification status for each.
+- **Two views, one logic:** top-down instructor view with hints, and a first-person cabin with left, right and rear-view mirror cameras (low-res RenderTextures refreshed at 20 Hz).
+- **Measured on a phone:** 29.9 fps average over 10-minute runs with all three mirrors on an Adreno 610 device (`docs/performans-notlari.md`).
+- **Tested:** 470+ NUnit EditMode tests cover the core.
+- **Data-driven:** vehicles, maneuvers, modes and all on-screen text (`tr.json`) are JSON data, not code.
+
 ## Ne yapıyor?
 
 Açık dünya değil; her manevra kısa, ayrı bir sahne:
@@ -31,7 +44,7 @@ Açık dünya değil; her manevra kısa, ayrı bir sahne:
 - **Kendi çarpışma sistemi:** 2D düzlemde OBB / ayırıcı eksen testi (SAT).
 - **Birim testleri:** Core'daki her davranış NUnit EditMode testleriyle kapsanıyor (**470+ test**).
 - **Veri odaklı:** sınav kuralları, eşikler ve hata renkleri `rules.json`'da; her kuralın kaynağı ve doğrulama durumu (`dogrulandi` / `eski_metin` / `dogrulanamadi`) yazılı. Araç, manevra ve sınav akışı JSON verisi; ekrandaki tüm metinler dil dosyasında (`tr.json`).
-- **Mobil performans:** 3 ayna kamerası düşük çözünürlüklü RenderTexture ve 20 Hz yenileme ile; orta seviye Android'de ~30 fps, ısınma/throttle ölçümleri yapıldı.
+- **Mobil performans:** 3 ayna kamerası düşük çözünürlüklü RenderTexture ve 20 Hz yenileme ile; Adreno 610'lu telefonda 10 dk ölçümde ortalama 29,9 fps, ısınma ve kısma ölçüldü (`docs/performans-notlari.md`).
 - **Modlar:** Hoca (ipuçları + gösterim), Pratik (kabin, ipucu yok), Sınav (üstten bakış kilitli, sonuç ekranı); modlar ve manevra listesi veriden (`modes.json`, `country.json`).
 - **Prosedürel motor sesi:** hazır kayıt yerine devire bağlı, açılışta üretilen ses döngüsü.
 - **Dokunmatik kontroller:** iki başparmakla sürüş (direksiyon + ileri/geri kaydırıcı), yokuşta ayrı debriyaj ve gaz kaydırıcıları.
@@ -77,7 +90,7 @@ Bağımsız bir proje; MEB ile bağlantısı yoktur. Değerlendirme kriterleri r
 
 ## Geliştirici
 
-Buğra — Unity / C#
+Hasan Buğra Kıbık — Unity / C# · [GitHub](https://github.com/bugra-source) · [LinkedIn](https://www.linkedin.com/in/hasan-bu%C4%9Fra-k%C4%B1b%C4%B1k-eng/)
 
 ## Telif / Copyright
 
