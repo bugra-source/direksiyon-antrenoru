@@ -3,6 +3,7 @@ using Ehliyet.Core.Localization;
 using Ehliyet.Core.Modes;
 using Ehliyet.Game.Modes;
 using Ehliyet.Game.Settings;
+using Ehliyet.Game.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -40,6 +41,12 @@ namespace Ehliyet.Game.Menu
         [SerializeField] private Transform maneuverParent;
         [SerializeField] private Button maneuverBackButton;
 
+        [Header("Çıkış onayı (geri tuşu)")]
+        [SerializeField] private GameObject exitPanel;
+        [SerializeField] private Text exitText;
+        [SerializeField] private Button exitConfirmButton;
+        [SerializeField] private Button exitCancelButton;
+
         private ILocalizer _localizer;
         private DrivingModeCatalog _modes;
         private ManeuverCatalog _maneuvers;
@@ -71,6 +78,13 @@ namespace Ehliyet.Game.Menu
             maneuverBackButton.onClick.AddListener(() => maneuverPanel.SetActive(false));
             maneuverPanel.SetActive(false);
 
+            exitText.text = _localizer.Get("menu.exit.question");
+            exitConfirmButton.GetComponentInChildren<Text>().text = _localizer.Get("menu.exit.confirm");
+            exitConfirmButton.onClick.AddListener(Application.Quit);
+            exitCancelButton.GetComponentInChildren<Text>().text = _localizer.Get("menu.exit.cancel");
+            exitCancelButton.onClick.AddListener(() => exitPanel.SetActive(false));
+            exitPanel.SetActive(false);
+
             // Seçim ilerlemeyi saklamaz: menüye dönünce yeniden seçilir.
             ModeSession.Clear();
         }
@@ -89,10 +103,14 @@ namespace Ehliyet.Game.Menu
         private void Update()
         {
             FitGrid();
-            // Android geri tuşu Input System'de Escape olarak gelir; açık manevra panelini kapatır.
-            if (maneuverPanel.activeSelf && UnityEngine.InputSystem.Keyboard.current != null &&
-                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
-                maneuverPanel.SetActive(false);
+            if (BackKey.WasPressed) Back();
+        }
+
+        // Geri: açık manevra panelini kapatır; menüde çıkış onayını açar, onay açıksa vazgeçer.
+        private void Back()
+        {
+            if (maneuverPanel.activeSelf) maneuverPanel.SetActive(false);
+            else exitPanel.SetActive(!exitPanel.activeSelf);
         }
 
         private void Soon(Button button, string key)

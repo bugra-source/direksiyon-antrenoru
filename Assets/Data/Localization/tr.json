@@ -49,6 +49,9 @@
     "menu.recommended": "Önerilen",
     "menu.choose_maneuver": "{0}: manevra seç",
     "menu.cancel": "Geri",
+    "menu.exit.question": "Uygulamadan çıkılsın mı?",
+    "menu.exit.confirm": "Çık",
+    "menu.exit.cancel": "Vazgeç",
     "control.skip_wait": "Beklemeyi atla",
 
     "hill.rpm_label": "Devir",

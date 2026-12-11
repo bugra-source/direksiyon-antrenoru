@@ -172,6 +172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.UI.MenuButton
   menuScene: MainMenu
+  handleBackKey: 0
 --- !u!114 &25090962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3591,6 +3592,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.UI.MenuButton
   menuScene: MainMenu
+  handleBackKey: 1
 --- !u!1 &835230872
 GameObject:
   m_ObjectHideFlags: 0
@@ -6064,6 +6066,8 @@ MonoBehaviour:
   hillClutch: {fileID: 0}
   hillGas: {fileID: 0}
   hillBrake: {fileID: 0}
+  emergencyGas: {fileID: 0}
+  emergencyBrake: {fileID: 0}
   tuning: {fileID: 11400000, guid: 4516ce193eaa53b498c34f2659856ce3, type: 2}
 --- !u!114 &1367166188
 MonoBehaviour:
@@ -6572,6 +6576,7 @@ MonoBehaviour:
   leftMirror: {fileID: 1975487456}
   interiorMirror: {fileID: 956356597}
   rightMirror: {fileID: 1309950255}
+  activeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!4 &1484718627
 Transform:
   m_ObjectHideFlags: 0
@@ -8685,6 +8690,7 @@ MonoBehaviour:
   - {fileID: 116735960}
   hiddenOnHill: []
   hillOnly: []
+  emergencyOnly: []
   normalColor: {r: 0.12, g: 0.16, b: 0.27, a: 0.9}
   activeColor: {r: 0.98, g: 0.75, b: 0.14, a: 1}
 --- !u!114 &2000388794
