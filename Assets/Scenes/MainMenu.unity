@@ -2158,6 +2158,7 @@ GameObject:
   - component: {fileID: 1476417196}
   - component: {fileID: 1476417195}
   - component: {fileID: 1476417194}
+  - component: {fileID: 1476417197}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -2248,6 +2249,19 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &1476417197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476417192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c1098214702b547bef995baa666320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.UI.SafeAreaCanvasScaler
+  designSize: {x: 844, y: 390}
 --- !u!114 &1574324825
 MonoBehaviour:
   m_ObjectHideFlags: 0

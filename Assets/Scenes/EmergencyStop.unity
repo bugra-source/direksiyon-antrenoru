@@ -249,7 +249,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 160, y: 84}
+  m_AnchoredPosition: {x: 222, y: 84}
   m_SizeDelta: {x: 140, y: 48}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &45639807
@@ -828,7 +828,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 16, y: 16}
-  m_SizeDelta: {x: 280, y: 118}
+  m_SizeDelta: {x: 254, y: 118}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &148896854
 CanvasRenderer:
@@ -9206,6 +9206,7 @@ GameObject:
   - component: {fileID: 2000388793}
   - component: {fileID: 2000388792}
   - component: {fileID: 2000388798}
+  - component: {fileID: 2000388799}
   m_Layer: 5
   m_Name: DriveUI
   m_TagString: Untagged
@@ -9389,6 +9390,19 @@ MonoBehaviour:
   failColor: {r: 0.95, g: 0.35, b: 0.3, a: 1}
   brakeOnColor: {r: 0.82, g: 0.18, b: 0.16, a: 1}
   brakeOffColor: {r: 0.55, g: 0.12, b: 0.12, a: 0.95}
+--- !u!114 &2000388799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000388791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c1098214702b547bef995baa666320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.UI.SafeAreaCanvasScaler
+  designSize: {x: 844, y: 390}
 --- !u!1 &2006428491
 GameObject:
   m_ObjectHideFlags: 0

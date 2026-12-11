@@ -10506,6 +10506,7 @@ GameObject:
   - component: {fileID: 2000388793}
   - component: {fileID: 2000388792}
   - component: {fileID: 2000388798}
+  - component: {fileID: 2000388799}
   m_Layer: 5
   m_Name: DriveUI
   m_TagString: Untagged
@@ -10700,6 +10701,19 @@ MonoBehaviour:
   brakeOffColor: {r: 0.12, g: 0.16, b: 0.27, a: 0.95}
   lampOnColor: {r: 0.98, g: 0.75, b: 0.14, a: 1}
   lampOffColor: {r: 0.12, g: 0.16, b: 0.27, a: 0.9}
+--- !u!114 &2000388799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000388791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c1098214702b547bef995baa666320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ehliyet.Game::Ehliyet.Game.UI.SafeAreaCanvasScaler
+  designSize: {x: 844, y: 390}
 --- !u!1 &2006428491
 GameObject:
   m_ObjectHideFlags: 0
