@@ -209,17 +209,22 @@ Başlangıç bütçesi aşağıda; kesin değerleri Gün 5'te telefonda ölçere
   - **Kullanıcı kararı (7 Ara):** çıkışta sıkışma davranışı böyle kalsın; telefonda sorun çıkarsa ele alınır.
   - 471 EditMode testi yeşil.
   - Sıradaki (onayla): küçük temizlik turu.
-- **Yokuşta kabin + kalkış kontrolleri (8 Ara) — AŞAMA: kod, editör doğrulaması ve APK tamam; APK telefona yüklenmedi (kablo yok), telefon denemesi bekliyor (9 Ara: Buğra sıradaki aşamaya yüklemeden geçmeyi seçti; deneme kablo bulununca, onay yok); push yok.** Ayrıntı ve deneme listesi: `docs/gece-notlari.md` (5. madde ve son bölüm).
+- **Yokuşta kabin + kalkış kontrolleri (8 Ara) — AŞAMA: kod, editör doğrulaması ve APK tamam; APK telefona yüklenmedi (kablo yok), telefon denemesi bekliyor (9 Ara: Buğra sıradaki aşamaya yüklemeden geçmeyi seçti; deneme kablo bulununca, onay yok); push edildi (11 Ara).** Ayrıntı ve deneme listesi: `docs/gece-notlari.md` (5. madde ve son bölüm).
   - Core: `HillStartSession` kontrolleri bekleme bittikten sonraki ilk 20 cm'de bir kez değerlendirir (`hill-start.json` → `checks`, `tahmin`); `HillCoach` önce eksik kontrolleri ister, kalkış adımları "n/5" numaralı.
   - Game: `HillStart` sahnesinde kabin, 3 ayna, omuz, sinyal; görünüm düğmesinin adı sahneden (`OutsideViewKey`); kontrol listesi ortak (`ChecklistFormat`); yokuşta iki şeritli yol, kaldırım ve direkler (`scenery`).
-  - Yokuş ve park sahnelerindeki kabin arayüzü ayrı kopyalar (prefab yok): birinde yapılan yerleşim değişikliği diğerine geçmez.
+  - Kabin arayüzü 11 Ara'dan beri ortak prefab (aşağıda "Temizlik turu").
   - 504 EditMode testi yeşil.
-- **Ani fren (9 Ara) — AŞAMA: Core, veri, sahne ve mod entegrasyonu tamam (4 commit, `019bec1`…`cdde5d0`); editörde doğrulandı; telefonda denenmedi (kablo yok, onay yok); push yok.** Ayrıntı ve açık noktalar: `docs/gece-notlari.md` (Ani fren bölümü).
+- **Ani fren (9 Ara) — AŞAMA: Core, veri, sahne ve mod entegrasyonu tamam (4 commit, `019bec1`…`cdde5d0`); editörde doğrulandı; telefonda denenmedi (kablo yok, onay yok); push edildi (11 Ara).** Ayrıntı ve açık noktalar: `docs/gece-notlari.md` (Ani fren bölümü).
   - Sahne `EmergencyStop.unity` (build'de, menüde "Ani Fren"), manevra `maneuvers/emergency-stop.json`, demo `emergency-stop-demo.json`. Kontrol: tek parmak gaz sürgüsü + alt solda geniş "FREN" (direksiyon yok), otomatik araç (`EmergencyDriveAssist`, hedef hız PI). Üstten kamera aracı izler (`FollowTopCameraMode`).
   - Core: `EmergencyStopSession` (Approach → Signaled → Stopped → Passed/Failed), "DUR!" tohumlu rastgele mesafede (15–60 m, `tahmin`), kural kaynağı Ek-4 m.19 (30 km/sa çıkış hızı `dogrulandi`; durduramama kırmızı, stop sarı, sinyal + ayna kırmızı, omuz sarı). Durduktan sonra kontroller kalkışta (araç 20 cm ilerleyince) bir kez değerlendirilir: bu zamanlama **yorum**.
   - `maxStopDistance` 20 m: frene basıştan itibaren, değer başka sınıflardan ödünç, `dogrulanamadi`. Tepki süresi ve durma mesafesi yalnız bilgi (puana girmez).
   - Bilinen sınırlar: başarısızlıktan sonra araç "Baştan"a kadar yolun sonuna yuvarlanır; bu sahnede motor sesi yok; otomatik araçta stop oluşmaz; 16:9 yerleşim ve telefon hissi denenmedi.
   - 545 EditMode testi yeşil. Yokuş ve park sahneleri paylaşılan kod değişikliğinden sonra play modda hatasız açılıyor (konsolda yalnız Unity iç `JobTempAlloc` iletileri, `EditorApplication.Step` kaynaklı).
+- **Temizlik turu (11 Ara) — AŞAMA: 4 adım tamam, editörde doğrulandı; telefon denemesi bekliyor (onay yok); push yok.** Ayrıntı: `docs/gece-notlari.md` (Temizlik turu bölümü).
+  - Ani frende başarısız denemeden sonra araç durur. Android geri tuşu: sahnede menü, menüde çıkış onayı (`BackKey`; Android eşlemesi telefonda **doğrulanmadı**).
+  - Arayüz güvenli alana ölçeklenir (`SafeAreaCanvasScaler`): her ekranda en az 844×390 mantıksal birim; 16:9'da taşma yok, yaklaşık %18 küçük.
+  - Kabin arayüzü iki ortak prefab: `Assets/Prefabs/UI/CabinMirrors` ve `CabinControls`. Yerleşim değişikliği prefab'da yapılırsa üç sahneye geçer; Park'ın kendi konumları override.
+  - 555 EditMode testi yeşil.
 - Hafta 1 planı:
   - Gün 2: Core — bisiklet modeli, motor, debriyaj, vites kutusu, birim testleri (Opus, Plan modu)
   - Gün 3: Sade şekillerle üstten görünüm, araç hareketi, dubalar, OBB çarpışma

@@ -288,3 +288,23 @@ Marş + D, ivmelenme, işaretin tohumlu mesafede çıkması, fren (tepki ~0,82 s
 - Başarısızlıktan sonra araç yolun sonuna yuvarlanıyor (otomatik durdurma yok).
 - Bu sahnede motor sesi yok.
 - Kabin görünümünde ayna kamera maliyeti bu sahnede ölçülmedi.
+
+# Temizlik turu (11 Ara)
+
+Dört adım, dört commit (A–D). 555 EditMode testi yeşil; editörde play modda doğrulandı. Telefonda elle deneme bekliyor.
+
+## Yapılanlar
+- A: ani frende başarısız denemeden sonra yardımcı aracı frenleyip tutar (`EmergencyDriveAssist.Halted`).
+- B: geri tuşu. Sürüş sahnesinde menüye döner (yalnız "SceneSwitch" düğmesinde `handleBackKey`), menüde açık manevra panelini kapatır, yoksa çıkış onayı açar/kapatır.
+- C: dört tuvalde `SafeAreaCanvasScaler`: güvenli alan her ekranda en az 844×390 mantıksal birim. Ani frende FREN daraltıldı (280 → 254) ve "Hoca göstersin" sağa alındı (omuz düğmeleriyle çakışıyordu).
+- D: `Assets/Prefabs/UI/CabinMirrors.prefab` ve `CabinControls.prefab`. Üç sahnede kabin öğelerinin serileştirilmiş değerleri, referansları ve çizim sırası dönüşüm öncesiyle birebir aynı.
+
+## Benim kararlarım (itirazın varsa söyle)
+- Plan tek prefab diyordu; aynalar en alt katmanda, düğmeler HUD'un üstünde olduğu için iki prefab yapıldı.
+- Park'ın farkları prefab override'ı: kendi konumları ve `ViewToggle`, `ShoulderLeft`, `ShoulderRight` üstünde çıkarılmış `ViewDependentRect`.
+- Prefab varlığında sahne referansları (`runner`, `view`, `rig`) boştur; yeni sahneye konursa elle bağlanmalı.
+
+## Dikkat
+- 16:9 ekranda arayüz eskisine göre yaklaşık %18 küçük görünür.
+- Geri tuşu editörde Escape ile doğrulandı; Android'deki eşleme telefonda doğrulanacak.
+- Tam kontrol şemasında (yardımcı yok) başarısız ani fren denemesinde araç yine yuvarlanır.
