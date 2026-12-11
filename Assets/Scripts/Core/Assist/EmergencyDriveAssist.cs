@@ -22,6 +22,12 @@ namespace Ehliyet.Core.Assist
         /// <summary>Son adımda FREN düğmesi basılıydı (yumuşak ve tutma frenleri sayılmaz).</summary>
         public bool BrakeApplied { get; private set; }
 
+        /// <summary>
+        /// Deneme başarısız bitti: sürgü ve FREN yok sayılır, araç frenle durdurulup tutulur.
+        /// <see cref="Reset"/> kaldırır.
+        /// </summary>
+        public bool Halted { get; set; }
+
         /// <summary>Sürgü konumunun hedef hızı (m/s).</summary>
         public float TargetSpeed(float gas)
         {
@@ -35,6 +41,7 @@ namespace Ehliyet.Core.Assist
             _integral = 0f;
             _startPressed = false;
             BrakeApplied = false;
+            Halted = false;
         }
 
         public DriverInputs Compute(float dt, in AssistCommand command, float steer, in VehicleState state)
@@ -49,6 +56,13 @@ namespace Ehliyet.Core.Assist
             {
                 inputs.Brake = _def.HoldBrake;
                 inputs.RequestedGear = GearPosition.Drive;
+                return inputs;
+            }
+
+            if (Halted)
+            {
+                _integral = 0f;
+                inputs.Brake = _def.BrakePedal;
                 return inputs;
             }
 

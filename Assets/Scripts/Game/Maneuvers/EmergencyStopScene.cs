@@ -96,6 +96,8 @@ namespace Ehliyet.Game.Maneuvers
             // FREN düğmesi: yardımcı bilir (yumuşak fren ve tutma freni düğme değildir); tam kontrolde pedal.
             var brake = Assist != null ? Assist.BrakeApplied : inputs.Brake >= 0.9f;
             Session.Step(dt, state, brake);
+            // Başarısız denemede araç "Baştan"a kadar yuvarlanmasın (bir sonraki adımda fren).
+            if (Assist != null) Assist.Halted = Session.Phase == EmergencyPhase.Failed;
         }
     }
 }

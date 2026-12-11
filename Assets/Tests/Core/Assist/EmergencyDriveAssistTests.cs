@@ -155,6 +155,64 @@ namespace Ehliyet.Core.Tests.Assist
             Assert.That(_session.Log, Is.Empty);
         }
 
+        [Test]
+        public void Halted_IgnoresTheSliderAndTheButton_AndBrakes()
+        {
+            Run(5f, 1f);
+            _assist.Halted = true;
+
+            var inputs = _assist.Compute(Dt, AssistCommand.Emergency(1f, true), 0f, _car.State);
+
+            Assert.That(inputs.Throttle, Is.EqualTo(0f));
+            Assert.That(inputs.Brake, Is.EqualTo(_scene.Controls.BrakePedal));
+            Assert.That(_assist.BrakeApplied, Is.False, "the driver did not press the button");
+        }
+
+        [Test]
+        public void Halted_StopsTheCarFromSpeed_AndHoldsIt()
+        {
+            Run(5f, 1f);
+            Assert.That(Kmh, Is.GreaterThan(30f));
+            _assist.Halted = true;
+
+            Run(8f, 1f);
+
+            Assert.That(Math.Abs(_car.State.Speed), Is.LessThan(0.05f));
+            var rest = _car.State.SignedDistance;
+            Run(5f, 1f);
+            Assert.That(_car.State.SignedDistance, Is.EqualTo(rest).Within(0.05f), "car must not creep");
+        }
+
+        [Test]
+        public void Reset_ClearsHalted()
+        {
+            _assist.Halted = true;
+
+            _assist.Reset();
+
+            Assert.That(_assist.Halted, Is.False);
+        }
+
+        // Sahnedeki bağlantının aynısı: oturum başarısız olunca yardımcı aracı durdurur.
+        [Test]
+        public void FailedAttempt_WithTheSliderStillHeld_ComesToRest()
+        {
+            DriveUntilSignal(0.75f);
+            var guard = 0;
+            while (_session.Phase != EmergencyPhase.Failed && guard++ < 50 * 120) Step(0.75f, false);
+            Assert.That(_session.Phase, Is.EqualTo(EmergencyPhase.Failed));
+            var failedAt = _car.State.SignedDistance;
+
+            for (int i = 0; i < 50 * 10; i++)
+            {
+                _assist.Halted = _session.Phase == EmergencyPhase.Failed;
+                Step(0.75f, false);
+            }
+
+            Assert.That(Math.Abs(_car.State.Speed), Is.LessThan(0.05f));
+            Assert.That(_car.State.SignedDistance - failedAt, Is.LessThan(_session.MaxStopDistance));
+        }
+
         // Hoca gösterimi: kayıt, sabit "DUR!" mesafesiyle oynatılınca hata kodu üretmeden tamamlanır.
         [Test]
         public void DemoRecording_PlaysThroughToPassed_WithNoCodes()
